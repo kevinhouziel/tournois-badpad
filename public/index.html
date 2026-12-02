@@ -1733,6 +1733,17 @@ function viewPronos0(){
   return out+'</tbody></table></div></section>';
 }
 
+/* fin automatique : dès que le score de la finale est saisi, le tournoi passe en « terminé » (une seule fois ; « Rouvrir » reste possible) */
+function autoEnd(){
+  try{
+    if(document.body.classList.contains('ro'))return false;
+    var M=S.meta;if(!(+M.started)||+M.ended||M.autoEnd)return false;
+    var rs=R&&R.mainRounds;if(!rs||!rs.length)return false;
+    var last=rs[rs.length-1],f=last&&last.length===1?last[0]:null;
+    if(!f||!f.res||!f.res.w)return false;
+    M.ended=Date.now();M.autoEnd=1;save();setTimeout(render,0);return true;
+  }catch(e){return false}
+}
 function render(){
   if(home||!S){renderHome();return}
   document.querySelector('.tools').style.display='';document.getElementById('tabs').style.display='';
@@ -1758,6 +1769,7 @@ function render(){
   updateHash();
   prWatch();
   fitPoules();fitBracket();
+  if(autoEnd())return;
   window.scrollTo(0,sy);
   if(fk){var el=document.querySelector('[data-fk="'+fk+'"]'); if(el){el.focus();try{el.setSelectionRange(ss,se)}catch(e){}}}
 }
@@ -2047,9 +2059,9 @@ document.addEventListener('click',function(e){
   else if(a==='export-xlsx')exportXlsx();
   else if(a==='export-pairs')exportPairs();
   else if(a==='conv-preview')convPreview();
-  else if(a==='tour-start'){S.meta.started=Date.now();S.meta.ended=0;change()}
+  else if(a==='tour-start'){S.meta.started=Date.now();S.meta.ended=0;S.meta.autoEnd=0;change()}
   else if(a==='tour-end'){S.meta.ended=Date.now();change()}
-  else if(a==='tour-reset'){S.meta.started=0;S.meta.ended=0;change()}
+  else if(a==='tour-reset'){S.meta.started=0;S.meta.ended=0;S.meta.autoEnd=0;change()}
   else if(a==='tour-reopen'){S.meta.ended=0;change()}
   else if(a==='conv-clear'){S.meta.convG='';S.meta.convPair={};change()}
   else if(a==='conv-off'){var n=+document.getElementById('convoff').value||20;S.meta.convOff=n;S.meta.convG='';S.meta.convPair={};S.pairs.forEach(function(q){var f=convFirst(q.id),h=f&&convHM(f.time);if(h){var tt=((h[0]*60+h[1]-n)%1440+1440)%1440;S.meta.convPair[q.id]=p2(Math.floor(tt/60))+':'+p2(tt%60)}});change()}
