@@ -671,6 +671,18 @@ function onRemote(snap){
     if(index.dead[id]&&index.dead[id]>r.up){pushDead(id,index.dead[id]);return}
     if(!le||r.up>le.up){
       if(id!==cur&&r.json){try{var st=JSON.parse(r.json);putT(id,st,r.up,r);lastSig[id]=sigOf(st);changed=true}catch(x){}}
+      else if(id===cur&&r.json&&S&&!home){
+        /* modification faite ailleurs (admin / autre juge) sur le tournoi ouvert : mise à jour en temps réel, sauf si on est en train de saisir */
+        var ae=document.activeElement;
+        if(!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&document.getElementById('view')&&document.getElementById('view').contains(ae))&&!inflight[id]){
+          try{var rs=JSON.parse(r.json);
+            if(rs&&rs.pairs){
+              if(sigOf(rs)===lastSig[id]){le.up=r.up;saveIndex()}
+              else{rs._tab=tab;S=rs;putT(id,S,r.up,r);lastSig[id]=sigOf(S);fixState();render();setStatus('Mis à jour en direct à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.')}
+            }
+          }catch(x){}
+        }
+      }
     }else if(le.up>r.up&&!le.seed)schedulePush(id);
     if(le&&r.owner&&(le.owner!==r.owner||le.ownerName!==r.ownerName)){le.owner=r.owner;le.ownerName=r.ownerName;changed=true}
   });
