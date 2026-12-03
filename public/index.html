@@ -593,7 +593,7 @@ function tryRestore(){
 }
 var IDX='tableaux-padel-index',TK='tableaux-padel-t-',index={list:[]},cur=null,home=true,confirmDel=null,homeTab='avenir';
 function saveIndex(){try{localStorage.setItem(IDX,JSON.stringify(index))}catch(e){}}
-function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):''),date:M.date||'',n:(st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,teams:M.teams||0,drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
+function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.title&&String(M.title).trim())||((M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):'')),date:M.date||'',n:(st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,teams:M.teams||0,drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
 function whoAmI(){return window.padelWho||null}
 function isMine(e){var w=whoAmI();if(!w||w.role==='admin')return true;return !e||!e.owner||e.owner===w.login}
 function putT(id,st,up,own){var e=entryOf(id,st),k=-1;if(up)e.up=up;index.list.forEach(function(x,ix){if(x.id===id){k=ix;if(x.owner){e.owner=x.owner;e.ownerName=x.ownerName}}});if(own&&own.owner){e.owner=own.owner;e.ownerName=own.ownerName}if(k>=0)index.list[k]=e;else index.list.push(e);
@@ -754,7 +754,8 @@ function isActive(p){return !!(p.a.nom||p.b.nom||p.a.prenom||p.b.prenom||num(p.a
 function fmtTime(min){min=Math.round(min);var h=Math.floor(min/60)%24,m=((min%60)+60)%60;return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}
 function parseTime(s){var m=/^(\d{1,2})\s*[h:]\s*(\d{0,2})$/i.exec(String(s).trim()); return m?(+m[1])*60+(+(m[2]||0)):570}
 function fmtDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m?m[3]+'/'+m[2]+'/'+m[1]:(d||'')}
-function tName(){var M=S.meta;return M.level+' '+M.gender+(M.date?' du '+fmtDate(M.date):'')}
+function autoName(){var M=S.meta;return M.level+' '+M.gender+(M.date?' du '+fmtDate(M.date):'')}
+function tName(){var M=S.meta;return (M.title&&String(M.title).trim())||autoName()}
 function tierName(t){return t===1?'1er':t+'e'}
 function rngMaker(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -1267,7 +1268,7 @@ function viewAccueil(){
    '<label class="f">Genre<select data-meta="gender">'+GENDERS.map(function(l){return opt(l,M.gender)}).join('')+'</select></label>'+
    '<label class="f">Date<input type="date" data-meta="date" data-fk="meta-date" min="2020-01-01" max="2099-12-31" value="'+esc(M.date)+'"></label></div>'+
    '<div class="row" style="margin-top:12px"><label class="f" style="flex:1 1 100%">Juge-arbitre<input data-meta="ja" maxlength="60" placeholder="Prénom NOM" value="'+esc(M.ja)+'"></label></div>'+
-   '<div class="row" style="margin-top:12px"><label class="f" style="flex:1 1 100%">Nom du tournoi (automatique)<input value="'+esc(tName())+'" readonly disabled></label>'+
+   '<div class="row" style="margin-top:12px"><label class="f" style="flex:1 1 100%">Nom du tournoi <span class="sub">(automatique : catégorie + genre + date, modifiable ; vide = automatique)</span><input data-meta="title" data-fk="meta-title" maxlength="80" placeholder="'+esc(autoName())+'" value="'+esc(M.title||'')+'"></label>'+
    '<label class="f" style="flex:1 1 100%">Format de jeu<input value="'+esc(M.fmtCode+' : '+M.format)+'" readonly disabled></label></div></section>';
   out+='<section class="card"><h3>Horaires et terrains</h3><div class="row" style="margin-top:12px">'+
    '<label class="f">Heure de début<input data-meta="start" value="'+esc(M.start)+'" placeholder="9h30"></label>'+
@@ -2218,6 +2219,7 @@ document.addEventListener('change',function(e){
     /* date en cours de frappe (année 0002, 0020, 0202…) : on attend une année complète avant de recalculer */
     if(k==='date'&&v&&!/^20\d\d-\d\d-\d\d$/.test(v))return;
     /* pas de re-rendu pendant la saisie (il ramenait le curseur sur le mois à chaque chiffre) : on enregistre et on met juste le titre à jour */
+    if(k==='title'){S.meta.title=v.trim();save();var tt3=document.getElementById('ttl');if(tt3)tt3.textContent=tName();return}
     if(k==='date'){S.meta.date=v;save();var tt2=document.getElementById('ttl');if(tt2)tt2.textContent=tName();return}
     if(['dur','courts','pause','teams','poules','seeds','qualified','seedRound'].indexOf(k)>=0){v=toInt(v,0)}
     S.meta[k]=v;
