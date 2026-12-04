@@ -49,7 +49,9 @@ a.btn{text-decoration:none;display:inline-block;flex:none;color:var(--ink)}a.btn
 .tabrow{align-items:stretch}
 .tabrow .tools{flex:none;display:flex}
 .tabrow #homebtn{height:100%;border-radius:10px;display:flex;align-items:center;padding:0 12px!important;font-size:13px!important;order:0!important;margin-top:-4px;margin-bottom:9px;height:calc(100% - 5px)}
-@media(max-width:700px){.tabrow{flex-wrap:wrap}.tabrow .tools{position:absolute;top:calc(12px + 4px);right:0;width:auto;z-index:2}.tabrow #homebtn{margin:0!important;height:36px!important;padding:0 12px!important}.brand h1{display:flex!important;flex-wrap:wrap;align-items:center;row-gap:6px}body:not(.ro) .brand h1 #ttl{flex:1 1 100%}.tabrow nav.tabs{flex:1 1 100%;width:100%}}
+@media(max-width:700px){#subttl{display:none}}
+.npm{display:none;font-weight:600;color:var(--ink2);font-size:13px}@media(max-width:700px){.npm{display:inline}}
+@media(max-width:700px){.tabrow{flex-wrap:wrap}.tabrow .tools{position:absolute;top:calc(12px + 4px);right:10px;width:auto;z-index:2}.tabrow #homebtn{margin:0!important;height:36px!important;padding:0 12px!important}.brand h1{display:flex!important;flex-wrap:wrap;align-items:center;row-gap:6px}body:not(.ro) .brand h1 #ttl{flex:1 1 100%}.tabrow nav.tabs{flex:1 1 100%;width:100%}}
 nav.tabs button{background:none;border:0;padding:13px 10px;font:600 16.5px var(--f-head);letter-spacing:.02em;text-transform:uppercase;color:var(--ink2);cursor:pointer;white-space:nowrap;border-bottom:4px solid transparent;margin-bottom:0}
 nav.tabs button{border-radius:8px 8px 0 0;transition:background .15s,color .15s}
 nav.tabs button:hover{background:var(--court-soft);color:var(--court)}
@@ -1485,7 +1487,7 @@ var PG_SEL=0;
 function pgChips(n){if(n<2)return '';if(PG_SEL>=n)PG_SEL=0;var h='<div class="pchips">';for(var i=0;i<n;i++)h+='<button type="button" class="btn'+(i===PG_SEL?' primary':'')+'" data-act="pg-sel" data-v="'+i+'">Poule '+(i+1)+'</button>';return h+'</div>'}
 function viewPoules(){
   if(!R.ok) return needOk();
-  var out='<div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><div style="flex:3 1 200px;min-width:0"><h2 style="font-size:18px;display:inline;margin-right:.6em">Poules</h2><span class="sub" style="font-size:12px">'+(allLast?'<b style="color:var(--court)">Fin estimée de toutes les poules : '+fmtTime(lastAll)+'.</b> ':'')+(R.manual?'<b>Tirage modifié à la main.</b> ':'')+'</span></div>'+
+  var out='<div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><div style="flex:3 1 200px;min-width:0"><h2 style="font-size:18px;display:inline;margin-right:.3em">Poules</h2><span class="npm" style="margin-right:.6em">· '+R.N+' paire'+(R.N>1?'s':'')+'</span><span class="sub" style="font-size:12px">'+(allLast?'<b style="color:var(--court)">Fin estimée de toutes les poules : '+fmtTime(lastAll)+'.</b> ':'')+(R.manual?'<b>Tirage modifié à la main.</b> ':'')+'</span></div>'+
    '<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap">'+(confirmReset?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Remettre tous les résultats des poules à 0 ?</b> <button class="btn sm danger" data-act="reset-poules-yes">Oui, remettre à 0</button> <button class="btn sm" data-act="reset-poules-no">Annuler</button></span>':'<button class="btn sm" data-act="reset-poules">Remettre les résultats à 0</button>')+(R.manual?'<button class="btn" data-act="reset-groups">Revenir au tirage initial</button>':'')+(S.meta.drawMode==='tirage'?'<button class="btn" data-act="redraw">Refaire le tirage au sort</button>':'')+'</div></div>';
   var est=R.pool.map(function(P){var x=poolEst(P);x.done=P.done;x.started=!!(P.ms.length&&S.starts[P.ms[P.ms.length-1].id]);return x});
   var allLast=est.length>0&&est.every(function(x){return x.started}),lastAll=Math.max.apply(null,est.map(function(x){return x.e}));
