@@ -1347,17 +1347,19 @@ function convTime(p){var M=S.meta,pr=M.convPair&&M.convPair[p.id];if(pr)return p
 function convSel(cls,id,val){var hm=convHM(val),H=hm?hm[0]:-1,Mi=hm?hm[1]:-1,mins=[0,15,30,40,45];if(hm&&mins.indexOf(Mi)<0){mins.push(Mi);mins.sort(function(a,b){return a-b})}
   var o='<select data-ct="'+cls+'" data-ctid="'+esc(id)+'" data-part="h" style="width:78px!important;flex:none"><option value="">--</option>';for(var h=1;h<=23;h++)o+='<option value="'+p2(h)+'"'+(h===H?' selected':'')+'>'+p2(h)+'</option>';
   o+='</select> : <select data-ct="'+cls+'" data-ctid="'+esc(id)+'" data-part="m" style="width:78px!important;flex:none">';mins.forEach(function(m){o+='<option value="'+p2(m)+'"'+(m===Mi?' selected':'')+'>'+p2(m)+'</option>'});return o+'</select>'}
+function convSalut(){return new Date().getHours()>=18?'Bonsoir':'Bonjour'}
+function convSalutFix(t){var g=convSalut();return String(t).replace(/^(\s*)(Bonjour|Bonsoir)\b/,'$1'+g)}
 function convFill(tpl,p){
   var f=convFirst(p.id),g=-1;(R.pool||[]).forEach(function(P,i){if(P.ids.indexOf(p.id)>=0)g=i});
   var ter=f&&S.terrains&&S.terrains[f.id]?' sur le terrain '+S.terrains[f.id]:'';
   var dt=S.meta.date?S.meta.date.split('-').reverse().join('/'):'';var jg=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin';var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',prenoms:p.a.prenom+' et '+p.b.prenom,tournoi:tName(),poule:g>=0?'Poule '+(g+1):(f?f.title:'tableau final'),heure:convTime(p)||'(horaire à venir)','heure match':f?f.time:'(horaire à venir)',terrain:ter};
-  return tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x});
+  map.salutation=convSalut();return convSalutFix(tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x}));
 }
 function convFillGen(tpl){
   var jg=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin',dt=S.meta.date?S.meta.date.split('-').reverse().join('/'):'';
   var h=S.meta.convG||"l'horaire indiqué sur le planning du site";
-  var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',tournoi:tName(),heure:h,'heure match':h,prenoms:'à tous',poule:'votre poule',terrain:''};
-  return tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x});
+  var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',tournoi:tName(),heure:h,'heure match':h,prenoms:'à tous',poule:'votre poule',terrain:'',salutation:convSalut()};
+  return convSalutFix(tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x}));
 }
 function convLinks(to,su,body,bcc){
   var q='subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
@@ -1421,7 +1423,7 @@ function viewConvoc(){
   var gen=convLinks([],convFillGen(subj),convFillGen(body),all);
   var gm=all.length?'<a class="btn primary" target="_blank" rel="noopener" href="'+esc(gen.g)+'">Un seul mail à tous (copie cachée) – Gmail</a> <a class="btn" href="'+esc(gen.m)+'">Autre messagerie</a> <a class="btn" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/">Voir ma boîte Gmail (quel compte ?)</a>':'';
   return '<h2>Convocations</h2><p class="sub" style="margin:2px 0 10px">Le bouton ouvre un mail déjà rédigé dans ta messagerie (envoyé depuis ton adresse) : tu vérifies puis tu cliques sur Envoyer.</p>'+
-    '<section class="card"><h3>Modèle du message</h3><p class="sub">Mots remplacés automatiquement : {date} {heure} (heure de convocation) {heure match} {format de jeu} {juge} {tournoi} {prenoms} {poule} {terrain}</p>'+
+    '<section class="card"><h3>Modèle du message</h3><p class="sub">Mots remplacés automatiquement : {salutation} (Bonjour / Bonsoir selon l\'heure d\'envoi, dès 18 h ; un « Bonjour » ou « Bonsoir » écrit en début de message s\'adapte aussi) {date} {heure} (heure de convocation) {heure match} {format de jeu} {juge} {tournoi} {prenoms} {poule} {terrain}</p>'+
     '<label class="f">Objet<input data-meta="convSubject" value="'+esc(subj)+'"></label>'+
     '<label class="f">Message<textarea data-meta="convBody" rows="9" style="width:100%;font:inherit">'+esc(body)+'</textarea></label></section>'+
     '<section class="card"><h3>Heure de convocation</h3><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><b>Toutes les paires :</b> '+convSel('glob','',S.meta.convG||'')+
