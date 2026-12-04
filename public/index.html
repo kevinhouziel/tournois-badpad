@@ -49,7 +49,7 @@ a.btn{text-decoration:none;display:inline-block;flex:none;color:var(--ink)}a.btn
 .tabrow{align-items:stretch}
 .tabrow .tools{flex:none;display:flex}
 .tabrow #homebtn{height:100%;border-radius:10px;display:flex;align-items:center;padding:0 12px!important;font-size:13px!important;order:0!important;margin-top:-4px;margin-bottom:9px;height:calc(100% - 5px)}
-@media(max-width:700px){.tabrow{flex-wrap:wrap}.tabrow .tools{order:-1;width:100%;justify-content:flex-end}.tabrow nav.tabs{flex:1 1 100%;width:100%}}
+@media(max-width:700px){.tabrow{flex-wrap:wrap}.tabrow .tools{position:absolute;top:calc(12px + 4px);right:0;width:auto;z-index:2}.tabrow #homebtn{margin:0!important;height:36px!important;padding:0 12px!important}.brand h1{display:flex!important;flex-wrap:wrap;align-items:center;row-gap:6px}body:not(.ro) .brand h1 #ttl{flex:1 1 100%}.tabrow nav.tabs{flex:1 1 100%;width:100%}}
 nav.tabs button{background:none;border:0;padding:13px 10px;font:600 16.5px var(--f-head);letter-spacing:.02em;text-transform:uppercase;color:var(--ink2);cursor:pointer;white-space:nowrap;border-bottom:4px solid transparent;margin-bottom:0}
 nav.tabs button{border-radius:8px 8px 0 0;transition:background .15s,color .15s}
 nav.tabs button:hover{background:var(--court-soft);color:var(--court)}
@@ -1785,7 +1785,7 @@ function render(){
   document.getElementById('ttl').textContent=tName();var hb=document.getElementById('homebtn');if(hb)hb.textContent='← Les tournois';var qsl=document.getElementById('qrslot');if(qsl)qsl.innerHTML=(tab==='poules'&&cur)?qrMini(82):'';var psl=document.getElementById('prslot');/* réservé à la partie pro : visible seulement si un juge-arbitre/admin est connecté (ou en édition hors site) */
   if(psl)psl.innerHTML=(tab==='poules'&&cur&&R.ok&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn" data-act="present-poules">🖥 Présenter les poules</button>':'';
   var trw=document.querySelector('.tabrow');if(trw)trw.classList.toggle('hasqr',!!((qsl&&qsl.innerHTML)||(psl&&psl.innerHTML)));
-  document.getElementById('subttl').textContent=R.N+' paire'+(R.N>1?'s':'')+(toInt(S.meta.teams,0)?' sur '+S.meta.teams+' prévues':'');
+  document.getElementById('subttl').textContent=R.N+' paire'+(R.N>1?'s':'')+'';
   var VT=['poules','tableau','classif','classement','pronos'];
   if(role==='view'&&VT.indexOf(tab)<0)tab='poules';
   if(tab==='pronos'&&!prOn())tab=role==='view'?'poules':'planning';
@@ -1862,7 +1862,7 @@ function renderHome(){
     }
     var mineT=!EDIT||isMine(e);
     var jh=((e.ja||(EDIT&&!mineT))?'<span class="sub" style="margin-left:auto;text-align:right"><b style="color:#000;background:'+jaColor(e.ja||e.ownerName||'')+';padding:2px 10px;border-radius:999px;display:inline-block">'+esc(e.ja||e.ownerName||'')+'</b>'+(EDIT&&!mineT?' · lecture seule':'')+(EDIT&&whoAmI()&&whoAmI().role==='admin'&&e.owner&&e.owner!=='admin'?' · accès : '+esc(e.ownerName||e.owner):'')+'</span>':'');
-    out+='<div class="card" style="display:flex;flex-direction:column;gap:6px"><h3 style="margin:0">'+esc(e.name)+'</h3><div class="sub">'+esc(fmtDateShort(e.date))+' · '+e.n+' paire'+(e.n>1?'s':'')+(e.teams?' sur '+e.teams+' prévues':'')+(e.drawn?' · tableau tiré':'')+'</div>'+(e.live?(e.ended?'<div><span class="sub"><b>✔ Tournoi terminé</b></span></div>':'<div><span class="tlive"><i></i>EN DIRECT · depuis '+(function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})(new Date(e.live))+'</span></div>'):'');
+    out+='<div class="card" style="display:flex;flex-direction:column;gap:6px"><h3 style="margin:0">'+esc(e.name)+'</h3><div class="sub">'+esc(fmtDateShort(e.date))+' · '+e.n+' paire'+(e.n>1?'s':'')+(e.drawn?' · tableau tiré':'')+'</div>'+(e.live?(e.ended?'<div><span class="sub"><b>✔ Tournoi terminé</b></span></div>':'<div><span class="tlive"><i></i>EN DIRECT · depuis '+(function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})(new Date(e.live))+'</span></div>'):'');
     if(confirmDel===e.id)out+='<div class="notice bad" style="margin:6px 0 0"><b>Supprimer ce tournoi définitivement ?</b> <button class="btn sm danger" data-act="t-del-yes" data-id="'+e.id+'">Oui, supprimer</button> <button class="btn sm" data-act="t-del-no">Annuler</button></div>';
     else out+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn primary" data-act="t-open" data-id="'+e.id+'">'+(EDIT&&mineT?'Ouvrir':'Voir')+'</button>'+(EDIT?'<button class="btn sm" data-act="t-dup" data-id="'+e.id+'">Dupliquer</button>'+(EDIT&&whoAmI()&&whoAmI().role==='admin'?'<button class="btn sm" data-act="t-assign" data-id="'+e.id+'">Attribuer</button>':'')+(mineT?'<button class="btn sm danger" data-act="t-del" data-id="'+e.id+'">Supprimer</button>':''):'')+jh+'</div>';
     out+='</div>';
