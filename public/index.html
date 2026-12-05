@@ -254,12 +254,14 @@ tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 .rks-card{display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:14px;padding:calc(var(--f)*.5) calc(var(--f)*.7);min-width:0}
 .rks-card h2{margin:0 0 calc(var(--f)*.3);font-size:calc(var(--f)*1.25);color:var(--court);display:flex;align-items:center;gap:.6em}
 .rks-pill{font-size:.55em;font-weight:700;padding:.15em .6em;border-radius:99px;background:#e8f5e9;color:#1b5e20;letter-spacing:.03em}
-.rks-m{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(var(--f)*.6);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f)}
+.rks-m{flex:1 1 auto;display:grid;grid-template-columns:calc(var(--f)*2.4) minmax(0,1fr) calc(var(--f)*5) minmax(0,1fr);align-items:center;gap:calc(var(--f)*.5);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f)}
+.rks-t{font-weight:800;font-size:var(--f);color:#fff;background:var(--court);border-radius:.4em;text-align:center;padding:.05em 0;min-height:1.2em}.rks-t:empty{background:transparent}
+.rks-live{display:inline-block;font-size:.55em;font-weight:800;letter-spacing:.05em;color:#fff;background:#d32f2f;border-radius:99px;padding:.25em .7em;white-space:nowrap;animation:rksp 1.4s ease-in-out infinite}@keyframes rksp{50%{opacity:.55}}
 .rks-m.live{background:#fff4f4}
 .rks-n{min-width:0;overflow:hidden;line-height:1.25}.rks-n.a{text-align:right}.rks-n.w{font-weight:800}
 .rks-fit{display:inline-block;white-space:nowrap;font-size:var(--f)}
 .rks-s{font-weight:800;font-size:var(--f);min-width:3.2em;text-align:center;color:var(--court);font-variant-numeric:tabular-nums}
-.rks-r{flex:1 1 auto;display:grid;grid-template-columns:1.6em minmax(0,1fr) repeat(4,2.2em) 3em;align-items:center;gap:calc(var(--f)*.4);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f);text-align:center}
+.rks-r{flex:1 1 auto;display:grid;grid-template-columns:calc(var(--f)*1.6) minmax(0,1fr) repeat(4,calc(var(--f)*2.4)) calc(var(--f)*3.2);align-items:center;gap:calc(var(--f)*.4);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f);text-align:center}
 .rks-r>span:nth-child(2){text-align:left}.rks-r.h{flex:none;font-size:calc(var(--f)*.7);font-weight:700;color:var(--ink2);border-top:0}
 .rks-r.q{font-weight:700;background:#f6fbf6}
 .bz{font-size:clamp(11px,min(1.1vw,1.7vh),21px)}
@@ -1555,7 +1557,8 @@ function presentRank(){
       var rows=P.ms.map(function(m){
         var has=m.res&&m.ra!=null&&m.rb!=null&&m.ra!==''&&m.rb!=='';
         var wa=m.res&&m.res.w===m.a,wb=m.res&&m.res.w===m.b,live=S.starts[m.id]&&!m.res;
-        return '<div class="rks-m'+(live?' live':'')+'"><span class="rks-n a'+(wa?' w':'')+'"><span class="rks-fit">'+nmOf(m.a)+'</span></span><span class="rks-s">'+(has?m.ra+' – '+m.rb:(live?'●':'vs'))+'</span><span class="rks-n b'+(wb?' w':'')+'"><span class="rks-fit">'+nmOf(m.b)+'</span></span></div>'}).join('');
+        var ter=S.terrains[m.id]||'';
+        return '<div class="rks-m'+(live?' live':'')+'"><span class="rks-t">'+(ter?esc(ter):'')+'</span><span class="rks-n a'+(wa?' w':'')+'"><span class="rks-fit">'+nmOf(m.a)+'</span></span><span class="rks-s">'+(has?m.ra+' – '+m.rb:(live?'<span class="rks-live">EN DIRECT</span>':'vs'))+'</span><span class="rks-n b'+(wb?' w':'')+'"><span class="rks-fit">'+nmOf(m.b)+'</span></span></div>'}).join('');
       return '<section class="rks-card"><h2>Poule '+(gi+1)+(P.done?'<span class="rks-pill ok">Terminée</span>':'')+'</h2>'+rows+'</section>'}).join('');
   }
   function screenRank(){
