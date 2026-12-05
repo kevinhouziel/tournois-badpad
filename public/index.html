@@ -1570,7 +1570,7 @@ function presentRank(){
       return '<section class="rks-card"><h2>Poule '+(gi+1)+(P.done?'<span class="rks-pill ok">Terminée</span>':'')+'</h2>'+head+rows+'</section>'}).join('');
   }
   function build(){
-    return '<div class="rks-top"><div class="rks-title">'+esc(tName())+' · '+(mode?'Classements':'Poules')+'</div><div class="rks-ctl"><button type="button" class="btn'+(mode===0?' primary':'')+'" data-m="0">Poules</button><button type="button" class="btn'+(mode===1?' primary':'')+'" data-m="1">Classements</button><button type="button" class="btn'+(auto?' primary':'')+'" id="rks-auto">'+(auto?'⏸ Alternance auto ('+SEC+' s)':'▶ Alternance auto')+'</button><button type="button" class="btn" id="rks-x">✕ Fermer (Échap)</button></div></div><div class="rks-grid">'+(mode?screenRank():screenPoules())+'</div>';
+    return '<div class="rks-top"><div class="rks-title">'+esc(tName())+' · '+(mode?'Classements':'Poules')+'</div><div class="rks-ctl"><button type="button" class="btn" id="rks-x">✕ Fermer (Échap)</button></div></div><div class="rks-grid">'+(mode?screenRank():screenPoules())+'</div>';
   }
   function close(){document.removeEventListener('keydown',onk);window.removeEventListener('resize',onr);window.__rksRefresh=null;clearInterval(timer);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function onk(e){if(e.key==='Escape')close();else if(e.key===' '||e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();mode=1-mode;draw()}}
@@ -1593,8 +1593,6 @@ function presentRank(){
   }
   function wire(){
     bg.querySelector('#rks-x').onclick=close;
-    bg.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mode=+b.dataset.m;auto=false;clearInterval(timer);draw()}});
-    bg.querySelector('#rks-auto').onclick=function(){auto=!auto;clearInterval(timer);if(auto)start();draw()};
   }
   function draw(){bg.innerHTML=build();wire();fit()}
   function start(){clearInterval(timer);timer=setInterval(function(){if(auto){mode=1-mode;draw()}},SEC*1000)}
