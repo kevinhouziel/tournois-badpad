@@ -227,6 +227,25 @@ tr.dragging{opacity:.35}
 tr.ovt td{box-shadow:inset 0 3px 0 var(--court)}
 tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 .endest b{font:700 17px var(--f-head);color:var(--court)}
+#kos-bg{position:fixed;inset:0;z-index:10000;background:var(--bg,#fffaf3);padding:10px 16px 14px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;--kf:16px}
+.kos-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.kos-title{font-size:clamp(18px,2.2vw,38px);font-weight:800;color:var(--court)}
+.kos-pre{flex:none;display:flex;gap:12px;align-items:center;margin-bottom:8px;font-size:var(--kf)}
+.kos-pre>div{flex:1 1 0;min-width:0}
+.kos-body{flex:1 1 0;min-height:0;overflow:hidden}
+#kos-bg .bz,#kos-bg .bz.mainonly{font-size:var(--kf)!important;height:100%;padding:0!important}
+#kos-bg .bz .br{height:100%;min-height:0!important;box-sizing:border-box;gap:1.2vw!important}
+#kos-bg .bz.mainonly .br{min-height:0!important}
+#kos-bg *{pointer-events:none}#kos-bg #kos-x{pointer-events:auto}
+#kos-bg .stp{display:none!important}
+#kos-bg .mh input[type=checkbox]{display:none}
+#kos-bg .mh{padding:.25em .6em!important;gap:.5em!important;flex-wrap:nowrap!important;font-size:.8em!important;overflow:hidden;white-space:nowrap}
+#kos-bg .mh .mhr{display:flex;gap:.5em;min-width:0;overflow:hidden;margin-left:auto}
+#kos-bg .mh select,#kos-bg .mh .stl{display:none}#kos-bg .mh .kt{font-weight:800}
+#kos-bg .bz.mainonly .br>.brw:first-child>.brc,#kos-bg .bz.mainonly .br>.brw:last-child>.brc{flex-grow:1.8!important}
+#kos-bg .bz.mainonly .br>.brw>.brc{flex-grow:1}
+#kos-bg .bz .match .mt{padding-left:.5em!important;padding-right:.4em!important;gap:.35em!important}
+#kos-bg .bz .match .seed{padding:0 .3em!important;font-size:.75em!important;min-width:0!important}
 .bz{font-size:clamp(11px,min(1.1vw,1.7vh),21px)}
 .bz .notice{padding:6px 12px;margin:4px 0}
 .bz .match .mh{padding:.2em .6em;font-size:.9em}
@@ -1476,6 +1495,39 @@ function presentPoules(){
   bg.querySelector('#prs-x').onclick=close;
   try{bg.requestFullscreen&&bg.requestFullscreen().catch(function(){})}catch(e){}
 }
+function presentKo(){
+  if(!R.ok||!R.mainRounds||!R.mainRounds.length)return;
+  var old=document.getElementById('kos-bg');if(old)old.remove();
+  var bg=document.createElement('div');bg.id='kos-bg';
+  function build(){
+    var rounds=R.mainRounds,nr=rounds.length,cols='',r,kfSave=koFilter;koFilter=null;
+    for(r=0;r<nr-1;r++)cols+='<div class="brw" style="--o:'+(r*10)+'">'+sideCol('l',r,rounds[r].slice(0,rounds[r].length/2),r>0,nr)+'</div>';
+    cols+='<div class="brw" style="--o:'+((nr-1)*10)+'"><div class="brc"><h3>Finale</h3><div class="body"><div class="unit'+(nr>1?' sl sr':'')+'">'+matchCard(rounds[nr-1][0])+'</div></div></div></div>';
+    for(r=nr-2;r>=0;r--)cols+='<div class="brw" style="--o:'+(r*10+1)+'">'+sideCol('r',r,rounds[r].slice(rounds[r].length/2),r>0,nr)+'</div>';
+    koFilter=kfSave;
+    var pre=(R.prelim&&R.prelim.length)?'<div class="kos-pre"><b>Tour de barrage</b>'+R.prelim.map(function(m){return '<div>'+matchCard(m)+'</div>'}).join('')+'</div>':'';
+    return '<div class="kos-top"><div class="kos-title">'+esc(tName())+' · Tableau final</div><button type="button" class="btn" id="kos-x">✕ Fermer (Échap)</button></div>'+pre+'<div class="kos-body"><div class="bz mainonly"><div class="br">'+cols+'</div></div></div>';
+  }
+  function tidy(){bg.querySelectorAll('.mh select').forEach(function(sel){var v=sel.value;if(v&&v!==''){var sp=document.createElement('span');sp.className='kt';sp.textContent='T'+v;sel.parentNode.insertBefore(sp,sel)}})}
+  bg.innerHTML=build();tidy();
+  document.body.appendChild(bg);
+  function close(){document.removeEventListener('keydown',onk);window.removeEventListener('resize',onr);window.__kosRefresh=null;bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+  function onk(e){if(e.key==='Escape')close()}
+  function fit(){
+    var z=bg.querySelector('.bz'),b=bg.querySelector('.br'),body=bg.querySelector('.kos-body');if(!z||!b)return;
+    function ok(kf){bg.style.setProperty('--kf',kf+'px');var px=fitBracket(z,kf,4);
+      return px>=kf*.85&&b.scrollHeight<=body.clientHeight+1&&b.scrollWidth<=body.clientWidth+1}
+    var lo=7,hi=64;
+    if(ok(lo)){while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}}
+    ok(lo);
+  }
+  function onr(){fit()}
+  window.__kosRefresh=function(){var t=bg.querySelector('.kos-top');if(!t)return;bg.innerHTML=build();tidy();bg.querySelector('#kos-x').onclick=close;fit()};
+  window.addEventListener('resize',onr);document.addEventListener('keydown',onk);
+  setTimeout(fit,50);setTimeout(fit,400);
+  bg.querySelector('#kos-x').onclick=close;
+  try{bg.requestFullscreen&&bg.requestFullscreen().catch(function(){})}catch(e){}
+}
 function qrMini(px){
   var base=siteUrl();if(!base||!cur)return '';
   var u=base.replace(/#.*$/,'')+'#/'+encodeURIComponent(cur)+'/poules',M;
@@ -1532,7 +1584,7 @@ function viewTableau(part){
     var lr=drawAnim.last,lp=lr&&R.slotPair(lr);
     bar='<div class="drawbar"><div class="dcount">TIRAGE AU SORT · '+drawAnim.n+' / '+drawAnim.seq.length+'</div><div class="dname">'+(lr?esc(lp?pairLabel(lp):R.slotLabel(lr)):'Les paires sont mélangées…')+'</div>'+(lr&&lp?'<div class="dsub">'+esc(R.slotLabel(lr).replace(/ \(prov\.\)/,''))+'</div>':'')+'<button class="btn sm" data-act="draw-skip">Passer</button></div>';
   }
-  var out='<div class="bz'+(onlyCls?' clsonly':' mainonly')+'"><div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2 style="font-size:1.5em">'+(onlyCls?'Matchs de classement':'Tableau final')+'</h2>'+(koFilter!==null&&!onlyCls?'<button class="btn sm" data-act="ko-filter" data-k="'+koFilter+'" style="margin-left:12px;vertical-align:middle">← Tableau complet</button>':'')+'</div>'+(onlyCls?'':'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+(R.seedTab&&R.Sn>=4?'<button class="btn" data-act="ts-draw"'+(hasKoScores()?' disabled':'')+'>'+(S.tsDrawn?'Refaire le placement TS':'Placement TS')+'</button>':'')+(confirmKo?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Tout remettre à 0 (scores, matchs lancés et tirage au sort) ?</b> <button class="btn sm danger" data-act="reset-ko-yes">Oui</button> <button class="btn sm" data-act="reset-ko-no">Annuler</button></span>':'<button class="btn" data-act="reset-ko">Remettre le tableau à 0</button>')+'<button class="btn primary" data-act="draw"'+(drawAnim?' disabled':'')+'>'+(drawnOK()?'Refaire le tirage au sort':'Lancer le tirage au sort')+'</button></div>')+'</div>'+bar+(!viewer&&!drawAnim&&!drawnOK()?'<div class="notice">Le tirage au sort du tableau final n\'a pas encore été effectué.'+(R.seedTab&&R.Sn>=4&&!S.tsDrawn?' Le placement des TS3 et TS4 (« Placement TS ») se fait séparément.':'')+(onlyCls?'':' Appuie sur « Lancer le tirage au sort ».')+'</div>':'');
+  var out='<div class="bz'+(onlyCls?' clsonly':' mainonly')+'"><div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2 style="font-size:1.5em">'+(onlyCls?'Matchs de classement':'Tableau final')+'</h2>'+(koFilter!==null&&!onlyCls?'<button class="btn sm" data-act="ko-filter" data-k="'+koFilter+'" style="margin-left:12px;vertical-align:middle">← Tableau complet</button>':'')+'</div>'+(onlyCls?'':'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+((!onlyCls&&(whoAmI()||!window.padelApi))?'<button class="btn" data-act="present-ko">🖥 Plein écran</button>':'')+(R.seedTab&&R.Sn>=4?'<button class="btn" data-act="ts-draw"'+(hasKoScores()?' disabled':'')+'>'+(S.tsDrawn?'Refaire le placement TS':'Placement TS')+'</button>':'')+(confirmKo?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Tout remettre à 0 (scores, matchs lancés et tirage au sort) ?</b> <button class="btn sm danger" data-act="reset-ko-yes">Oui</button> <button class="btn sm" data-act="reset-ko-no">Annuler</button></span>':'<button class="btn" data-act="reset-ko">Remettre le tableau à 0</button>')+'<button class="btn primary" data-act="draw"'+(drawAnim?' disabled':'')+'>'+(drawnOK()?'Refaire le tirage au sort':'Lancer le tirage au sort')+'</button></div>')+'</div>'+bar+(!viewer&&!drawAnim&&!drawnOK()?'<div class="notice">Le tirage au sort du tableau final n\'a pas encore été effectué.'+(R.seedTab&&R.Sn>=4&&!S.tsDrawn?' Le placement des TS3 et TS4 (« Placement TS ») se fait séparément.':'')+(onlyCls?'':' Appuie sur « Lancer le tirage au sort ».')+'</div>':'');
   var rounds=R.mainRounds,nr=rounds.length,cols='',r;
   var hid=function(k){return koFilter!==null&&koFilter!==k&&koFilter<nr?';display:none':''};
   for(r=0;r<nr-1;r++)cols+='<div class="brw" style="--o:'+(r*10)+hid(nr-1-r)+'">'+sideCol('l',r,rounds[r].slice(0,rounds[r].length/2),r>0,nr)+'</div>';
@@ -1802,17 +1854,19 @@ function render(){
   updateHash();
   prWatch();
   fitPoules();fitBracket();
+  if(window.__kosRefresh)try{window.__kosRefresh()}catch(e){}
   if(autoEnd())return;
   window.scrollTo(0,sy);
   if(fk){var el=document.querySelector('[data-fk="'+fk+'"]'); if(el){el.focus();try{el.setSelectionRange(ss,se)}catch(e){}}}
 }
-function fitBracket(){
-  var z=document.querySelector('#view .bz');if(!z)return;
+function fitBracket(zz,cap,floor){
+  var z=zz||document.querySelector('#view .bz');if(!z)return;
   var els=z.querySelectorAll('.match .mt .nm');if(!els.length)return;
-  var base=parseFloat(getComputedStyle(z).fontSize)||14,px=Math.min(base*1.05,22);
+  var base=parseFloat(getComputedStyle(z).fontSize)||14,px=Math.min(base*1.05,cap||22);
   z.style.setProperty('--bfit',px+'px');
   function ok(){for(var i=0;i<els.length;i++)if(els[i].scrollWidth>els[i].clientWidth+0.5)return false;return true}
-  while(!ok()&&px>8){px-=.25;z.style.setProperty('--bfit',px+'px')}
+  while(!ok()&&px>(floor||8)){px-=.25;z.style.setProperty('--bfit',px+'px')}
+  return px;
 }
 function fitPoules(){
   var g=document.querySelector('.pgrid');if(!g)return;
@@ -2010,7 +2064,7 @@ function adjustTeams(n){
 /* ---------- événements ---------- */
 document.addEventListener('click',function(e){
   if(role!=='edit'&&e.target.closest('label,input[type=checkbox]')){e.preventDefault()}
-  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del'].indexOf(tt.dataset.act)>=0))return}
+  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-ko','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del'].indexOf(tt.dataset.act)>=0))return}
   var st=e.target.closest('[data-step]');
   if(st&&!st.disabled){var sid=st.dataset.step,sd=st.dataset.side,cv0=S.scores[sid]&&S.scores[sid][sd],d=+st.dataset.d,n0=cv0===''||cv0==null?(d>0?0:1):parseInt(cv0,10);
     setScore(sid,sd,String(Math.max(0,Math.min(9,n0+d))));change();return}
@@ -2053,6 +2107,7 @@ document.addEventListener('click',function(e){
   else if(a==='ko-filter'){var kx=+t.dataset.k;koFilter=(koFilter===kx)?null:kx;render()}
   else if(a==='home')goHome();
   else if(a==='present-poules')presentPoules();
+  else if(a==='present-ko')presentKo();
   else if(a==='pg-sel'){PG_SEL=+t.dataset.v||0;render()}
   else if(a==='home-tab'){homeTab=homeTabUser=t.dataset.id;confirmDel=null;render()}
   else if(a==='t-open')openT(t.dataset.id);
