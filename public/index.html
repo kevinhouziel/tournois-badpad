@@ -246,6 +246,22 @@ tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 #kos-bg .bz.mainonly .br>.brw>.brc{flex-grow:1}
 #kos-bg .bz .match .mt{padding-left:.5em!important;padding-right:.4em!important;gap:.35em!important}
 #kos-bg .bz .match .seed{padding:0 .3em!important;font-size:.75em!important;min-width:0!important}
+#rks-bg{position:fixed;inset:0;z-index:10000;background:var(--bg,#fffaf3);padding:12px 18px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;--f:20px}
+.rks-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.rks-title{font-size:clamp(18px,2.4vw,40px);font-weight:800;color:var(--court)}
+.rks-ctl{display:flex;gap:8px;flex-wrap:wrap}
+.rks-grid{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:calc(var(--f)*.6);align-content:start;align-items:start;overflow:hidden}
+.rks-card{display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:14px;padding:calc(var(--f)*.5) calc(var(--f)*.7);min-width:0}
+.rks-card h2{margin:0 0 calc(var(--f)*.3);font-size:calc(var(--f)*1.25);color:var(--court);display:flex;align-items:center;gap:.6em}
+.rks-pill{font-size:.55em;font-weight:700;padding:.15em .6em;border-radius:99px;background:#e8f5e9;color:#1b5e20;letter-spacing:.03em}
+.rks-m{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(var(--f)*.6);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f)}
+.rks-m.live{background:#fff4f4}
+.rks-n{min-width:0;overflow:hidden;line-height:1.25}.rks-n.a{text-align:right}.rks-n.w{font-weight:800}
+.rks-fit{display:inline-block;white-space:nowrap;font-size:var(--f)}
+.rks-s{font-weight:800;font-size:var(--f);min-width:3.2em;text-align:center;color:var(--court);font-variant-numeric:tabular-nums}
+.rks-r{flex:1 1 auto;display:grid;grid-template-columns:1.6em minmax(0,1fr) repeat(4,2.2em) 3em;align-items:center;gap:calc(var(--f)*.4);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f);text-align:center}
+.rks-r>span:nth-child(2){text-align:left}.rks-r.h{flex:none;font-size:calc(var(--f)*.7);font-weight:700;color:var(--ink2);border-top:0}
+.rks-r.q{font-weight:700;background:#f6fbf6}
 .bz{font-size:clamp(11px,min(1.1vw,1.7vh),21px)}
 .bz .notice{padding:6px 12px;margin:4px 0}
 .bz .match .mh{padding:.2em .6em;font-size:.9em}
@@ -1528,6 +1544,64 @@ function presentKo(){
   bg.querySelector('#kos-x').onclick=close;
   try{bg.requestFullscreen&&bg.requestFullscreen().catch(function(){})}catch(e){}
 }
+function presentRank(){
+  if(!R.ok||!R.pool||!R.pool.length)return;
+  var old=document.getElementById('rks-bg');if(old)old.remove();
+  var bg=document.createElement('div');bg.id='rks-bg';
+  var mode=0,auto=true,timer=null,SEC=15;
+  function nmOf(id){return id?esc(pairLabel(id)):'—'}
+  function screenPoules(){
+    return R.pool.map(function(P,gi){
+      var rows=P.ms.map(function(m){
+        var has=m.res&&m.ra!=null&&m.rb!=null&&m.ra!==''&&m.rb!=='';
+        var wa=m.res&&m.res.w===m.a,wb=m.res&&m.res.w===m.b,live=S.starts[m.id]&&!m.res;
+        return '<div class="rks-m'+(live?' live':'')+'"><span class="rks-n a'+(wa?' w':'')+'"><span class="rks-fit">'+nmOf(m.a)+'</span></span><span class="rks-s">'+(has?m.ra+' – '+m.rb:(live?'●':'vs'))+'</span><span class="rks-n b'+(wb?' w':'')+'"><span class="rks-fit">'+nmOf(m.b)+'</span></span></div>'}).join('');
+      return '<section class="rks-card"><h2>Poule '+(gi+1)+(P.done?'<span class="rks-pill ok">Terminée</span>':'')+'</h2>'+rows+'</section>'}).join('');
+  }
+  function screenRank(){
+    return R.pool.map(function(P,gi){
+      var head='<div class="rks-r h"><span>#</span><span>Paire</span><span title="Victoires">V</span><span title="Défaites">D</span><span>JG</span><span>JP</span><span>Diff</span></div>';
+      var rows=P.rows.map(function(r,kk){
+        var q=kk<R.k,d=r.pf-r.pa;
+        return '<div class="rks-r'+(P.done&&q?' q':'')+'"><span>'+(kk+1)+'</span><span class="rks-n"><span class="rks-fit">'+nmOf(r.id)+'</span></span><span>'+r.w+'</span><span>'+r.l+'</span><span>'+r.pf+'</span><span>'+r.pa+'</span><span><b>'+(d>0?'+':'')+d+'</b></span></div>'}).join('');
+      return '<section class="rks-card"><h2>Poule '+(gi+1)+(P.done?'<span class="rks-pill ok">Terminée</span>':'')+'</h2>'+head+rows+'</section>'}).join('');
+  }
+  function build(){
+    return '<div class="rks-top"><div class="rks-title">'+esc(tName())+' · '+(mode?'Classements':'Poules')+'</div><div class="rks-ctl"><button type="button" class="btn'+(mode===0?' primary':'')+'" data-m="0">Poules</button><button type="button" class="btn'+(mode===1?' primary':'')+'" data-m="1">Classements</button><button type="button" class="btn'+(auto?' primary':'')+'" id="rks-auto">'+(auto?'⏸ Alternance auto ('+SEC+' s)':'▶ Alternance auto')+'</button><button type="button" class="btn" id="rks-x">✕ Fermer (Échap)</button></div></div><div class="rks-grid">'+(mode?screenRank():screenPoules())+'</div>';
+  }
+  function close(){document.removeEventListener('keydown',onk);window.removeEventListener('resize',onr);window.__rksRefresh=null;clearInterval(timer);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+  function onk(e){if(e.key==='Escape')close();else if(e.key===' '||e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();mode=1-mode;draw()}}
+  function fit(){
+    var g=bg.querySelector('.rks-grid'),els=bg.querySelectorAll('.rks-fit'),n=R.pool.length;if(!g||!els.length)return;
+    g.style.gridAutoRows='';g.style.alignContent='';g.style.alignItems='start';
+    function ok(f){bg.style.setProperty('--f',f+'px');
+      if(g.scrollHeight>g.clientHeight+1)return false;
+      for(var i=0;i<els.length;i++){var pw=els[i].parentNode.clientWidth;if(els[i].scrollWidth>pw+0.5)return false}return true}
+    var best=-1,bc=1;
+    for(var c=1;c<=n;c++){
+      g.style.setProperty('--cols',c);
+      var lo=7,hi=90;if(!ok(lo)){if(best<0){best=lo;bc=c}continue}
+      while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}
+      if(lo>best){best=lo;bc=c}
+    }
+    g.style.setProperty('--cols',bc);ok(best);
+    if(!ok(best))g.style.overflow='auto';
+    else{g.style.overflow='hidden';g.style.alignContent='stretch';g.style.alignItems='stretch'}
+  }
+  function wire(){
+    bg.querySelector('#rks-x').onclick=close;
+    bg.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mode=+b.dataset.m;auto=false;clearInterval(timer);draw()}});
+    bg.querySelector('#rks-auto').onclick=function(){auto=!auto;clearInterval(timer);if(auto)start();draw()};
+  }
+  function draw(){bg.innerHTML=build();wire();fit()}
+  function start(){clearInterval(timer);timer=setInterval(function(){if(auto){mode=1-mode;draw()}},SEC*1000)}
+  function onr(){fit()}
+  window.__rksRefresh=function(){if(bg.isConnected)draw()};
+  document.body.appendChild(bg);draw();
+  window.addEventListener('resize',onr);document.addEventListener('keydown',onk);
+  start();setTimeout(fit,50);setTimeout(fit,400);
+  try{bg.requestFullscreen&&bg.requestFullscreen().catch(function(){})}catch(e){}
+}
 function qrMini(px){
   var base=siteUrl();if(!base||!cur)return '';
   var u=base.replace(/#.*$/,'')+'#/'+encodeURIComponent(cur)+'/poules',M;
@@ -1837,7 +1911,7 @@ function render(){
   var sy=window.scrollY;
   document.body.classList.toggle('wide',tab==='accueil'||tab==='inscriptions'||tab==='convoc'||tab==='pronos'||tab==='poules'||tab==='tableau'||tab==='planning'||tab==='classif'||tab==='classement');
   document.getElementById('ttl').textContent=tName();var hb=document.getElementById('homebtn');if(hb)hb.textContent='← Les tournois';var qsl=document.getElementById('qrslot');if(qsl)qsl.innerHTML=(tab==='poules'&&cur)?qrMini(82):'';var psl=document.getElementById('prslot');/* réservé à la partie pro : visible seulement si un juge-arbitre/admin est connecté (ou en édition hors site) */
-  if(psl)psl.innerHTML=(tab==='poules'&&cur&&R.ok&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn" data-act="present-poules">🖥 Présenter les poules</button>':'';
+  if(psl)psl.innerHTML=(tab==='poules'&&cur&&R.ok&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn" data-act="present-poules">🖥 Présenter les poules</button><button type="button" class="btn" data-act="present-rank" style="margin-left:6px">📊 Poules / Classements</button>':'';
   var trw=document.querySelector('.tabrow');if(trw)trw.classList.toggle('hasqr',!!((qsl&&qsl.innerHTML)||(psl&&psl.innerHTML)));
   document.getElementById('subttl').textContent=R.N+' paire'+(R.N>1?'s':'')+'';
   var VT=['poules','tableau','classif','classement','pronos'];
@@ -1855,6 +1929,7 @@ function render(){
   prWatch();
   fitPoules();fitBracket();
   if(window.__kosRefresh)try{window.__kosRefresh()}catch(e){}
+  if(window.__rksRefresh)try{window.__rksRefresh()}catch(e){}
   if(autoEnd())return;
   window.scrollTo(0,sy);
   if(fk){var el=document.querySelector('[data-fk="'+fk+'"]'); if(el){el.focus();try{el.setSelectionRange(ss,se)}catch(e){}}}
@@ -2064,7 +2139,7 @@ function adjustTeams(n){
 /* ---------- événements ---------- */
 document.addEventListener('click',function(e){
   if(role!=='edit'&&e.target.closest('label,input[type=checkbox]')){e.preventDefault()}
-  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-ko','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del'].indexOf(tt.dataset.act)>=0))return}
+  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del'].indexOf(tt.dataset.act)>=0))return}
   var st=e.target.closest('[data-step]');
   if(st&&!st.disabled){var sid=st.dataset.step,sd=st.dataset.side,cv0=S.scores[sid]&&S.scores[sid][sd],d=+st.dataset.d,n0=cv0===''||cv0==null?(d>0?0:1):parseInt(cv0,10);
     setScore(sid,sd,String(Math.max(0,Math.min(9,n0+d))));change();return}
@@ -2108,6 +2183,7 @@ document.addEventListener('click',function(e){
   else if(a==='home')goHome();
   else if(a==='present-poules')presentPoules();
   else if(a==='present-ko')presentKo();
+  else if(a==='present-rank')presentRank();
   else if(a==='pg-sel'){PG_SEL=+t.dataset.v||0;render()}
   else if(a==='home-tab'){homeTab=homeTabUser=t.dataset.id;confirmDel=null;render()}
   else if(a==='t-open')openT(t.dataset.id);
