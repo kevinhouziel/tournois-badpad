@@ -429,6 +429,7 @@ body.ro #view input,body.ro #view select,body.ro #view textarea,body.ro #view [d
 .homeqr[data-act]{cursor:pointer}.homeqr svg{display:block;width:100%;height:auto}
 @media (max-width:700px){.homeqr{position:static;margin:24px auto 0 0}}
 .tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}.tbtns .btn{width:100%;min-height:36px;padding:6px 8px;font-size:13px;justify-content:center;text-align:center;white-space:nowrap}.jachip{min-width:150px;text-align:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cfgh{margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-weight:800;color:var(--court);font-size:15px}.cfgh .sub{font-weight:400}
 </style>
 
 <div class="wrap">
@@ -656,7 +657,7 @@ function openT(id){
   var st=null;if(role==='view')st=pubState[id];else{try{st=JSON.parse(localStorage.getItem(TK+id)||'null')}catch(e){}}
   if(role==='edit'&&!isMine(entryById(id))&&st&&st.pairs){roleBack='edit';role='view';document.body.classList.add('ro')}
   if(!st||!st.pairs){setStatus('Ce tournoi est introuvable.');return}
-  S=st;cur=id;home=false;fixState();lastSig[id]=sigOf(S);tab='poules';
+  S=st;cur=id;home=false;fixState();lastSig[id]=sigOf(S);tab=S.meta&&S.meta.mode==='direct'?'tableau':'poules';
   confirmNew=false;confirmReset=false;flash='';selPair=null;koFilter=null;render();window.scrollTo(0,0);
 }
 function goHome(){
@@ -897,18 +898,23 @@ function compute(){
   order.forEach(function(p,i){p.seed=i+1});
   var by={};all.forEach(function(p){by[p.id]=p});
   R.by=by;R.order=order;R.N=order.length;R.all=all;
-  var N=R.N,G=toInt(M.poules,0),Q=toInt(M.qualified,0);
+  var DIR=M.mode==='direct';R.direct=DIR;
+  var N=R.N,G=DIR?0:toInt(M.poules,0),Q=DIR?N:toInt(M.qualified,0);
   R.G=G;R.Q=Q;R.nSeeds=Math.max(0,Math.min(toInt(M.seeds,G),N));
-  var SM=M.seedMode==='tableau'&&R.nSeeds>0,Sn=SM?R.nSeeds:0,Np=N-Sn;R.seedTab=SM;R.Sn=Sn;R.Np=Np;R.Qe=Q+Sn;R.E=0;
+  var SM=!DIR&&M.seedMode==='tableau'&&R.nSeeds>0,Sn=SM?R.nSeeds:0,Np=N-Sn;R.seedTab=SM;R.Sn=Sn;R.Np=Np;R.Qe=Q+Sn;R.E=0;
   var porder=order.slice(Sn);
   var err=function(t){R.errors.push(t)};
+  if(DIR){if(N<3)err('Il faut au moins 3 paires inscrites pour un tableau final direct ('+N+' pour le moment).');if(N>64)err('Maximum 64 paires.')}
+  else{
   if(Np<4)err(SM?'Il faut au moins 4 paires pour les poules, hors têtes de série ('+Np+' pour le moment).':'Il faut au moins 4 paires inscrites ('+N+' pour le moment).');
   if(G<1||(Np>=4&&G>Math.floor(Np/2)))err('Le nombre de poules doit être compris entre 1 et '+Math.max(1,Math.floor(Np/2))+' pour '+Np+' paires'+(SM?' (hors têtes de série)':'')+'.');
   if(Q<1||Q>16)err('Le nombre de qualifiés doit être compris entre 1 et 16.');
   else if(!(Q>=2&&!(Q&(Q-1)))&&!SM)err('Avec '+Q+' qualifiés, le tableau n\'est complet que si des têtes de série y entrent directement (Configuration > Les têtes de série > « Entrent dans le tableau »). Sinon choisis 2, 4, 8 ou 16 qualifiés.');
   if(Np>=4&&Q>Np)err('Il y a plus de qualifiés ('+Q+') que de paires dans les poules ('+Np+').');
   if(G>0&&Q>=1&&Q<G)err('Il faut au moins un qualifié par poule : '+G+' poules pour '+Q+' qualifiés.');
+  }
   var k=G>0?Math.floor(Q/G):0, r=G>0?Q-k*G:0, minSize=G>0?Math.floor(Np/G):0;
+  if(!DIR){
   if(!R.errors.length){
     if(k>minSize)err('Pas assez de paires par poule pour qualifier '+k+' paires par poule.');
     if(r>0&&k+1>minSize)err('Les meilleurs '+tierName(k+1)+' demandent des poules d\'au moins '+(k+1)+' paires.');
@@ -919,12 +925,15 @@ function compute(){
     else R.E=so.indexOf(toInt(M.seedRound,0))>=0?toInt(M.seedRound,0):so[0];
     R.seedOpts=so;
   }
+  }
   R.k=k;R.r=r;
   if(R.errors.length){R.ok=false;return R}
   R.ok=true;
 
   /* composition des poules */
-  var g=[],i;for(i=0;i<G;i++)g.push([]);
+  var g=[],i;
+  if(!DIR){
+  for(i=0;i<G;i++)g.push([]);
   porder.forEach(function(p,kk){var rw=Math.floor(kk/G),c=kk%G;g[rw%2?G-1-c:c].push(p.id)});
   if(M.drawMode==='tirage'){
     var sizes=g.map(function(x){return x.length}),gg=[];for(i=0;i<G;i++)gg.push([]);
@@ -940,11 +949,12 @@ function compute(){
     S.groups.forEach(function(gr){gr.forEach(function(id){if(!by[id]||!by[id].act||seen[id]||by[id].seed<=Sn)good=false;seen[id]=1;n++});if(gr.length<2)good=false});
     if(good&&n===Np){g=S.groups.map(function(x){return x.slice()});R.manual=true}
   }
+  }
   g=g.map(function(gr){return gr.slice().sort(function(a,b){return by[a].seed-by[b].seed})});
   R.groups=g;
   var gOf={};g.forEach(function(gr,gi2){gr.forEach(function(id){gOf[id]=gi2+1})});
-  var minS=Math.min.apply(null,g.map(function(x){return x.length})),maxS=Math.max.apply(null,g.map(function(x){return x.length}));
-  if(k>minS||(r>0&&k+1>minS)){R.errors.push('Une poule est trop petite pour ce nombre de qualifiés.');R.ok=false;return R}
+  var minS=g.length?Math.min.apply(null,g.map(function(x){return x.length})):0,maxS=g.length?Math.max.apply(null,g.map(function(x){return x.length})):0;
+  if(!DIR&&(k>minS||(r>0&&k+1>minS))){R.errors.push('Une poule est trop petite pour ce nombre de qualifiés.');R.ok=false;return R}
 
   var MM={},list=[];R.M=MM;R.list=list;
   function add(m){MM[m.id]=m;list.push(m);return m}
@@ -1024,7 +1034,7 @@ function compute(){
     o[5]=f1[0];o[7]=f1[1];o[0]=f2[0];o[2]=f2[1];
     return o;
   }
-  var qord=(!SM&&G===4&&k===2&&r===0&&QL.length===8)?ord8():(SM&&R.E&&Q===R.E-Sn)?smOrder(QLd,Sn,R.E):(QL.length>=2&&!(QL.length&(QL.length-1)))?drawOrder(QLd,S.bracketSeed||1):bracketOrder(QL,preset);
+  var qord=DIR?[]:(!SM&&G===4&&k===2&&r===0&&QL.length===8)?ord8():(SM&&R.E&&Q===R.E-Sn)?smOrder(QLd,Sn,R.E):(QL.length>=2&&!(QL.length&(QL.length-1)))?drawOrder(QLd,S.bracketSeed||1):bracketOrder(QL,preset);
 
   /* place certaine avant la fin de la poule : aucune issue possible des matchs restants ne peut la changer */
   function certainRows(P){
@@ -1062,7 +1072,8 @@ function compute(){
       if(!P.done&&P.ms.some(function(x){return x.res})&&P.rows[+m[1]-1]){var id=P.rows[+m[1]-1].id;return by[id].p.a.nom+' / '+by[id].p.b.nom+' (prov.)'}
       return tierName(+m[1])+' poule '+m[2];
     }
-    if((m=/^S(\d+)$/.exec(ref)))return 'Tête de série '+m[1];
+    if(ref==='BYE')return 'Exempt';
+    if((m=/^S(\d+)$/.exec(ref)))return DIR?'Paire n°'+m[1]:'Tête de série '+m[1];
     if((m=/^B(\d+)$/.exec(ref)))return 'Meilleur '+tierName(k+1)+' n°'+m[1];
     if((m=/^([WL]):(\w+)$/.exec(ref))){var mm=MM[m[2]];return (m[1]==='W'?'Vainqueur ':'Perdant ')+(mm?mm.title.replace(/^Places /,''):m[2])}
     return '?';
@@ -1082,6 +1093,10 @@ function compute(){
     if(n===1){placeRefs[start]=ents[0];return}
     var ws=[],ls=[],round=[];
     for(var q=0;q<n;q+=2){
+      if(ents[q]==='BYE'||ents[q+1]==='BYE'){
+        var rf=ents[q]==='BYE'?ents[q+1]:ents[q];
+        if(main){round.push({id:'BYE'+(++cnt),bye:true,kind:'ko',title:'Exempt',a:slotPair(rf),b:null,ia:rf,ib:'BYE',la:slotLabel(rf),lb:'Exempt',main:true,sec:sec.name,res:{w:slotPair(rf),l:null}})}
+        ws.push(rf);ls.push('BYE');continue}
       cnt++;var id='K'+cnt;
       var m=add({id:id,kind:'ko',title:mtitle(n,start,q/2+1,main),ra:ents[q],rb:ents[q+1],ia:ents[q],ib:ents[q+1],a:slotPair(ents[q]),b:slotPair(ents[q+1]),la:slotLabel(ents[q]),lb:slotLabel(ents[q+1]),main:main,sec:sec.name});
       resolveMatch(m);sec.matches.push(m);round.push(m);ws.push('W:'+id);ls.push('L:'+id);
@@ -1096,6 +1111,17 @@ function compute(){
   }
   var mainSec={name:'Tableau final',start:1,matches:[]};sections.push(mainSec);
   var mainEnts=qord.map(function(ix){return QL[ix].ref});
+  if(DIR){
+    var size=2;while(size<N)size*=2;
+    var so2=[1];while(so2.length<size){var n2=so2.length*2;so2=[].concat.apply([],so2.map(function(x){return [x,n2+1-x]}))}
+    mainEnts=so2.map(function(sd){return sd>N?'BYE':'S'+sd});
+    if(M.drawMode==='tirage'){
+      var fixedN=Math.max(0,Math.min(R.nSeeds,N)),frs=rngMaker((S.bracketSeed||1)*7919+13),pos2=[],refs2=[];
+      so2.forEach(function(sd,ix){if(sd>fixedN&&sd<=N){pos2.push(ix);refs2.push('S'+sd)}});
+      for(var z2=refs2.length-1;z2>0;z2--){var j3=Math.floor(frs()*(z2+1)),tt=refs2[z2];refs2[z2]=refs2[j3];refs2[j3]=tt}
+      pos2.forEach(function(ix,z3){mainEnts[ix]=refs2[z3]});
+    }
+  }
   if(SM){
     var Ee=R.E,slots=[],pr=SEEDPOS[Ee],ii;
     for(ii=0;ii<Ee;ii++)slots.push(null);
@@ -1117,6 +1143,7 @@ function compute(){
     mainEnts=slots;
   }
   playoff(mainEnts,1,mainSec,true,0);
+  for(var sx=sections.length-1;sx>0;sx--)if(!sections[sx].matches.length)sections.splice(sx,1);
   sections.sort(function(a,b){return a.start-b.start});
 
   /* non-qualifiés */
@@ -1275,6 +1302,7 @@ function terSelect(id){
   return '<select class="ter" data-ter="'+esc(id)+'" data-fk="ter-'+esc(id)+'" aria-label="Terrain">'+o+'</select>';
 }
 function matchCard(m,short){
+  if(m.bye){var bid=m.a;return '<div class="match done bye"><div class="mh"><span>Exempt</span><span class="mhr"><span class="stl">Qualifié d\'office</span></span></div><div class="mt win">'+(bid?'<span class="seed" title="Rang / tête de série">'+seedTag(bid)+'</span><span class="nm">'+esc(pairLabel(bid))+'</span>':'<span class="nm">'+esc(m.la||'—')+'</span>')+'</div><div class="mt ph"><span class="nm">Exempt</span></div></div>'}
   function side(id,label,sc,key,ref){
     var win=m.res&&m.res.w===id&&id;
     var veil=veilRef(m,ref);
@@ -1310,28 +1338,48 @@ function viewAccueil(){
    '<label class="f">Genre<select data-meta="gender">'+GENDERS.map(function(l){return opt(l,M.gender)}).join('')+'</select></label>'+
    '<label class="f">Date<input type="date" data-meta="date" data-fk="meta-date" min="2020-01-01" max="2099-12-31" value="'+esc(M.date)+'"></label></div>'+
    '<div class="row" style="margin-top:12px"><label class="f" style="flex:1 1 100%">Juge-arbitre<input data-meta="ja" maxlength="60" placeholder="Prénom NOM" value="'+esc(M.ja)+'"></label></div>'+
-   '<div class="row" style="margin-top:12px"><label class="f" style="flex:1 1 100%">Nom du tournoi <span class="sub">(automatique : catégorie + genre + date, modifiable ; vide = automatique)</span><input data-meta="title" data-fk="meta-title" maxlength="80" placeholder="'+esc(autoName())+'" value="'+esc(M.title||'')+'"></label>'+
-   '<label class="f" style="flex:1 1 100%">Format de jeu<input value="'+esc(M.fmtCode+' : '+M.format)+'" readonly disabled></label></div></section>';
+   '<div class="row" style="margin-top:12px"><label class="f" style="flex:1 1 100%">Nom du tournoi <span class="sub">(automatique : catégorie + genre + date, modifiable ; vide = automatique)</span><input data-meta="title" data-fk="meta-title" maxlength="80" placeholder="'+esc(autoName())+'" value="'+esc(M.title||'')+'"></label></div></section>';
+  var DIRM=M.mode==='direct',SH=function(t,h){return '<div class="cfgh">'+t+(h?' <span class="sub">'+h+'</span>':'')+'</div>'};
+  out+='<section class="card"><h3>Format du tournoi</h3>'+
+   '<div class="row" style="margin-top:12px">'+
+   '<label class="f" style="flex:2 1 260px">Déroulement<select data-meta="mode">'+opt('poules',DIRM?'direct':'poules','Poules puis tableau final')+opt('direct',DIRM?'direct':'poules','Tableau final direct (sans poules)')+'</select></label>'+
+   '<label class="f">Nombre d\'équipes<input type="number" min="4" max="'+(DIRM?64:40)+'" data-meta="teams" value="'+esc(M.teams)+'"></label>'+
+   '<label class="f" style="flex:2 1 260px">Format de jeu<select data-meta="fmtCode">'+opt('D2',M.fmtCode,'D2 : 1 set à 9 jeux')+opt('custom',M.fmtCode,'Autre (à saisir)')+'</select></label></div>'+
+   '<div class="sub" style="margin-top:6px">'+(M.fmtCode==='custom'?'':esc(M.format))+'</div>'+
+   (M.fmtCode==='custom'?'<div class="row" style="margin-top:8px"><label class="f" style="flex:1 1 100%">Description du format de jeu<input data-meta="format" maxlength="200" value="'+esc(M.format)+'"></label></div>':'');
+  if(!DIRM){
+    out+=SH('Poules')+'<div class="row">'+
+     '<label class="f">Nombre de poules<input type="number" min="1" max="16" data-meta="poules" value="'+esc(M.poules)+'"></label>'+
+     '<label class="f">Paires qualifiées pour le tableau final<select data-meta="qualified">'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(function(q){return opt(q,M.qualified)}).join('')+'</select></label></div>'+
+     SH('Têtes de série','(facultatif)')+'<div class="row">'+
+     '<label class="f">Nombre de têtes de série<input type="number" min="0" max="40" data-meta="seeds" value="'+esc(M.seeds)+'"></label>'+
+     (toInt(M.seeds,0)>0?'<label class="f">Les têtes de série<select data-meta="seedMode">'+opt('pool',M.seedMode||'pool','Jouent les poules')+opt('tableau',M.seedMode||'pool','Entrent dans le tableau')+'</select></label>':'')+
+     (M.seedMode==='tableau'&&toInt(M.seeds,0)>0?(seedRounds(toInt(M.seeds,0),toInt(M.qualified,0)).length?'<label class="f">Tour d\'entrée des têtes de série<select data-meta="seedRound">'+seedRounds(toInt(M.seeds,0),toInt(M.qualified,0)).map(function(E){return opt(E,R.E||toInt(M.seedRound,0),roundName(E))}).join('')+'</select></label>':''):'')+'</div>'+
+     SH('Tableau final et classement')+'<div class="row">'+
+     '<label class="f">Placement des paires non têtes de série<select data-meta="drawMode">'+opt('serpentin',M.drawMode,'Serpentin (par rang)')+opt('tirage',M.drawMode,'Tirage au sort')+'</select></label>'+
+     '<label class="f">Paires non qualifiées<select data-meta="classMode">'+opt('rank',M.classMode,'Classement des poules')+opt('auto',M.classMode,'Automatique')+opt('play',M.classMode,'Matchs de classement')+'</select></label></div>';
+    if(M.drawMode==='tirage')out+='<div style="margin-top:12px"><button class="btn" data-act="redraw">Refaire le tirage au sort</button> <span class="sub">Les têtes de série restent placées en serpentin, les autres paires sont tirées au sort.</span></div>';
+  }else{
+    out+=SH('Tableau final','(les paires sont placées dans le tableau selon leur classement)')+'<div class="row">'+
+     '<label class="f">Nombre de têtes de série<input type="number" min="0" max="40" data-meta="seeds" value="'+esc(M.seeds)+'"></label>'+
+     '<label class="f" style="flex:2 1 260px">Placement des paires<select data-meta="drawMode">'+opt('serpentin',M.drawMode,'Par classement (1er contre dernier…)')+opt('tirage',M.drawMode,'Têtes de série placées, les autres tirées au sort')+'</select></label></div>';
+    if(M.drawMode==='tirage')out+='<div style="margin-top:12px"><button class="btn" data-act="redraw-direct">Refaire le tirage au sort</button> <span class="sub">Attention : les scores déjà saisis dans le tableau sont effacés.</span></div>';
+    out+='<div class="sub" style="margin-top:8px">Si le nombre de paires n\'est pas une puissance de 2 (8, 16, 32…), les mieux classées sont exemptées du premier tour.</div>';
+  }
+  out+='</section>';
   out+='<section class="card"><h3>Horaires et terrains</h3><div class="row" style="margin-top:12px">'+
    '<label class="f">Heure de début<input data-meta="start" value="'+esc(M.start)+'" placeholder="9h30"></label>'+
    '<label class="f">Durée d\'un match (min)<input type="number" min="10" step="5" data-meta="dur" value="'+esc(M.dur)+'"></label>'+
    '<label class="f">Nombre de terrains<input type="number" min="1" max="20" data-meta="courts" value="'+esc(M.courts)+'"></label>'+
    '<label class="f">Pause entre deux matchs (min)<input type="number" min="0" max="60" step="5" data-meta="pause" value="'+esc(M.pause)+'"></label></div></section>';
-  out+='<section class="card"><h3>Équipes, poules et qualifiés</h3><div class="row" style="margin-top:12px">'+
-   '<label class="f">Nombre d\'équipes<input type="number" min="4" max="40" data-meta="teams" value="'+esc(M.teams)+'"></label>'+
-   '<label class="f">Nombre de poules<input type="number" min="1" max="16" data-meta="poules" value="'+esc(M.poules)+'"></label>'+
-   '<label class="f">Têtes de série<input type="number" min="0" max="40" data-meta="seeds" value="'+esc(M.seeds)+'"></label>'+
-   (toInt(M.seeds,0)>0?'<label class="f">Les têtes de série<select data-meta="seedMode">'+opt('pool',M.seedMode||'pool','Jouent les poules')+opt('tableau',M.seedMode||'pool','Entrent dans le tableau')+'</select></label>':'')+
-   (M.seedMode==='tableau'&&toInt(M.seeds,0)>0?(seedRounds(toInt(M.seeds,0),toInt(M.qualified,0)).length?'<label class="f">Tour d\'entrée des têtes de série<select data-meta="seedRound">'+seedRounds(toInt(M.seeds,0),toInt(M.qualified,0)).map(function(E){return opt(E,R.E||toInt(M.seedRound,0),roundName(E))}).join('')+'</select></label>':''):'')+
-   '<label class="f">Paires qualifiées<select data-meta="qualified">'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(function(q){return opt(q,M.qualified)}).join('')+'</select></label></div>'+
-   '<div class="row" style="margin-top:12px"><label class="f">Placement des paires non têtes de série<select data-meta="drawMode">'+opt('serpentin',M.drawMode,'Serpentin (par rang)')+opt('tirage',M.drawMode,'Tirage au sort')+'</select></label>'+
-   '<label class="f">Paires non qualifiées<select data-meta="classMode">'+opt('rank',M.classMode,'Classement des poules')+opt('auto',M.classMode,'Automatique')+opt('play',M.classMode,'Matchs de classement')+'</select></label></div>';
-  if(M.drawMode==='tirage')out+='<div style="margin-top:12px"><button class="btn" data-act="redraw">Refaire le tirage au sort</button> <span class="sub">Les têtes de série restent placées en serpentin, les autres paires sont tirées au sort.</span></div>';
-  out+='</section>';
   /* synthèse */
   out+='<section class="card"><h3>Ce que donne cette configuration</h3><div style="margin-top:8px" class="stack">';
   if(R.errors.length)R.errors.forEach(function(e){out+='<div class="notice warn">'+esc(e)+'</div>'});
-  if(R.ok){
+  if(R.ok&&R.direct){
+    var r0=R.mainRounds[0]||[],nby=r0.filter(function(m){return m.bye}).length;
+    out+='<div><b>'+R.N+' paires</b> sur '+esc(M.teams)+' prévues · <b>tableau final direct</b> : '+roundName(r0.length*2).toLowerCase()+(nby?' avec '+nby+' exempt'+(nby>1?'s':'')+' au premier tour':'')+'.</div>';
+    out+='<div>Matchs : '+R.list.length+' (dont '+R.sections.slice(1).reduce(function(n,x){return n+x.matches.length},0)+' matchs de classement).</div>';
+  }else if(R.ok){
     var sz=R.pool.map(function(P){return P.ids.length});
     out+='<div><b>'+R.N+' paires</b> sur '+esc(M.teams)+' prévues · <b>'+R.G+' poule'+(R.G>1?'s':'')+'</b> ('+sz.join(', ')+' paires) · <b>'+R.Q+' qualifiés</b> : '+R.k+' par poule'+(R.r>0?' + '+(R.r>1?'les '+R.r+' meilleurs ':'le meilleur ')+tierName(R.k+1)+' (à la différence de jeux)':'')+'.</div>';
     if(R.seedTab)out+='<div><b>'+R.Sn+' têtes de série</b> exemptées de poule : elles entrent directement en '+roundName(R.E).toLowerCase()+' (TS1 en bas du tableau, TS2 en haut'+(R.Sn>2?', puis TS3 et TS4 au milieu':'')+')'+(R.prelim?', les qualifiés des poules jouent d\'abord un tour de barrage.':'.')+'</div>';
@@ -1664,7 +1712,7 @@ function viewTableau(part){
     var lr=drawAnim.last,lp=lr&&R.slotPair(lr);
     bar='<div class="drawbar"><div class="dcount">TIRAGE AU SORT · '+drawAnim.n+' / '+drawAnim.seq.length+'</div><div class="dname">'+(lr?esc(lp?pairLabel(lp):R.slotLabel(lr)):'Les paires sont mélangées…')+'</div>'+(lr&&lp?'<div class="dsub">'+esc(R.slotLabel(lr).replace(/ \(prov\.\)/,''))+'</div>':'')+'<button class="btn sm" data-act="draw-skip">Passer</button></div>';
   }
-  var out='<div class="bz'+(onlyCls?' clsonly':' mainonly')+'"><div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2 style="font-size:1.5em">'+(onlyCls?'Matchs de classement':'Tableau final')+'</h2>'+(koFilter!==null&&!onlyCls?'<button class="btn sm" data-act="ko-filter" data-k="'+koFilter+'" style="margin-left:12px;vertical-align:middle">← Tableau complet</button>':'')+'</div>'+(onlyCls?'':'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+((!onlyCls&&(whoAmI()||!window.padelApi))?'<button class="btn" data-act="present-ko">🖥 Plein écran</button>':'')+(R.seedTab&&R.Sn>=4?'<button class="btn" data-act="ts-draw"'+(hasKoScores()?' disabled':'')+'>'+(S.tsDrawn?'Refaire le placement TS':'Placement TS')+'</button>':'')+(confirmKo?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Tout remettre à 0 (scores, matchs lancés et tirage au sort) ?</b> <button class="btn sm danger" data-act="reset-ko-yes">Oui</button> <button class="btn sm" data-act="reset-ko-no">Annuler</button></span>':'<button class="btn" data-act="reset-ko">Remettre le tableau à 0</button>')+'<button class="btn primary" data-act="draw"'+(drawAnim?' disabled':'')+'>'+(drawnOK()?'Refaire le tirage au sort':'Lancer le tirage au sort')+'</button></div>')+'</div>'+bar+(!viewer&&!drawAnim&&!drawnOK()?'<div class="notice">Le tirage au sort du tableau final n\'a pas encore été effectué.'+(R.seedTab&&R.Sn>=4&&!S.tsDrawn?' Le placement des TS3 et TS4 (« Placement TS ») se fait séparément.':'')+(onlyCls?'':' Appuie sur « Lancer le tirage au sort ».')+'</div>':'');
+  var out='<div class="bz'+(onlyCls?' clsonly':' mainonly')+'"><div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2 style="font-size:1.5em">'+(onlyCls?'Matchs de classement':'Tableau final')+'</h2>'+(koFilter!==null&&!onlyCls?'<button class="btn sm" data-act="ko-filter" data-k="'+koFilter+'" style="margin-left:12px;vertical-align:middle">← Tableau complet</button>':'')+'</div>'+(onlyCls?'':'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+((!onlyCls&&(whoAmI()||!window.padelApi))?'<button class="btn" data-act="present-ko">🖥 Plein écran</button>':'')+(R.seedTab&&R.Sn>=4?'<button class="btn" data-act="ts-draw"'+(hasKoScores()?' disabled':'')+'>'+(S.tsDrawn?'Refaire le placement TS':'Placement TS')+'</button>':'')+(confirmKo?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Tout remettre à 0 (scores, matchs lancés et tirage au sort) ?</b> <button class="btn sm danger" data-act="reset-ko-yes">Oui</button> <button class="btn sm" data-act="reset-ko-no">Annuler</button></span>':'<button class="btn" data-act="reset-ko">Remettre le tableau à 0</button>')+''+(R.direct?'':'<button class="btn primary" data-act="draw"'+(drawAnim?' disabled':'')+'>'+(drawnOK()?'Refaire le tirage au sort':'Lancer le tirage au sort')+'</button>')+'</div>')+'</div>'+bar+(!viewer&&!R.direct&&!drawAnim&&!drawnOK()?'<div class="notice">Le tirage au sort du tableau final n\'a pas encore été effectué.'+(R.seedTab&&R.Sn>=4&&!S.tsDrawn?' Le placement des TS3 et TS4 (« Placement TS ») se fait séparément.':'')+(onlyCls?'':' Appuie sur « Lancer le tirage au sort ».')+'</div>':'');
   var rounds=R.mainRounds,nr=rounds.length,cols='',r;
   var hid=function(k){return koFilter!==null&&koFilter!==k&&koFilter<nr?';display:none':''};
   for(r=0;r<nr-1;r++)cols+='<div class="brw" style="--o:'+(r*10)+hid(nr-1-r)+'">'+sideCol('l',r,rounds[r].slice(0,rounds[r].length/2),r>0,nr)+'</div>';
@@ -1825,7 +1873,7 @@ function viewPronos(){prSchedule();return '<div class="prv">'+viewPronos0()+'</d
 function viewPronos0(){
   if(!R.ok)return needOk();
   var name=prName(),me=PR.picks||{},NG=(R.pool||[]).length,sub=PR.sub;
-  var subs=[['poules','Poules'],['vainqueurs','Vainqueurs'],['ko','Tableau final'],['classement','Classement']];
+  var subs=[['poules','Poules'],['vainqueurs','Vainqueurs'],['ko','Tableau final'],['classement','Classement']].filter(function(x){return !(R.direct&&x[0]==='poules')});
   if(!subs.some(function(x){return x[0]===sub}))sub=subs[0][0];
   var out='<div class="row" style="align-items:center"><div style="flex:1 1 220px"><h2 style="margin:0">Mes Pronos</h2><p class="sub" style="margin:2px 0 0"><b>1 point par bon prono</b> · fermé 10 min après le lancement du match</p></div>'+(prTest()?'<div style="flex:none;display:flex;gap:6px"><button class="btn pr" data-act="pr-fake">+ 12 votants de test</button><button class="btn pr" data-act="pr-clear">Effacer les votes test</button></div>':'')+'</div>'+(prTest()?'<div class="notice warn" style="margin-top:8px">Mode test : les pronos sont enregistrés seulement sur cet appareil, pas sur le site.</div>':'')+
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px">'+subs.map(function(x){return '<button class="btn pr'+(sub===x[0]?' primary':'')+'" data-act="pr-sub" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
@@ -1920,10 +1968,11 @@ function render(){
   if(psl)psl.innerHTML=(tab==='poules'&&cur&&R.ok&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn" data-act="present-poules">🖥 Présenter les poules</button><button type="button" class="btn" data-act="present-rank" style="margin-left:6px">📊 Poules / Classements</button>':'';
   var trw=document.querySelector('.tabrow');if(trw)trw.classList.toggle('hasqr',!!((qsl&&qsl.innerHTML)||(psl&&psl.innerHTML)));
   document.getElementById('subttl').textContent=R.N+' paire'+(R.N>1?'s':'')+'';
-  var VT=['poules','tableau','classif','classement','pronos'];
-  if(role==='view'&&VT.indexOf(tab)<0)tab='poules';
-  if(tab==='pronos'&&!prOn())tab=role==='view'?'poules':'planning';
-  document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
+  var VT=['poules','tableau','classif','classement','pronos'],DT=R.direct?'tableau':'poules';
+  if(R.direct&&tab==='poules')tab='tableau';
+  if(role==='view'&&VT.indexOf(tab)<0)tab=DT;
+  if(tab==='pronos'&&!prOn())tab=role==='view'?DT:'planning';
+  document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():t[0]==='poules'&&R.direct?false:(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
   var v={accueil:viewAccueil,inscriptions:viewInscriptions,poules:viewPoules,tableau:viewTableau,classement:viewClassement,planning:viewPlanning,classif:viewClassif,pronos:viewPronos,convoc:viewConvoc}[tab]();
   if(role==='view'&&!(S.pairs||[]).some(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}))v='<section class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2.2em;line-height:1">🕒</div><h3 style="margin:10px 0 6px">Équipes bientôt disponibles</h3><p class="sub" style="margin:0 auto;max-width:36em;font-size:1.05em">Les équipes inscrites à ce tournoi seront visibles quelques jours avant le tournoi.</p></section>';
   if(flash){v='<div class="notice warn">'+esc(flash)+' <button class="btn sm" data-act="flash-ok">OK</button></div>'+v}
@@ -2219,6 +2268,7 @@ document.addEventListener('click',function(e){
     change();
   }
   else if(a==='reset-groups'){S.groups=null;selPair=null;change()}
+  else if(a==='redraw-direct'){S.bracketSeed=(S.bracketSeed||1)+1+Math.floor(Math.random()*997);Object.keys(S.scores).forEach(function(k){if(!/^P\d+\.\d+$/.test(k)){delete S.scores[k];delete S.starts[k];delete S.ends[k];delete S.times[k];delete S.terrains[k]}});S.order=null;change()}
   else if(a==='redraw'){S.drawSeed=(S.drawSeed||1)+1+Math.floor(Math.random()*1000);S.groups=null;change()}
   else if(a==='flash-ok'){flash='';render()}
   else if(a==='new'){confirmNew=true;tab='accueil';render();window.scrollTo(0,0)}
@@ -2382,7 +2432,7 @@ document.addEventListener('change',function(e){
     if(k==='fmtCode'){if(FORMATS[v])S.meta.format=FORMATS[v]}
     if(k==='format'&&FORMATS[S.meta.fmtCode]&&v!==FORMATS[S.meta.fmtCode])S.meta.fmtCode='custom';
     if(k==='teams')adjustTeams(v);
-    if(k==='poules'||k==='drawMode'||k==='qualified'||k==='seedMode'||k==='seeds')S.groups=null;
+    if(k==='poules'||k==='drawMode'||k==='qualified'||k==='seedMode'||k==='seeds'||k==='mode'){S.groups=null;if(k==='mode'&&v==='direct'&&tab==='poules')tab='tableau'}
     change();return}
   if(t.dataset.custompts){
     if(t.checked){var n=Math.max(R.N,16),arr=[];for(var i=1;i<=n;i++)arr.push(pointsFor(i));S.customPoints=arr}else S.customPoints=null;
