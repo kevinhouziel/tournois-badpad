@@ -254,10 +254,11 @@ tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 .rks-card{display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:14px;padding:calc(var(--f)*.5) calc(var(--f)*.7);min-width:0}
 .rks-card h2{margin:0 0 calc(var(--f)*.3);font-size:calc(var(--f)*1.25);color:var(--court);display:flex;align-items:center;gap:.6em}
 .rks-pill{font-size:.55em;font-weight:700;padding:.15em .6em;border-radius:99px;background:#e8f5e9;color:#1b5e20;letter-spacing:.03em}
-.rks-m{flex:1 1 auto;display:grid;grid-template-columns:calc(var(--f)*2.4) minmax(0,1fr) calc(var(--f)*5) minmax(0,1fr);align-items:center;gap:calc(var(--f)*.5);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f)}
-.rks-t{font-weight:800;font-size:var(--f);color:#fff;background:var(--court);border-radius:.4em;text-align:center;padding:.05em 0;min-height:1.2em}.rks-t:empty{background:transparent}
+.rks-m{flex:1 1 auto;display:grid;grid-template-columns:calc(var(--f)*2.4) calc(var(--f)*7.4) minmax(0,1fr) calc(var(--f)*5) minmax(0,1fr);align-items:center;gap:calc(var(--f)*.5);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f)}
+.rks-t{font-weight:800;font-size:var(--f);color:#fff;background:#1769aa;border-radius:.4em;text-align:center;padding:.05em 0;min-height:1.2em}.rks-t:empty{background:transparent}
 .rks-live{display:inline-block;font-size:.55em;font-weight:800;letter-spacing:.05em;color:#fff;background:#d32f2f;border-radius:99px;padding:.25em .7em;white-space:nowrap;animation:rksp 1.4s ease-in-out infinite}@keyframes rksp{50%{opacity:.55}}
-.rks-m.live{background:#fff4f4}
+.rks-m.live{background:#fff4f4}.rks-h{font-size:calc(var(--f)*.85);color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;overflow:hidden}.rks-h b{color:var(--ink);font-weight:700}.rks-h.pl{opacity:.6}
+.rks-fit .seed{font-size:.8em;min-width:1.7em;height:1.45em;padding:0 .4em;border-radius:99px;vertical-align:middle;background:var(--court);color:#fff;margin:0 .35em}
 .rks-n{min-width:0;overflow:hidden;line-height:1.25}.rks-n.a{text-align:right}.rks-n.w{font-weight:800}
 .rks-fit{display:inline-block;white-space:nowrap;font-size:var(--f)}
 .rks-s{font-weight:800;font-size:var(--f);min-width:3.2em;text-align:center;color:var(--court);font-variant-numeric:tabular-nums}
@@ -1551,14 +1552,15 @@ function presentRank(){
   var old=document.getElementById('rks-bg');if(old)old.remove();
   var bg=document.createElement('div');bg.id='rks-bg';
   var mode=0,auto=true,timer=null,SEC=15;
-  function nmOf(id){return id?esc(pairLabel(id)):'—'}
+  function nmOf(id,side){if(!id)return '—';var sd='<span class="seed">'+seedTag(id)+'</span>',n=esc(pairLabel(id));return side==='b'?sd+n:n+sd}
+  function timeOf(m){var st=S.starts[m.id];if(st)return '<b>'+hm(st)+'</b> · '+durText(m.id);return m.time?esc(m.time):''}
   function screenPoules(){
     return R.pool.map(function(P,gi){
       var rows=P.ms.map(function(m){
         var has=m.res&&m.ra!=null&&m.rb!=null&&m.ra!==''&&m.rb!=='';
         var wa=m.res&&m.res.w===m.a,wb=m.res&&m.res.w===m.b,live=S.starts[m.id]&&!m.res;
         var ter=S.terrains[m.id]||'';
-        return '<div class="rks-m'+(live?' live':'')+'"><span class="rks-t">'+(ter?esc(ter):'')+'</span><span class="rks-n a'+(wa?' w':'')+'"><span class="rks-fit">'+nmOf(m.a)+'</span></span><span class="rks-s">'+(has?m.ra+' – '+m.rb:(live?'<span class="rks-live">EN DIRECT</span>':'vs'))+'</span><span class="rks-n b'+(wb?' w':'')+'"><span class="rks-fit">'+nmOf(m.b)+'</span></span></div>'}).join('');
+        return '<div class="rks-m'+(live?' live':'')+'"><span class="rks-t">'+(ter?esc(ter):'')+'</span><span class="rks-h'+(S.starts[m.id]?'':' pl')+'">'+timeOf(m)+'</span><span class="rks-n a'+(wa?' w':'')+'"><span class="rks-fit">'+nmOf(m.a,'a')+'</span></span><span class="rks-s">'+(has?m.ra+' – '+m.rb:(live?'<span class="rks-live">EN DIRECT</span>':'vs'))+'</span><span class="rks-n b'+(wb?' w':'')+'"><span class="rks-fit">'+nmOf(m.b,'b')+'</span></span></div>'}).join('');
       return '<section class="rks-card"><h2>Poule '+(gi+1)+(P.done?'<span class="rks-pill ok">Terminée</span>':'')+'</h2>'+rows+'</section>'}).join('');
   }
   function screenRank(){
@@ -1566,7 +1568,7 @@ function presentRank(){
       var head='<div class="rks-r h"><span>#</span><span>Paire</span><span title="Victoires">V</span><span title="Défaites">D</span><span>JG</span><span>JP</span><span>Diff</span></div>';
       var rows=P.rows.map(function(r,kk){
         var q=kk<R.k,d=r.pf-r.pa;
-        return '<div class="rks-r'+(P.done&&q?' q':'')+'"><span>'+(kk+1)+'</span><span class="rks-n"><span class="rks-fit">'+nmOf(r.id)+'</span></span><span>'+r.w+'</span><span>'+r.l+'</span><span>'+r.pf+'</span><span>'+r.pa+'</span><span><b>'+(d>0?'+':'')+d+'</b></span></div>'}).join('');
+        return '<div class="rks-r'+(P.done&&q?' q':'')+'"><span>'+(kk+1)+'</span><span class="rks-n"><span class="rks-fit">'+nmOf(r.id,'b')+'</span></span><span>'+r.w+'</span><span>'+r.l+'</span><span>'+r.pf+'</span><span>'+r.pa+'</span><span><b>'+(d>0?'+':'')+d+'</b></span></div>'}).join('');
       return '<section class="rks-card"><h2>Poule '+(gi+1)+(P.done?'<span class="rks-pill ok">Terminée</span>':'')+'</h2>'+head+rows+'</section>'}).join('');
   }
   function build(){
