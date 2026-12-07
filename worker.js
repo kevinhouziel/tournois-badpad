@@ -287,6 +287,17 @@ async function handle(req, store, pw, env) {
       }
       return json({ ok: true });
     }
+    /* masquer / afficher un tournoi pour les autres utilisateurs (juges et spectateurs) : administrateur seulement */
+    if (req.method === 'POST' && parts[0] === 'hidden' && /^[\w-]{1,80}$/.test(parts[1] || '')) {
+      if (!(await isAdmin(req, store, pw))) return json({ error: 'unauthorized' }, 401);
+      const b = await req.json().catch(() => ({}));
+      const hidden = !!b.hidden;
+      for (const t of TABLES) {
+        const r0 = await store.get(t + '/' + parts[1]);
+        if (r0) await store.setJSON(t + '/' + parts[1], { ...r0, hidden });
+      }
+      return json({ ok: true, hidden });
+    }
     if (req.method === 'GET' && parts[0] === 'list' && TABLES.includes(parts[1])) {
       const rows = await store.listJSON(parts[1] + '/');
       if (parts[1] === 'tournaments') {
@@ -297,10 +308,11 @@ async function handle(req, store, pw, env) {
         return json(rows.map(r => {
           const owner = r.owner || 'admin';
           const mine = a.role === 'admin' || owner === a.login;
+          if (r.hidden && a.role !== 'admin') return { id: r.id, up: r.up, deleted: false, hidden: true, json: '', owner, ownerName: '' };
           return { ...r, owner, ownerName: owner === 'admin' ? 'Administrateur' : (names[owner] || owner), json: mine || r.deleted ? r.json : stripContacts(r.json) };
         }));
       }
-      return json(rows.map(r => { const { owner, ...rest } = r; return rest; }));
+      return json(rows.map(r => { const { owner, ...rest } = r; return r.hidden ? { id: r.id, up: r.up, deleted: false, hidden: true, json: '' } : rest; }));
     }
     if (req.method === 'PUT' && parts[0] === 'doc' && TABLES.includes(parts[1]) && /^[\w-]{1,80}$/.test(parts[2] || '')) {
       const a = await auth(req, store, pw);
@@ -308,7 +320,9 @@ async function handle(req, store, pw, env) {
       const cur = await ownerOf(store, parts[2]);
       if (a.role !== 'admin' && cur && cur !== a.login) return json({ error: 'forbidden' }, 403);
       const b = await req.json();
+      const hid = !!((await store.get('tournaments/' + parts[2]).catch(() => null)) || {}).hidden;
       const row = { id: parts[2], json: typeof b.json === 'string' ? b.json : '', up: Number(b.up) || 0, deleted: !!b.deleted, owner: cur || a.login };
+      if (hid) row.hidden = true;
       await store.setJSON(parts[1] + '/' + parts[2], row);
       return json({ ok: true });
     }

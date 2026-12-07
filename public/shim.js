@@ -23,7 +23,7 @@
       doc:function(id){return {set:function(d){return api('doc/'+table+'/'+id,{method:'PUT',body:{json:d.json==null?'':d.json,up:d.up||0,deleted:!!d.deleted}})}}},
       onSnapshot:function(ok,ko){
         var stopped=false,busy=false;
-        function snap(list){return {docs:list.map(function(x){return {id:x.id,data:function(){return {json:x.json,up:x.up,deleted:x.deleted,owner:x.owner,ownerName:x.ownerName}}}}),metadata:{fromCache:false}}}
+        function snap(list){return {docs:list.map(function(x){return {id:x.id,data:function(){return {json:x.json,up:x.up,deleted:x.deleted,owner:x.owner,ownerName:x.ownerName,hidden:!!x.hidden}}}}),metadata:{fromCache:false}}}
         function refresh(){
           if(busy)return;busy=true;
           api('list/'+table).then(function(l){if(!stopped)ok(snap(l))},function(e){if(!stopped&&ko)ko(e)}).then(function(){busy=false});
@@ -51,6 +51,7 @@
   if(!online)return;
 
   /* attribuer un tournoi à un juge (administrateur) */
+  window.padelHide=function(tid,h){return api('hidden/'+tid,{method:'POST',body:{hidden:!!h}})};
   window.padelAssign=function(tid){
     api('users').then(function(us){
       var bg=document.createElement('div');bg.id='adm-bg';

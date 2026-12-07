@@ -430,6 +430,7 @@ body.ro #view input,body.ro #view select,body.ro #view textarea,body.ro #view [d
 @media (max-width:700px){.homeqr{position:static;margin:24px auto 0 0}}
 .tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}.tbtns .btn{width:100%;min-height:36px;padding:6px 8px;font-size:13px;justify-content:center;text-align:center;white-space:nowrap}.jachip{min-width:150px;text-align:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cfgh{margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-weight:800;color:var(--court);font-size:15px}.cfgh .sub{font-weight:400}
+.eyeb{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--court);cursor:pointer;padding:0}.eyeb:hover{background:var(--court-soft)}.eyeb.off{color:var(--ink2);background:#eee}.tmask{opacity:.62;border-style:dashed}
 </style>
 
 <div class="wrap">
@@ -639,7 +640,7 @@ function saveIndex(){try{localStorage.setItem(IDX,JSON.stringify(index))}catch(e
 function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.title&&String(M.title).trim())||((M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):'')),date:M.date||'',n:(st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,teams:M.teams||0,drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
 function whoAmI(){return window.padelWho||null}
 function isMine(e){var w=whoAmI();if(!w||w.role==='admin')return true;return !e||!e.owner||e.owner===w.login}
-function putT(id,st,up,own){var e=entryOf(id,st),k=-1;if(up)e.up=up;index.list.forEach(function(x,ix){if(x.id===id){k=ix;if(x.owner){e.owner=x.owner;e.ownerName=x.ownerName}}});if(own&&own.owner){e.owner=own.owner;e.ownerName=own.ownerName}if(k>=0)index.list[k]=e;else index.list.push(e);
+function putT(id,st,up,own){var e=entryOf(id,st),k=-1;if(up)e.up=up;index.list.forEach(function(x,ix){if(x.id===id){k=ix;if(x.owner){e.owner=x.owner;e.ownerName=x.ownerName}if(x.hidden)e.hidden=true}});if(own&&own.owner){e.owner=own.owner;e.ownerName=own.ownerName}if(own&&own.hidden)e.hidden=true;if(k>=0)index.list[k]=e;else index.list.push(e);
   try{localStorage.setItem(TK+id,JSON.stringify(st));saveIndex();return true}catch(err){return false}}
 function newId(){return 't'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}
 function addT(st,seed){var id=newId();putT(id,st);if(seed){index.list.forEach(function(x){if(x.id===id)x.seed=true});saveIndex()}else schedulePush(id);return id}
@@ -700,7 +701,7 @@ function pushDead(id,up){
 function onRemote(snap){
   if(snap.metadata&&snap.metadata.fromCache)return;
   var rem={},changed=false;
-  snap.docs.forEach(function(d){var x=d.data()||{};rem[d.id]={up:+x.up||0,deleted:!!x.deleted,json:x.json,owner:x.owner,ownerName:x.ownerName}});
+  snap.docs.forEach(function(d){var x=d.data()||{};rem[d.id]={up:+x.up||0,deleted:!!x.deleted,json:x.json,owner:x.owner,ownerName:x.ownerName,hidden:!!x.hidden}});
   var anyLive=Object.keys(rem).some(function(k){return !rem[k].deleted});
   if(anyLive){index.list=index.list.filter(function(e){if(e.seed&&e.id!==cur){try{localStorage.removeItem(TK+e.id)}catch(x){}changed=true;return false}return true})}
   index.dead=index.dead||{};
@@ -708,6 +709,10 @@ function onRemote(snap){
     var r=rem[id],le=entryById(id);
     if(r.deleted){
       index.dead[id]=r.up;
+      if(le&&id!==cur){index.list=index.list.filter(function(x){return x.id!==id});try{localStorage.removeItem(TK+id)}catch(x){}changed=true}
+      return;
+    }
+    if(r.hidden&&!r.json){/* tournoi masqué par l'administrateur : on le retire de la liste (sans le supprimer côté serveur) */
       if(le&&id!==cur){index.list=index.list.filter(function(x){return x.id!==id});try{localStorage.removeItem(TK+id)}catch(x){}changed=true}
       return;
     }
@@ -728,6 +733,7 @@ function onRemote(snap){
       }
     }else if(le.up>r.up&&!le.seed)schedulePush(id);
     if(le&&r.owner&&(le.owner!==r.owner||le.ownerName!==r.ownerName)){le.owner=r.owner;le.ownerName=r.ownerName;changed=true}
+    var le2=entryById(id);if(le2&&r.json&&!!le2.hidden!==!!r.hidden){le2.hidden=!!r.hidden;changed=true}
   });
   index.list.forEach(function(e){if(!e.seed&&(!rem[e.id]||!pushedOnce))schedulePush(e.id)});pushedOnce=true;
   Object.keys(index.dead).forEach(function(id){if(!rem[id]||!rem[id].deleted)pushDead(id,index.dead[id])});
@@ -2048,7 +2054,8 @@ function renderHome(){
     }
     var mineT=!EDIT||isMine(e);
     var jh=((e.ja||(EDIT&&!mineT))?'<span class="sub" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:2px"><b class="jachip" style="color:#000;background:'+jaColor(e.ja||e.ownerName||'')+';padding:4px 14px;border-radius:999px;display:inline-block;font-size:14px">'+esc(e.ja||e.ownerName||'')+'</b>'+(EDIT&&whoAmI()&&whoAmI().role==='admin'&&e.owner&&e.owner!=='admin'?'<span>accès : '+esc(e.ownerName||e.owner)+'</span>':'')+'</span>':'');
-    out+='<div class="card" style="display:flex;flex-direction:column;gap:6px"><h3 style="margin:0">'+esc(e.name)+'</h3><div class="sub">'+esc(fmtDateShort(e.date))+' · '+e.n+' paire'+(e.n>1?'s':'')+(e.drawn?' · tableau tiré':'')+'</div>'+(e.live?(e.ended?'<div><span class="sub"><b>✔ Tournoi terminé</b></span></div>':'<div><span class="tlive"><i></i>EN DIRECT · depuis '+(function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})(new Date(e.live))+'</span></div>'):'');
+    var isAdm=EDIT&&whoAmI()&&whoAmI().role==='admin',eye=isAdm?'<button type="button" class="eyeb'+(e.hidden?' off':'')+'" data-act="t-hide" data-id="'+e.id+'" title="'+(e.hidden?'Masqué pour les autres utilisateurs : cliquer pour afficher':'Visible par tous : cliquer pour masquer aux autres utilisateurs')+'" aria-label="'+(e.hidden?'Afficher ce tournoi':'Masquer ce tournoi')+'">'+(e.hidden?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>')+'</button>':'';
+    out+='<div class="card'+(e.hidden?' tmask':'')+'" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><h3 style="margin:0">'+esc(e.name)+'</h3>'+eye+'</div>'+(e.hidden?'<div class="sub"><b>🚫 Masqué aux juges-arbitres et aux spectateurs</b></div>':'')+'<div class="sub">'+esc(fmtDateShort(e.date))+' · '+e.n+' paire'+(e.n>1?'s':'')+(e.drawn?' · tableau tiré':'')+'</div>'+(e.live?(e.ended?'<div><span class="sub"><b>✔ Tournoi terminé</b></span></div>':'<div><span class="tlive"><i></i>EN DIRECT · depuis '+(function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})(new Date(e.live))+'</span></div>'):'');
     if(confirmDel===e.id)out+='<div class="notice bad" style="margin:6px 0 0"><b>Supprimer ce tournoi définitivement ?</b> <button class="btn sm danger" data-act="t-del-yes" data-id="'+e.id+'">Oui, supprimer</button> <button class="btn sm" data-act="t-del-no">Annuler</button></div>';
     else out+='<div class="tbtns"><button class="btn primary" data-act="t-open" data-id="'+e.id+'">'+(EDIT&&mineT?'Ouvrir':'Voir')+'</button>'+(EDIT?'<button class="btn" data-act="t-dup" data-id="'+e.id+'">Dupliquer</button>'+(EDIT&&whoAmI()&&whoAmI().role==='admin'?'<button class="btn" data-act="t-assign" data-id="'+e.id+'">Attribuer</button>':'')+(mineT?'<button class="btn danger" data-act="t-del" data-id="'+e.id+'">Supprimer</button>':''):'')+'</div>'+jh;
     out+='</div>';
@@ -2244,6 +2251,7 @@ document.addEventListener('click',function(e){
   else if(a==='t-open')openT(t.dataset.id);
   else if(a==='t-new')newTournament();
   else if(a==='t-dup')dupTournament(t.dataset.id);
+  else if(a==='t-hide'){var he=entryById(t.dataset.id);if(he&&window.padelHide){var nh=!he.hidden;window.padelHide(he.id,nh).then(function(){he.hidden=nh;saveIndex();renderHome()},function(){setStatus('Impossible de modifier la visibilité (connexion ?).')})}}
   else if(a==='t-assign'){if(window.padelAssign)window.padelAssign(t.dataset.id)}
   else if(a==='t-del'){confirmDel=t.dataset.id;render()}
   else if(a==='t-del-no'){confirmDel=null;render()}
