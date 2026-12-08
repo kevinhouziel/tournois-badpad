@@ -333,6 +333,7 @@ tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 .mt.veil{background:var(--surface)}
 .mt.veil .nm{color:var(--ink2);font-weight:700;letter-spacing:.3em;text-align:center}
 @keyframes jit{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px) rotate(-.4deg)}50%{transform:translate(2px,-1px) rotate(.4deg)}75%{transform:translate(-1px,-1px)}100%{transform:translate(0,0)}}
+.mt.veil .nm.tsw{letter-spacing:0;font-style:italic;color:var(--court);font-size:.9em;white-space:nowrap}
 .mt.veil.shuf{animation:jit .22s linear infinite;background:linear-gradient(100deg,rgba(147,23,47,.10),rgba(147,23,47,.28),rgba(147,23,47,.10));background-size:200% 100%}
 .mt.veil.shuf .nm{color:var(--court);letter-spacing:0;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:blur(.4px)}
 .wide .bz{padding:0 2.4vw}
@@ -823,6 +824,7 @@ function rrOrder(n){
 function stdOrder(n){var a=[1,2];if(n<2)return [1];while(a.length<n){var m=a.length*2,b=[];a.forEach(function(s){b.push(s,m+1-s)});a=b}return a}
 function hasKoScores(){return Object.keys(S.scores).some(function(k){var v=S.scores[k];return !/^P\d+\.\d+$/.test(k)&&v&&(v.a!==''&&v.a!=null||v.b!==''&&v.b!=null)})}
 function drawnOK(){return !!(S.bracketDrawn&&S.drawKey===R.drawKey)||hasKoScores()}
+function veilTxt(ref){var dm=/^S([34])$/.exec(ref||'');return R.direct&&dm&&R.N>=4?'<span class="nm tsw">TS3 ou TS4 · tirage</span>':'<span class="nm">&nbsp;</span>'}
 function veilRef(m,ref){if(R.direct){var dm=/^S(\d+)$/.exec(ref||'');return !!(dm&&+dm[1]>=3&&m.kind==='ko'&&m.main&&(drawAnim?!drawAnim.shown[ref]:!drawnOK()))}
   if(m.kind==='ko'&&m.main&&/^S[34]$/.test(ref||'')&&R.seedTab)return !S.tsDrawn&&!hasKoScores();return !!(m.kind==='ko'&&m.main&&/^[TB]/.test(ref||'')&&(drawAnim?!drawAnim.shown[ref]:!drawnOK()))}
 function stopTick(){if(drawTick){clearInterval(drawTick);drawTick=null}}
@@ -1136,9 +1138,12 @@ function compute(){
       if(slots[pi]==null&&(!rnd||opp>N))putS(opp,pi);
     }
     function freePairs(){var o=[];for(var q=0;q<size;q+=2)if(slots[q]==null&&slots[q+1]==null)o.push(q);return o}
+    /* TS5 à TS8 : affrontent uniquement les paires 9 à 12 (tirées au sort) ; exempts aux mieux classées s'il manque des paires */
+    var O9=[];for(var o9=9;o9<=Math.min(12,N);o9++)O9.push(o9);shuf(O9);var nb9=Math.max(0,4-O9.length);
     for(var s5=5;s5<=size/2;s5++){
       var opp5=size+1-s5;
-      if(rnd&&opp5<=N)continue;
+      if(s5<=8){opp5=(s5-5<nb9)?N+1:O9.pop()}
+      else if(rnd&&opp5<=N)continue;
       var fp=freePairs();if(!fp.length)break;
       var q5=fp[Math.floor(rngD()*fp.length)],fl=q5<size/2?0:1;
       putS(s5,q5+fl);putS(opp5,q5+1-fl);
@@ -1340,13 +1345,13 @@ function terSelect(id){
 }
 function matchCard(m,short){
   if(m.bye){var bid=m.a,bv=veilRef(m,m.ia);
-    var prow=bv?'<div class="mt veil" data-ref="'+esc(m.ia)+'"><span class="nm">&nbsp;</span></div>':'<div class="mt win" data-ref="'+esc(m.ia)+'">'+(bid?'<span class="seed" title="Rang / tête de série">'+seedTag(bid)+'</span><span class="nm">'+esc(pairLabel(bid))+'</span>':'<span class="nm">'+esc(m.la||'—')+'</span>')+'</div>',erow='<div class="mt ph"><span class="nm">Exempt</span></div>';
+    var prow=bv?'<div class="mt veil" data-ref="'+esc(m.ia)+'">'+veilTxt(m.ia)+'</div>':'<div class="mt win" data-ref="'+esc(m.ia)+'">'+(bid?'<span class="seed" title="Rang / tête de série">'+seedTag(bid)+'</span><span class="nm">'+esc(pairLabel(bid))+'</span>':'<span class="nm">'+esc(m.la||'—')+'</span>')+'</div>',erow='<div class="mt ph"><span class="nm">Exempt</span></div>';
     return '<div class="match done bye"><div class="mh"><span>Exempt</span><span class="mhr"><span class="stl">Qualifié d\'office</span></span></div>'+(m.pairTop?prow+erow:erow+prow)+'</div>'}
   function side(id,label,sc,key,ref){
     var win=m.res&&m.res.w===id&&id;
     var veil=veilRef(m,ref);
     var pop=!!(drawAnim&&drawAnim.last===ref&&ref);
-    if(veil)return '<div class="mt veil" data-ref="'+esc(ref)+'"><span class="nm">&nbsp;</span></div>';
+    if(veil)return '<div class="mt veil" data-ref="'+esc(ref)+'">'+veilTxt(ref)+'</div>';
     var nm=id?'<span class="seed" title="Rang / tête de série">'+seedTag(id)+'</span><span class="nm">'+esc(pairLabel(id))+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
     var dis=!(m.a&&m.b);
     var stp=function(d,l){return '<button type="button" class="stp" '+(dis?'disabled ':'')+'data-step="'+esc(m.id)+'" data-side="'+key+'" data-d="'+d+'" aria-label="'+(d>0?'Un jeu de plus':'Un jeu de moins')+'">'+l+'</button>'};
