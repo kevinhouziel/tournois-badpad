@@ -906,7 +906,7 @@ function compute(){
   R.by=by;R.order=order;R.N=order.length;R.all=all;
   var DIR=M.mode==='direct';R.direct=DIR;
   var N=R.N,G=DIR?0:toInt(M.poules,0),Q=DIR?N:toInt(M.qualified,0);
-  R.G=G;R.Q=Q;R.nSeeds=Math.max(0,Math.min(toInt(M.seeds,G),N));
+  R.G=G;R.Q=Q;R.nSeeds=DIR?Math.min(4,N):Math.max(0,Math.min(toInt(M.seeds,G),N));
   var SM=!DIR&&M.seedMode==='tableau'&&R.nSeeds>0,Sn=SM?R.nSeeds:0,Np=N-Sn;R.seedTab=SM;R.Sn=Sn;R.Np=Np;R.Qe=Q+Sn;R.E=0;
   var porder=order.slice(Sn);
   var err=function(t){R.errors.push(t)};
@@ -1119,14 +1119,35 @@ function compute(){
   var mainEnts=qord.map(function(ix){return QL[ix].ref});
   if(DIR){
     var size=2;while(size<N)size*=2;
-    var so2=[1];while(so2.length<size){var n2=so2.length*2;so2=[].concat.apply([],so2.map(function(x){return [x,n2+1-x]}))}
-    mainEnts=so2.map(function(sd){return sd>N?'BYE':'S'+sd});
-    if(M.drawMode==='tirage'){
-      var fixedN=Math.max(0,Math.min(R.nSeeds,N)),frs=rngMaker((S.bracketSeed||1)*7919+13),pos2=[],refs2=[];
-      so2.forEach(function(sd,ix){if(sd>fixedN&&sd<=N){pos2.push(ix);refs2.push('S'+sd)}});
-      for(var z2=refs2.length-1;z2>0;z2--){var j3=Math.floor(frs()*(z2+1)),tt=refs2[z2];refs2[z2]=refs2[j3];refs2[j3]=tt}
-      pos2.forEach(function(ix,z3){mainEnts[ix]=refs2[z3]});
+    var rngD=rngMaker((S.bracketSeed||1)*7919+13),slots=[],posOf={},rnd=M.drawMode==='tirage',zi;
+    for(zi=0;zi<size;zi++)slots.push(null);
+    function putS(sd,ix){slots[ix]=sd>N?'BYE':'S'+sd;posOf[sd]=ix}
+    function shuf(arr){for(var z=arr.length-1;z>0;z--){var j=Math.floor(rngD()*(z+1)),t=arr[z];arr[z]=arr[j];arr[j]=t}return arr}
+    /* têtes de série 1 et 2 : n°1 en bas du tableau, n°2 en haut ; n°3 et n°4 tirées au sort (haut du 2e quart / bas du 3e quart) */
+    putS(1,size-1);putS(2,0);
+    var sw=rngD()<0.5;
+    if(size>=8){putS(sw?3:4,size/4);putS(sw?4:3,3*size/4-1)}else{putS(sw?3:4,1);putS(sw?4:3,2)}
+    /* adversaires des têtes de série (n+1-s) : exempts si la paire n'existe pas */
+    for(var s4=1;s4<=Math.min(4,size/2);s4++){
+      var pi=posOf[s4]^1,opp=size+1-s4;
+      if(slots[pi]==null&&(!rnd||opp>N))putS(opp,pi);
     }
+    function freePairs(){var o=[];for(var q=0;q<size;q+=2)if(slots[q]==null&&slots[q+1]==null)o.push(q);return o}
+    for(var s5=5;s5<=size/2;s5++){
+      var opp5=size+1-s5;
+      if(rnd&&opp5<=N)continue;
+      var fp=freePairs();if(!fp.length)break;
+      var q5=fp[Math.floor(rngD()*fp.length)],fl=rngD()<0.5?0:1;
+      putS(s5,q5+fl);putS(opp5,q5+1-fl);
+    }
+    if(rnd){
+      var used={};slots.forEach(function(x){if(x&&x!=='BYE')used[x]=1});
+      var rest=[],fsl=[];
+      for(var s6=1;s6<=N;s6++)if(!used['S'+s6])rest.push('S'+s6);
+      slots.forEach(function(x,ix){if(x==null)fsl.push(ix)});
+      shuf(rest);fsl.forEach(function(ix,z){slots[ix]=rest[z]||'BYE'});
+    }
+    mainEnts=slots;
   }
   if(SM){
     var Ee=R.E,slots=[],pr=SEEDPOS[Ee],ii;
@@ -1366,10 +1387,9 @@ function viewAccueil(){
      '<label class="f">Paires non qualifiées<select data-meta="classMode">'+opt('rank',M.classMode,'Classement des poules')+opt('auto',M.classMode,'Automatique')+opt('play',M.classMode,'Matchs de classement')+'</select></label></div>';
     if(M.drawMode==='tirage')out+='<div style="margin-top:12px"><button class="btn" data-act="redraw">Refaire le tirage au sort</button> <span class="sub">Les têtes de série restent placées en serpentin, les autres paires sont tirées au sort.</span></div>';
   }else{
-    out+=SH('Tableau final','(les paires sont placées dans le tableau selon leur classement)')+'<div class="row">'+
-     '<label class="f">Nombre de têtes de série<input type="number" min="0" max="40" data-meta="seeds" value="'+esc(M.seeds)+'"></label>'+
-     '<label class="f" style="flex:2 1 260px">Placement des paires<select data-meta="drawMode">'+opt('serpentin',M.drawMode,'Par classement (1er contre dernier…)')+opt('tirage',M.drawMode,'Têtes de série placées, les autres tirées au sort')+'</select></label></div>';
-    if(M.drawMode==='tirage')out+='<div style="margin-top:12px"><button class="btn" data-act="redraw-direct">Refaire le tirage au sort</button> <span class="sub">Attention : les scores déjà saisis dans le tableau sont effacés.</span></div>';
+    out+=SH('Tableau final','(têtes de série : n°1 en bas du tableau, n°2 en haut, tirage au sort entre les n°3 et n°4)')+'<div class="row">'+
+     '<label class="f" style="flex:1 1 100%">Placement des autres paires<select data-meta="drawMode">'+opt('serpentin',M.drawMode,'Par classement (1er contre dernier…)')+opt('tirage',M.drawMode,'Tirage au sort')+'</select></label></div>';
+    out+='<div style="margin-top:12px"><button class="btn" data-act="redraw-direct">Refaire le tirage au sort</button> <span class="sub">Attention : les scores déjà saisis dans le tableau sont effacés.</span></div>';
     out+='<div class="sub" style="margin-top:8px">Si le nombre de paires n\'est pas une puissance de 2 (8, 16, 32…), les mieux classées sont exemptées du premier tour.</div>';
   }
   out+='</section>';
