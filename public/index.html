@@ -431,7 +431,7 @@ body.ro #view input,body.ro #view select,body.ro #view textarea,body.ro #view [d
 .tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}.tbtns .btn{width:100%;min-height:36px;padding:6px 8px;font-size:13px;justify-content:center;text-align:center;white-space:nowrap}.jachip{min-width:150px;text-align:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cfgh{margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-weight:800;color:var(--court);font-size:15px}.cfgh .sub{font-weight:400}
 .eyeb{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--court);cursor:pointer;padding:0}.eyeb:hover{background:var(--court-soft)}.eyeb.off{color:var(--ink2);background:#eee}.tmask{opacity:.62;border-style:dashed}
-.cfgc{max-width:880px;margin:0 auto}.cfgc .card{padding:10px 12px;margin-bottom:8px}.cfgc h3{font-size:17px;margin:0}.cfgc .row{gap:8px;margin-top:6px!important}.cfgc label.f{gap:2px;font-size:12px}.cfgc input,.cfgc select{padding:7px 10px;font-size:16px}.cfgc label.f input,.cfgc label.f select{font-size:16px}.cfgc .btn{font-size:15px;padding:9px 16px}.cfgc .btn.sm{font-size:14px;padding:7px 12px}.cfgc .cfgh{margin:10px 0 4px;padding-top:8px}.cfgc h2{font-size:20px;margin:0}.cfgc .sub{font-size:13px}.cfgc .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cfgc .prs .btn{padding:8px 13px;font-size:15px;min-width:0}
+.cfgc{max-width:1400px;margin:0 auto}.cfgcols{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,6fr);gap:8px;align-items:start}.cfgcols .card{margin-bottom:0}@media(max-width:900px){.cfgcols{grid-template-columns:1fr}}.cfgc>.card,.cfgc>section{margin-top:8px}.cfgc .card{padding:10px 12px;margin-bottom:8px}.cfgc h3{font-size:17px;margin:0}.cfgc .row{gap:8px;margin-top:6px!important}.cfgc label.f{gap:2px;font-size:12px}.cfgc input,.cfgc select{padding:7px 10px;font-size:16px}.cfgc label.f input,.cfgc label.f select{font-size:16px}.cfgc .btn{font-size:15px;padding:9px 16px}.cfgc .btn.sm{font-size:14px;padding:7px 12px}.cfgc .cfgh{margin:10px 0 4px;padding-top:8px}.cfgc h2{font-size:20px;margin:0}.cfgc .sub{font-size:13px}.cfgc .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cfgc .prs .btn{padding:8px 13px;font-size:15px;min-width:0}
 </style>
 
 <div class="wrap">
@@ -1372,6 +1372,7 @@ function viewAccueil(){
   var M=S.meta,out='';
   out+=liveBanner();
   out+='<div><h2>Configuration du tournoi</h2><div class="sub">Réglages de départ. Tout le reste (poules, tableaux, points, planning) se calcule à partir d\'ici.</div></div>';
+  out+='<div class="cfgcols">';
   out+='<section class="card"><h3>Le tournoi</h3><div class="row" style="margin-top:12px">'+
    '<label class="f">Catégorie<select data-meta="level">'+LEVELS.map(function(l){return opt(l,M.level)}).join('')+'</select></label>'+
    '<label class="f">Genre<select data-meta="gender">'+GENDERS.map(function(l){return opt(l,M.gender)}).join('')+'</select></label>'+
@@ -1404,7 +1405,7 @@ function viewAccueil(){
     out+='<div style="margin-top:12px"><button class="btn sm" data-act="redraw-direct">Aller au tirage au sort</button></div>';
     out+='<div class="sub" style="margin-top:8px">Si le nombre de paires n\'est pas une puissance de 2 (8, 16, 32…), les mieux classées sont exemptées du premier tour.</div>';
   }
-  out+='</section>';
+  out+='</section></div>';
   out+='<section class="card"><h3>Horaires et terrains</h3><div class="row" style="margin-top:12px">'+
    '<label class="f">Heure de début<input data-meta="start" value="'+esc(M.start)+'" placeholder="9h30"></label>'+
    '<label class="f">Durée d\'un match (min)<input type="number" min="10" step="5" data-meta="dur" value="'+esc(M.dur)+'"></label>'+
