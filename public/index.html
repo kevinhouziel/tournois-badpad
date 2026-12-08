@@ -1397,7 +1397,7 @@ function viewAccueil(){
    '<label class="f">Nombre d\'équipes<input type="number" min="4" max="'+(DIRM?64:40)+'" data-meta="teams" value="'+esc(M.teams)+'"></label>'+
    '<label class="f" style="flex:2 1 260px">Format de jeu<select data-meta="fmtCode">'+opt('D2',M.fmtCode,'D2 : 1 set à 9 jeux')+opt('custom',M.fmtCode,'Autre (à saisir)')+'</select></label></div>'+
    '<div class="sub" style="margin-top:4px">'+(M.fmtCode==='custom'?'':esc(M.format))+'</div>'+
-   '<div class="cfgh" style="margin-top:8px;padding-top:6px">Formats prédéfinis <span class="sub">tableau final direct, sans poules</span></div><div class="prs">'+[8,10,12,16].map(function(n){return '<button type="button" class="btn'+(DIRM&&toInt(M.teams,0)===n?' primary':'')+'" data-act="preset-direct" data-n="'+n+'">'+n+' paires</button>'}).join('')+'</div>'+
+   '<div class="cfgh" style="margin-top:8px;padding-top:6px">Formats prédéfinis <span class="sub">tableau final direct, sans poules</span></div><div class="prs">'+[8,12,16].map(function(n){return '<button type="button" class="btn'+(DIRM&&toInt(M.teams,0)===n?' primary':'')+'" data-act="preset-direct" data-n="'+n+'">'+n+' paires</button>'}).join('')+'</div>'+
    (M.fmtCode==='custom'?'<div class="row" style="margin-top:8px"><label class="f" style="flex:1 1 100%">Description du format de jeu<input data-meta="format" maxlength="200" value="'+esc(M.format)+'"></label></div>':'');
   if(!DIRM){
     out+=SH('Poules')+'<div class="row">'+
