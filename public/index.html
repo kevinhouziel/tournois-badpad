@@ -431,7 +431,7 @@ body.ro #view input,body.ro #view select,body.ro #view textarea,body.ro #view [d
 .tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}.tbtns .btn{width:100%;min-height:36px;padding:6px 8px;font-size:13px;justify-content:center;text-align:center;white-space:nowrap}.jachip{min-width:150px;text-align:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cfgh{margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-weight:800;color:var(--court);font-size:15px}.cfgh .sub{font-weight:400}
 .eyeb{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--court);cursor:pointer;padding:0}.eyeb:hover{background:var(--court-soft)}.eyeb.off{color:var(--ink2);background:#eee}.tmask{opacity:.62;border-style:dashed}
-.cfgc .card{padding:10px 12px;margin-bottom:8px}.cfgc h3{font-size:15px;margin:0}.cfgc .row{gap:8px;margin-top:6px!important}.cfgc label.f{gap:1px;font-size:11px}.cfgc input,.cfgc select{padding:4px 7px;font-size:14px}.cfgc label.f input,.cfgc label.f select{font-size:14px}.cfgc .cfgh{margin:10px 0 4px;padding-top:8px}.cfgc h2{font-size:20px;margin:0}.cfgc .sub{font-size:12px}.cfgc .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cfgc .prs .btn{padding:5px 10px;font-size:13px;min-width:0}
+.cfgc{max-width:880px;margin:0 auto}.cfgc .card{padding:10px 12px;margin-bottom:8px}.cfgc h3{font-size:17px;margin:0}.cfgc .row{gap:8px;margin-top:6px!important}.cfgc label.f{gap:2px;font-size:12px}.cfgc input,.cfgc select{padding:7px 10px;font-size:16px}.cfgc label.f input,.cfgc label.f select{font-size:16px}.cfgc .btn{font-size:15px;padding:9px 16px}.cfgc .btn.sm{font-size:14px;padding:7px 12px}.cfgc .cfgh{margin:10px 0 4px;padding-top:8px}.cfgc h2{font-size:20px;margin:0}.cfgc .sub{font-size:13px}.cfgc .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cfgc .prs .btn{padding:8px 13px;font-size:15px;min-width:0}
 </style>
 
 <div class="wrap">
@@ -1377,7 +1377,7 @@ function viewAccueil(){
    '<label class="f">Genre<select data-meta="gender">'+GENDERS.map(function(l){return opt(l,M.gender)}).join('')+'</select></label>'+
    '<label class="f">Date<input type="date" data-meta="date" data-fk="meta-date" min="2020-01-01" max="2099-12-31" value="'+esc(M.date)+'"></label></div>'+
    '<div class="row"><label class="f" style="flex:1 1 220px">Juge-arbitre<input data-meta="ja" maxlength="60" placeholder="Prénom NOM" value="'+esc(M.ja)+'"></label>'+
-   '<label class="f" style="flex:2 1 320px">Nom du tournoi <span class="sub">(automatique : catégorie + genre + date, modifiable ; vide = automatique)</span><input data-meta="title" data-fk="meta-title" maxlength="80" placeholder="'+esc(autoName())+'" value="'+esc(M.title||'')+'"></label></div></section>';
+   '<label class="f" style="flex:2 1 320px">Nom du tournoi <span class="sub">(automatique si vide)</span><input data-meta="title" data-fk="meta-title" maxlength="80" placeholder="'+esc(autoName())+'" value="'+esc(M.title||'')+'"></label></div></section>';
   var DIRM=M.mode==='direct',SH=function(t,h){return '<div class="cfgh">'+t+(h?' <span class="sub">'+h+'</span>':'')+'</div>'};
   out+='<section class="card"><h3>Format du tournoi</h3>'+
    '<div class="row" style="margin-top:12px">'+
