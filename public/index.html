@@ -2176,11 +2176,15 @@ function exportXlsx(){
 }
 function exportPairs(){
   if(!window.XLSX){setStatus('La bibliothèque Excel n\'a pas pu se charger.');return}
-  var rows=[['N°','Joueur 1 – Nom','Joueur 1 – Prénom','Joueur 1 – Licence','Joueur 1 – Classement','Joueur 1 – Club','Joueur 1 – Courriel','Joueur 1 – Portable','Joueur 2 – Nom','Joueur 2 – Prénom','Joueur 2 – Licence','Joueur 2 – Classement','Joueur 2 – Club','Joueur 2 – Courriel','Joueur 2 – Portable','Poids de paire']];
+  var rows=[['Rang','Nom','Prénom','Naissance','Licence','Club','Classement','Courriel','Portable','Poids']],merges=[];
   var list=S.pairs.filter(isActive);
   list.sort(function(a,b){var x=R.by&&R.by[a.id],y=R.by&&R.by[b.id];return x&&y?x.seed-y.seed:weight(a)-weight(b)});
-  list.forEach(function(p,i){var a=p.a,b=p.b;rows.push([R.by&&R.by[p.id]?R.by[p.id].seed:i+1,a.nom,a.prenom,a.licence,num(a.classement)||'',a.club,a.email,a.tel,b.nom,b.prenom,b.licence,num(b.classement)||'',b.club,b.email,b.tel,weight(p)])});
-  var ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map(function(h,i){return {wch:i===0?5:(/Courriel/.test(h)?28:(/Club/.test(h)?22:14))}});
+  list.forEach(function(p,i){
+    var r0=rows.length;
+    [p.a,p.b].forEach(function(pl,j){rows.push([j===0?(R.by&&R.by[p.id]?R.by[p.id].seed:i+1):'',pl.nom,pl.prenom,pl.naissance,pl.licence,pl.club,num(pl.classement)||'',pl.email,pl.tel,j===0?weight(p):''])});
+    merges.push({s:{r:r0,c:0},e:{r:r0+1,c:0}},{s:{r:r0,c:9},e:{r:r0+1,c:9}});
+  });
+  var ws=XLSX.utils.aoa_to_sheet(rows);ws['!merges']=merges;ws['!cols']=rows[0].map(function(h,i){return {wch:i===0||i===9?7:(h==='Courriel'?30:(h==='Club'?24:(h==='Naissance'||h==='Portable'||h==='Licence'?14:16)))}});
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Paires');
   var out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   saveFile(fname('xlsx').replace(/\.xlsx$/,'_paires.xlsx'),new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
