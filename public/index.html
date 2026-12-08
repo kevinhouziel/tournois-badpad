@@ -1436,7 +1436,7 @@ function viewInscriptions(){
    '<div class="row"><label class="f" style="flex-basis:260px">Fichier Excel ou CSV<input type="file" id="impfile" accept=".xlsx,.xls,.csv"></label></div>'+
    '<div class="sub" style="margin-top:6px">'+esc(importMsg)+'</div></section>';
   out+='<section class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Inscriptions</h2></div>'+
-   '<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-act="sort-pairs">Trier par poids</button><button class="btn" data-act="export-pairs">Export Excel des paires</button><button class="btn primary" data-act="add-pair">Ajouter une paire</button></div></div>';
+   '<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-act="sort-pairs">Trier par poids</button><button class="btn" data-act="export-pairs">Export Excel des paires</button><button class="btn" data-act="test-pairs" title="Remplit les places vides avec des paires fictives (prénom « Test »)">Paires de test</button><button class="btn primary" data-act="add-pair">Ajouter une paire</button></div></div>';
   var noRank=S.pairs.filter(function(p){return isActive(p)&&(!num(p.a.classement)||!num(p.b.classement))}).length;
   if(noRank) out+='<div class="notice warn" style="margin-top:12px">'+noRank+' paire'+(noRank>1?'s ont':' a')+' un classement manquant : le poids de paire est faussé.</div>';
   out+='<div class="scroll" style="margin-top:12px"><table><thead><tr><th></th><th>Rang</th><th>Nom</th><th>Prénom</th><th>Naissance</th><th>Licence</th><th>Club</th><th>Classement</th><th>Courriel</th><th>Portable</th><th>Poids</th><th></th></tr></thead><tbody>';
@@ -2233,6 +2233,15 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('[data-tab],[data-act]'); if(!t) return;
   if(t.dataset.tab){tab=t.dataset.tab;save();render();window.scrollTo(0,0);return}
   var a=t.dataset.act;
+  if(a==='test-pairs'){
+    var tn=0,free=S.pairs.filter(function(p){return !isActive(p)}),need=free.length;
+    if(!need){var add=Math.max(0,toInt(S.meta.teams,0)-S.pairs.length);need=add||4;for(var q=0;q<need;q++)S.pairs.push(blankPair());free=S.pairs.filter(function(p){return !isActive(p)});S.meta.teams=Math.max(S.meta.teams,S.pairs.length)}
+    var used=S.pairs.filter(isActive).length;
+    free.forEach(function(p,ix){
+      var k=used+ix+1;
+      ['a','b'].forEach(function(side,j){var pl=p[side];pl.nom='TEST '+k+(j?'B':'A');pl.prenom='Test';pl.classement=String(Math.floor(500+Math.random()*79500));pl.club='Test';tn++});
+    });
+    sortByWeight();setStatus(tn/2+' paires de test ajoutées (prénom « Test », classements aléatoires).');change();return}
   if(a==='add-pair'){S.pairs.push(blankPair());S.meta.teams=Math.max(S.meta.teams,S.pairs.length);change()}
   else if(a==='del-pair'){S.pairs.splice(+t.dataset.i,1);S.groups=null;change()}
   else if(a==='swap'){
