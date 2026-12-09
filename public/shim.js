@@ -51,6 +51,7 @@
   if(!online)return;
 
   /* attribuer un tournoi à un juge (administrateur) */
+  window.padelJudgeNames=function(){return api('users').then(function(us){return Array.isArray(us)?us.map(function(u){return u.name}):[]},function(){return []})};
   window.padelHide=function(tid,h){return api('hidden/'+tid,{method:'POST',body:{hidden:!!h}})};
   window.padelAssign=function(tid){
     api('users').then(function(us){

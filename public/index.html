@@ -1382,7 +1382,7 @@ function viewAccueil(){
    '<label class="f">Catégorie<select data-meta="level">'+LEVELS.map(function(l){return opt(l,M.level)}).join('')+'</select></label>'+
    '<label class="f">Genre<select data-meta="gender">'+GENDERS.map(function(l){return opt(l,M.gender)}).join('')+'</select></label>'+
    '<label class="f">Date<input type="date" data-meta="date" data-fk="meta-date" min="2020-01-01" max="2099-12-31" value="'+esc(M.date)+'"></label></div>'+
-   '<div class="row"><label class="f" style="flex:1 1 220px">Juge-arbitre<input data-meta="ja" maxlength="60" placeholder="Prénom NOM" value="'+esc(M.ja)+'"></label>'+
+   '<div class="row"><label class="f" style="flex:1 1 220px">Juge-arbitre<select data-meta="ja">'+judgeNames(M.ja).map(function(n){return opt(n,M.ja)}).join('')+'</select></label>'+
    '<label class="f" style="flex:2 1 320px">Nom du tournoi <span class="sub">(automatique si vide)</span><input data-meta="title" data-fk="meta-title" maxlength="80" placeholder="'+esc(autoName())+'" value="'+esc(M.title||'')+'"></label></div></section>';
   out+='<section class="card" style="margin-top:8px"><h3>Horaires et terrains</h3><div class="row hor" style="margin-top:12px">'+
    '<label class="f">Heure de début<input data-meta="start" value="'+esc(M.start)+'" placeholder="9h30"></label>'+
@@ -2106,6 +2106,16 @@ function renderHome(){
 }
 var JA_COL=['#ffb3ad','#9fd0ff','#a5e3a0','#ffd08a','#d9b8ff','#8fe3e8','#ffb0d6','#e8e07a'],JA_FIX={'kevin houziel':0};
 function jaColor(n){n=String(n||'').trim().toLowerCase();if(JA_FIX[n]!=null)return JA_COL[JA_FIX[n]];var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return JA_COL[1+h%(JA_COL.length-1)]}
+var JUSERS=null;
+function judgeNames(cur){
+  var seen={},out=[];function add(n){n=String(n||'').trim();if(n&&!seen[n.toLowerCase()]){seen[n.toLowerCase()]=1;out.push(n)}}
+  add('Kevin HOUZIEL');add(defaultJA());(JUSERS||[]).forEach(add);
+  try{(index&&index.list||[]).forEach(function(e){add(e.ja)})}catch(e){}
+  add(cur);
+  out.sort(function(a,b){return a.localeCompare(b,'fr')});
+  if(JUSERS===null&&window.padelJudgeNames){JUSERS=[];window.padelJudgeNames().then(function(l){JUSERS=l||[];if(S&&tab==='accueil'&&!(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)))render()},function(){})}
+  return out;
+}
 function defaultJA(){var w=whoAmI();return w&&w.role==='judge'&&w.name?w.name:'Kevin HOUZIEL'}
 function newTournament(){var st=emptyState(16);st._tab='accueil';st.meta.ja=defaultJA();var id=addT(st);openT(id)}
 function dupTournament(id){
