@@ -118,6 +118,9 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .chpod{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chp{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
 .chp .chm{font-size:18px}.chp b{color:var(--court);font-size:16px}
+.eqw{max-width:860px;margin:0 auto}
+.eqt{width:100%}
+.chright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-left:auto}
 .eqt td,.eqt th{vertical-align:middle;text-align:center}
 .chgo{font-size:16px;padding:10px 22px;display:inline-flex;align-items:center;gap:8px}
 .chdone{font:700 16px var(--f-head);color:#2e7d32;background:#e7f4e8;border-radius:999px;padding:8px 18px}
@@ -461,7 +464,7 @@ body.ro #subttl{text-align:center;font-size:1.05em}
 body.ro .tools{justify-content:flex-end}
 body.ro nav.tabs{justify-content:center}
 body.ro .tools .btn:not([data-act=home]),body.ro .tools label,body.ro .tools input{display:none!important}
-body.ro #view [data-act]:not([data-act=home-tab]):not([data-act=t-open]):not([data-act=ko-filter]):not([data-act=pg-sel]):not(.pr),body.ro #view [data-step],body.ro #view .dh,body.ro #view .notice button{display:none!important}
+body.ro #view [data-act]:not([data-act=home-tab]):not([data-act=t-open]):not([data-act=ko-filter]):not([data-act=pg-sel]):not(.pr):not(.chx),body.ro #view [data-step],body.ro #view .dh,body.ro #view .notice button{display:none!important}
 body.ro #view label{pointer-events:none}
 body.ro #view input,body.ro #view select,body.ro #view textarea,body.ro #view [data-drag],body.ro #view [data-pdrag]{pointer-events:none}
 .podium tr.medal td{font-weight:600}
@@ -1534,14 +1537,12 @@ function viewEquipes(){
   act.forEach(function(p){var c=cnt[presKey(p)]||0;if(c>mx)mx=c});
   var ranked=act.map(function(p){return {p:p,c:cnt[presKey(p)]||0}}).filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c||R.by[a.p.id].w-R.by[b.p.id].w}).slice(0,3);
   var done=CH.mine.length>0,pick=CH.mode&&!done,left=CH_MAX-(pick?CH.sel.length:CH.mine.length);
-  var head='<div class="row" style="align-items:center;gap:14px"><div style="flex:2 1 260px"><h2 style="margin:0">📣 Le Kop</h2><p class="sub" style="margin:4px 0 0">Soutiens tes équipes préférées et fais monter leur cote de popularité !</p></div>';
-  var act1;
-  if(done)act1='<div class="chdone">✔ Merci, ton vote est enregistré</div>';
-  else if(pick)act1='<div class="chscarves">'+[0,1,2].map(function(i){return '<span class="chsc'+(i<left?'':' off')+'">'+ballSvg(30)+'</span>'}).join('')+'<small>'+left+' / '+CH_MAX+'</small></div>';
-  else act1='<button type="button" class="btn primary chgo" data-act="ch-start">'+ballSvg(22)+' Participer</button>';
-  var out='<section class="card chk">'+head+act1+'</div>';
+  var head='<div class="row" style="align-items:center;gap:14px"><div style="flex:2 1 260px"><h2 style="margin:0;display:flex;align-items:center;gap:8px">'+ballSvg(26)+' Le Kop</h2><p class="sub" style="margin:4px 0 0">Soutiens tes équipes préférées et fais monter leur cote de popularité !</p></div>';
+  var used=done?CH_MAX:(pick?CH.sel.length:0),balls='<div class="chscarves" title="Balles restantes">'+[0,1,2].map(function(i){return '<span class="chsc'+(i<CH_MAX-used?'':' off')+'">'+ballSvg(30)+'</span>'}).join('')+'<small>'+(CH_MAX-used)+' / '+CH_MAX+'</small></div>';
+  var act1='<div class="chright">'+balls+(done?'<div class="chdone">✔ Merci, ton vote est enregistré</div>':(pick?'':'<button type="button" class="btn primary chgo chx" data-act="ch-start">'+ballSvg(22)+' Participer</button>'))+'</div>';
+  var out='<div class="eqw"><section class="card chk">'+head+act1+'</div>';
   if(!done&&!pick)out+='<div class="sub" style="margin-top:10px">Tu as <b>'+CH_MAX+' balles</b> à donner à tes équipes préférées. Tout est anonyme et on ne peut voter qu\'une seule fois.</div>';
-  if(pick)out+='<div class="chbar2"><span>Choisis jusqu\'à <b>'+CH_MAX+' équipes</b> dans la liste, puis valide. <b>Le vote est définitif.</b></span><span style="display:flex;gap:8px"><button type="button" class="btn" data-act="ch-cancel">Annuler</button><button type="button" class="btn primary" data-act="ch-submit"'+(CH.sel.length?'':' disabled')+'>Valider mon vote ('+CH.sel.length+')</button></span></div>';
+  if(pick)out+='<div class="chbar2"><span>Choisis jusqu\'à <b>'+CH_MAX+' équipes</b> dans la liste, puis valide. <b>Le vote est définitif.</b></span><span style="display:flex;gap:8px"><button type="button" class="btn chx" data-act="ch-cancel">Annuler</button><button type="button" class="btn primary chx" data-act="ch-submit"'+(CH.sel.length?'':' disabled')+'>Valider mon vote ('+CH.sel.length+')</button></span></div>';
   if(ranked.length)out+='<div class="chpod">'+ranked.map(function(x,i){return '<div class="chp"><span class="chm">'+['🥇','🥈','🥉'][i]+'</span><span class="chn">'+esc(x.p.a.nom||'—')+' / '+esc(x.p.b.nom||'—')+'</span><b>'+x.c+'</b></div>'}).join('')+'</div>';
   else if(!pick)out+='<div class="sub" style="margin-top:6px">Personne n\'a encore donné de balle : sois le premier à lancer la cote !</div>';
   if(CH.err)out+='<div class="notice warn" style="margin:10px 0 0">'+esc(CH.err)+'</div>';
@@ -1550,7 +1551,7 @@ function viewEquipes(){
   act.forEach(function(p){
     var sd=R.by[p.id].seed,pk=presKey(p),c=cnt[pk]||0,pct=mx?Math.round(c/mx*100):0,mineV=CH.mine.indexOf(pk)>=0,selV=CH.sel.indexOf(pk)>=0;
     var tag=c>0&&c===mx?'<span class="chtag fav">👑 Favori du public</span>':(c>0&&ranked.some(function(x){return x.p===p})?'<span class="chtag">🔥 Ça monte</span>':'');
-    var btn=pick?'<button type="button" class="chbtn'+(selV?' on':'')+'" data-act="ch-pick" data-pk="'+esc(pk)+'" aria-pressed="'+selV+'">'+ballSvg(18)+(selV?' Choisie':' Supporter')+'</button>':(mineV?'<span class="chmine">'+ballSvg(18)+' Ta balle</span>':'');
+    var btn=pick?'<button type="button" class="chx chbtn'+(selV?' on':'')+'" data-act="ch-pick" data-pk="'+esc(pk)+'" aria-pressed="'+selV+'">'+ballSvg(18)+(selV?' Choisie':' Supporter')+'</button>':(mineV?'<span class="chmine">'+ballSvg(18)+' Ta balle</span>':'');
     ['a','b'].forEach(function(k,j){
       var pl=p[k];
       out+='<tr'+(j===0?' class="pairsep"':'')+'>'+(j===0?'<td class="num pos" rowspan="2">'+(sd?sd:'')+(sd&&sd<=R.nSeeds?'<div class="seed" style="display:block;margin:2px auto 0;width:max-content">TS</div>':'')+'</td>':'')+
@@ -1558,7 +1559,7 @@ function viewEquipes(){
        (j===0?'<td class="num pts" rowspan="2">'+weight(p)+'</td><td rowspan="2" class="chc">'+btn+'<div class="chbar" title="Cote de popularité"><i style="width:'+pct+'%"></i></div><div class="chn2"><b>'+c+'</b> supporter'+(c>1?'s':'')+'</div>'+tag+'</td>':'')+'</tr>';
     });
   });
-  return out+'</tbody></table></div></section>';
+  return out+'</tbody></table></div></section></div>';
 }
 function viewInscriptions(){
   var M=S.meta,out='';
