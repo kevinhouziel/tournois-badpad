@@ -381,8 +381,14 @@ async function handle(req, store, pw, env) {
           const m = await env.DB.prepare('SELECT pk FROM cheers WHERE tid = ? AND dev = ? ORDER BY ts').bind(tid, h).all();
           mine = (m.results || []).map(r => r.pk);
         }
-        return { counts, mine };
+        const vv = await env.DB.prepare('SELECT COUNT(DISTINCT dev) AS n FROM cheers WHERE tid = ?').bind(tid).first();
+        return { counts, mine, voters: (vv && vv.n) || 0 };
       };
+      if (req.method === 'DELETE') {
+        if (!(await isAdmin(req, store, pw))) return json({ error: 'unauthorized' }, 401);
+        await env.DB.prepare('DELETE FROM cheers WHERE tid = ?').bind(tid).run();
+        return json(await state(''));
+      }
       if (req.method === 'GET') return json(await state(url.searchParams.get('dev') || ''));
       if (req.method === 'POST') {
         /* un seul vote par appareil : jusqu'à 3 balles, définitives */

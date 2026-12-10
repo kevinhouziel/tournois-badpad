@@ -1515,20 +1515,21 @@ function viewAccueil(){
 
 /* ---- Onglet « Équipes » (spectateurs) : balles de supporter ---- */
 function ballSvg(sz){return '<svg class="ball" viewBox="0 0 32 32" width="'+sz+'" height="'+sz+'" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#d8e22b" stroke="#a9b514" stroke-width="1"/><path d="M4.2 7C10.5 11.5 10.5 20.5 4.2 25" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M27.8 7C21.5 11.5 21.5 20.5 27.8 25" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="11" cy="9" rx="4" ry="2.2" fill="#fff" opacity=".28" transform="rotate(-35 11 9)"/></svg>'}
-var CH={counts:{},mine:[],sel:[],mode:false,sig:'',tid:null,timer:null,err:''},CH_MAX=3;
+var CH={counts:{},mine:[],voters:0,confirmReset:false,sel:[],mode:false,sig:'',tid:null,timer:null,err:''},CH_MAX=3;
 function chLocGet(t){try{return JSON.parse(localStorage.getItem('padel-test-cheers-'+t)||'{}')}catch(e){return {}}}
 function chApi(path,o){
   if(window.padelApi)return window.padelApi(path,o);
   return new Promise(function(res){
     var t=decodeURIComponent(path.split('?')[0].split('/')[1]||''),d=chLocGet(t);d.mine=d.mine||[];d.counts=d.counts||{};
+    if(o&&o.method==='DELETE'){d={mine:[],counts:{},voters:0};try{localStorage.setItem('padel-test-cheers-'+t,JSON.stringify(d))}catch(e){}res({counts:{},mine:[],voters:0});return}
     if(o&&o.method==='POST'){
-      if(d.mine.length){res({error:'done',counts:d.counts,mine:d.mine});return}
-      (o.body.picks||[]).slice(0,CH_MAX).forEach(function(k){if(d.mine.indexOf(k)<0){d.mine.push(k);d.counts[k]=(d.counts[k]||0)+1}});
+      if(d.mine.length){res({error:'done',counts:d.counts,mine:d.mine,voters:1});return}
+      (o.body.picks||[]).slice(0,CH_MAX).forEach(function(k){if(d.mine.indexOf(k)<0){d.mine.push(k);d.counts[k]=(d.counts[k]||0)+1}});d.voters=(d.voters||0)+1;
       try{localStorage.setItem('padel-test-cheers-'+t,JSON.stringify(d))}catch(e){}}
-    res({counts:d.counts,mine:d.mine});
+    res({counts:d.counts,mine:d.mine,voters:d.voters||0});
   });
 }
-function chApply(r){var sg=JSON.stringify([r.counts,r.mine]);CH.counts=r.counts||{};CH.mine=r.mine||[];if(CH.mine.length){CH.mode=false;CH.sel=[]}if(sg!==CH.sig){CH.sig=sg;if(tab==='equipes'&&!(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)))render()}}
+function chApply(r){var sg=JSON.stringify([r.counts,r.mine,r.voters]);CH.counts=r.counts||{};CH.mine=r.mine||[];CH.voters=r.voters||0;if(CH.mine.length){CH.mode=false;CH.sel=[]}if(sg!==CH.sig){CH.sig=sg;if(tab==='equipes'&&!(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)))render()}}
 function chLoad(){
   var id=cur;if(!id)return;
   chApi('cheers/'+encodeURIComponent(id)+'?dev='+encodeURIComponent(prDev())).then(function(r){if(cur!==id)return;CH.tid=id;chApply(r)},function(){CH.err='Les encouragements sont indisponibles pour le moment.'})
@@ -1557,12 +1558,14 @@ function viewEquipes(){
   var cnt=CH.counts||{},mx=0;
   act.forEach(function(p){var c=cnt[presKey(p)]||0;if(c>mx)mx=c});
   var ranked=act.map(function(p){return {p:p,c:cnt[presKey(p)]||0}}).filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c||R.by[a.p.id].w-R.by[b.p.id].w}).slice(0,3);
-  var done=CH.mine.length>0,pick=CH.mode&&!done;
+  var staff=role!=='view',isAdm=!!(whoAmI()&&whoAmI().role==='admin')||!window.padelApi;
+  var done=CH.mine.length>0,pick=!staff&&CH.mode&&!done;
   var used=done?CH_MAX:(pick?CH.sel.length:0);
   var balls='<div class="chscarves" title="Tes balles">'+[0,1,2].map(function(i){return '<span class="chsc'+(i<CH_MAX-used?'':' off')+'">'+ballSvg(28)+'</span>'}).join('')+'<small>'+(CH_MAX-used)+' / '+CH_MAX+'</small></div>';
-  var right=done?'<span class="chdone">✔ Vote enregistré</span>':(pick?'':'<button type="button" class="btn primary chgo chx" data-act="ch-start">'+ballSvg(20)+' Participer</button>');
-  var out='<div class="eqw"><section class="card"><div class="eqh"><h2>Équipes engagées</h2>'+balls+'<div class="eqr">'+right+'</div></div>';
-  if(!done&&!pick)out+='<div class="sub" style="margin:8px 0 0">Tu as <b>'+CH_MAX+' balles</b> à donner à tes équipes préférées. Tout est anonyme et on ne peut voter qu\'une seule fois.</div>';
+  var sright=CH.confirmReset?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Remettre toutes les participations à 0 ?</b> <button class="btn sm danger" data-act="ch-reset-yes">Oui</button> <button class="btn sm" data-act="ch-reset-no">Annuler</button></span>':(isAdm?'<button type="button" class="btn" data-act="ch-reset">Remettre à 0</button>':'');
+  var right=staff?sright:done?'<span class="chdone">✔ Vote enregistré</span>':(pick?'':'<button type="button" class="btn primary chgo chx" data-act="ch-start">'+ballSvg(20)+' Participer</button>');
+  var out='<div class="eqw"><section class="card"><div class="eqh"><h2>Équipes engagées</h2>'+(staff?'<div class="chscarves" style="font-size:15px;gap:6px">'+ballSvg(22)+'<b>'+(CH.voters||0)+'</b> participant'+((CH.voters||0)>1?'s':'')+'</div>':balls)+'<div class="eqr">'+right+'</div></div>';
+  if(!staff&&!done&&!pick)out+='<div class="sub" style="margin:8px 0 0">Tu as <b>'+CH_MAX+' balles</b> à donner à tes équipes préférées. Tout est anonyme et on ne peut voter qu\'une seule fois.</div>';
   if(pick)out+='<div class="chbar2"><span>Choisis jusqu\'à <b>'+CH_MAX+' équipes</b>, puis valide. <b>Le vote est définitif.</b></span><span style="display:flex;gap:8px"><button type="button" class="btn chx" data-act="ch-cancel">Annuler</button><button type="button" class="btn primary chx" data-act="ch-submit"'+(CH.sel.length?'':' disabled')+'>Valider mon vote ('+CH.sel.length+')</button></span></div>';
   if(ranked.length)out+='<div class="chpod">'+ranked.map(function(x,i){return '<div class="chp"><span class="chm">'+['🥇','🥈','🥉'][i]+'</span><span class="chn">'+esc(x.p.a.nom||'—')+' / '+esc(x.p.b.nom||'—')+'</span><b>'+x.c+'</b></div>'}).join('')+'</div>';
   if(CH.err)out+='<div class="notice warn" style="margin:10px 0 0">'+esc(CH.err)+'</div>';
@@ -2165,9 +2168,8 @@ function render(){
   var VT=['equipes','poules','tableau','classif','classement','pronos'],DT=role==='view'?'equipes':(R.direct?'tableau':'poules');
   if(R.direct&&tab==='poules')tab='tableau';
   if(role==='view'&&VT.indexOf(tab)<0)tab=DT;
-  if(tab==='equipes'&&role!=='view')tab='inscriptions';
   if(tab==='pronos'&&!prOn())tab=role==='view'?DT:'planning';
-  document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():t[0]==='equipes'?role==='view':t[0]==='poules'&&R.direct?false:(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','equipes','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
+  document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():t[0]==='poules'&&R.direct?false:(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','equipes','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
   var v={accueil:viewAccueil,inscriptions:viewInscriptions,poules:viewPoules,tableau:viewTableau,classement:viewClassement,planning:viewPlanning,classif:viewClassif,pronos:viewPronos,convoc:viewConvoc,equipes:viewEquipes}[tab]();
   if(tab==='accueil')v='<div class="cfgc">'+v+'</div>';
   if(role==='view'&&!(S.pairs||[]).some(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}))v='<section class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2.2em;line-height:1">🕒</div><h3 style="margin:10px 0 6px">Équipes bientôt disponibles</h3><p class="sub" style="margin:0 auto;max-width:36em;font-size:1.05em">Les équipes inscrites à ce tournoi seront visibles quelques jours avant le tournoi.</p></section>';
@@ -2467,6 +2469,9 @@ document.addEventListener('click',function(e){
   else if(a==='t-hide'){var he=entryById(t.dataset.id);if(he&&window.padelHide){var nh=!he.hidden;window.padelHide(he.id,nh).then(function(){he.hidden=nh;saveIndex();renderHome()},function(){setStatus('Impossible de modifier la visibilité (connexion ?).')})}}
   else if(a==='ch-start'){CH.mode=true;CH.sel=[];CH.err='';render()}
   else if(a==='ch-pick'){chPick(t.dataset.pk)}
+  else if(a==='ch-reset'){CH.confirmReset=true;render()}
+  else if(a==='ch-reset-no'){CH.confirmReset=false;render()}
+  else if(a==='ch-reset-yes'){CH.confirmReset=false;var rid=cur;chApi('cheers/'+encodeURIComponent(rid),{method:'DELETE'}).then(function(r){CH.mine=[];CH.sel=[];CH.mode=false;CH.err='';chApply(r);render()},function(){CH.err='Remise à 0 impossible.';render()})}
   else if(a==='ch-cancel'){CH.mode=false;CH.sel=[];CH.err='';render()}
   else if(a==='ch-submit'){chSubmit()}
   else if(a==='t-assign'){if(window.padelAssign)window.padelAssign(t.dataset.id)}
