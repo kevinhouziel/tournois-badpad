@@ -118,6 +118,20 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .chpod{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chp{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
 .chp .chm{font-size:18px}.chp b{color:var(--court);font-size:16px}
+.eqtools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.eqq{flex:1 1 220px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:500 15px var(--f-body)}
+.eqq:focus{outline:2px solid var(--court);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:9px 16px;font:600 14px var(--f-head);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--court);color:#fff}
+/* menu des onglets */
+#tabs{gap:8px;padding:10px 4px;align-items:center;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:600 15px var(--f-head);letter-spacing:0;text-transform:none;color:var(--ink2);box-shadow:0 1px 2px rgba(0,0,0,.04);transition:background .15s,color .15s,transform .15s,box-shadow .15s}
+#tabs button .ti{font-size:17px;line-height:1}
+#tabs button:hover{background:var(--court-soft);color:var(--court);transform:translateY(-1px)}
+#tabs button[aria-selected=true]{background:var(--court);border-color:var(--court);color:#fff;box-shadow:0 3px 10px rgba(147,23,47,.28)}
+@media(max-width:700px){#tabs{padding:8px 10px;gap:6px}#tabs button{padding:8px 13px;font-size:14.5px}#tabs button .ti{font-size:16px}}
 #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
 #confetti i{position:absolute;top:-20px;border-radius:2px;opacity:.95;animation:cfall linear forwards}
 @keyframes cfall{to{top:105%;margin-left:40px;transform:rotate(720deg)}}
@@ -486,7 +500,7 @@ body.ro nav.tabs{justify-content:center}
 body.ro .tools .btn:not([data-act=home]),body.ro .tools label,body.ro .tools input{display:none!important}
 body.ro #view [data-act]:not([data-act=home-tab]):not([data-act=t-open]):not([data-act=ko-filter]):not([data-act=pg-sel]):not(.pr):not(.chx),body.ro #view [data-step],body.ro #view .dh,body.ro #view .notice button{display:none!important}
 body.ro #view label{pointer-events:none}
-body.ro #view input,body.ro #view select,body.ro #view textarea,body.ro #view [data-drag],body.ro #view [data-pdrag]{pointer-events:none}
+body.ro #view input:not(.eqq),body.ro #view select,body.ro #view textarea,body.ro #view [data-drag],body.ro #view [data-pdrag]{pointer-events:none}
 .podium tr.medal td{font-weight:600}
 .podium tr.m1 td{background:rgba(212,175,55,.28)}.podium tr.m2 td{background:rgba(160,166,176,.30)}.podium tr.m3 td{background:rgba(176,108,52,.26)}
 .podium tr.m1 td.pl{background:rgba(212,175,55,.75);color:#4a3600}.podium tr.m2 td.pl{background:rgba(160,166,176,.8);color:#2c3036}.podium tr.m3 td.pl{background:rgba(176,108,52,.75);color:#fff}
@@ -1519,7 +1533,8 @@ function viewAccueil(){
 
 /* ---- Onglet « Équipes » (spectateurs) : balles de supporter ---- */
 function ballSvg(sz){return '<svg class="ball" viewBox="0 0 32 32" width="'+sz+'" height="'+sz+'" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#d8e22b" stroke="#a9b514" stroke-width="1"/><path d="M4.2 7C10.5 11.5 10.5 20.5 4.2 25" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M27.8 7C21.5 11.5 21.5 20.5 27.8 25" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="11" cy="9" rx="4" ry="2.2" fill="#fff" opacity=".28" transform="rotate(-35 11 9)"/></svg>'}
-var CH={counts:{},mine:[],voters:0,confirmReset:false,sel:[],mode:false,sig:'',tid:null,timer:null,err:''},CH_MAX=3;
+var TABICO={accueil:'⚙️',inscriptions:'📝',equipes:'👥',convoc:'✉️',poules:'🎯',planning:'🗓️',tableau:'🏆',classif:'🔀',classement:'🏅',pronos:'🔮'};
+var CH={sort:'rang',q:'',order:null,counts:{},mine:[],voters:0,confirmReset:false,sel:[],mode:false,sig:'',tid:null,timer:null,err:''},CH_MAX=3;
 function chLocGet(t){try{return JSON.parse(localStorage.getItem('padel-test-cheers-'+t)||'{}')}catch(e){return {}}}
 function chApi(path,o){
   if(window.padelApi)return window.padelApi(path,o);
@@ -1562,12 +1577,18 @@ function popRing(c,mx){
   var r=19,L=2*Math.PI*r,f=mx?Math.min(1,c/mx):0,lead=c>0&&c===mx;
   return '<div class="ring'+(lead?' lead':'')+'" title="Cote de popularité"><svg viewBox="0 0 48 48" width="52" height="52"><circle cx="24" cy="24" r="'+r+'" fill="none" stroke="#eadfd2" stroke-width="5"/>'+(c>0?'<circle cx="24" cy="24" r="'+r+'" fill="none" stroke="'+(lead?'#e0a21a':'#a9b514')+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(L*f).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 24 24)"/>':'')+'</svg><b>'+c+'</b></div>';
 }
+function nrm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function chOrdered(all,cnt){
+  var l=all.slice();
+  if(CH.sort==='pop')l.sort(function(a,b){return (cnt[presKey(b)]||0)-(cnt[presKey(a)]||0)||all.indexOf(a)-all.indexOf(b)});
+  return l;
+}
 function viewEquipes(){
-  var act=S.pairs.filter(isActive);
-  if(!act.length)return '';
+  var all=S.pairs.filter(isActive),act=all;
+  if(!all.length)return '';
   var cnt=CH.counts||{},mx=0;
-  act.forEach(function(p){var c=cnt[presKey(p)]||0;if(c>mx)mx=c});
-  var ranked=act.map(function(p){return {p:p,c:cnt[presKey(p)]||0}}).filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c||R.by[a.p.id].w-R.by[b.p.id].w}).slice(0,3);
+  all.forEach(function(p){var c=cnt[presKey(p)]||0;if(c>mx)mx=c});
+  var ranked=all.map(function(p){return {p:p,c:cnt[presKey(p)]||0}}).filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c||R.by[a.p.id].w-R.by[b.p.id].w}).slice(0,3);
   var staff=role!=='view',isAdm=!!(whoAmI()&&whoAmI().role==='admin')||!window.padelApi;
   var done=CH.mine.length>0,pick=!staff&&CH.mode&&!done;
   var used=done?CH_MAX:(pick?CH.sel.length:0);
@@ -1578,10 +1599,17 @@ function viewEquipes(){
   if(!staff&&!done&&!pick)out+='<div class="sub" style="margin:8px 0 0">Tu as <b>'+CH_MAX+' balles</b> à donner à tes équipes préférées. Tout est anonyme et on ne peut voter qu\'une seule fois.</div>';
   if(pick)out+='<div class="chbar2"><span>Choisis <b>de 1 à '+CH_MAX+' équipes</b>, puis valide. <b>Le vote est définitif.</b></span><span style="display:flex;gap:8px"><button type="button" class="btn chx" data-act="ch-cancel">Annuler</button><button type="button" class="btn primary chx" data-act="ch-submit"'+(CH.sel.length?'':' disabled')+'>'+(CH.sel.length?'Valider mon vote ('+CH.sel.length+')':'Choisis au moins 1 équipe')+'</button></span></div>';
   if(CH.err)out+='<div class="notice warn" style="margin:10px 0 0">'+esc(CH.err)+'</div>';
+  /* ordre : figé pendant le choix du vote pour que les lignes ne bougent pas */
+  if(pick&&CH.order&&CH.sort==='pop'){act=CH.order.map(function(k){return all.filter(function(p){return presKey(p)===k})[0]}).filter(Boolean)}
+  else act=chOrdered(all,cnt);
+  var qn=nrm(CH.q).split(/\s+/).filter(Boolean);
+  var shown=act.filter(function(p){var h=nrm([p.a.prenom,p.a.nom,p.b.prenom,p.b.nom,p.a.club,p.b.club].join(' '));return qn.every(function(w){return h.indexOf(w)>=0})});
+  out+='<div class="eqtools"><input type="search" id="eqq" class="eqq" placeholder="🔍 Rechercher une paire, un joueur…" value="'+esc(CH.q)+'" autocomplete="off" aria-label="Rechercher une paire"><div class="seg" role="group" aria-label="Trier"><button type="button" class="chx'+(CH.sort==='rang'?' on':'')+'" data-act="ch-sort" data-v="rang">Par rang</button><button type="button" class="chx'+(CH.sort==='pop'?' on':'')+'" data-act="ch-sort" data-v="pop">Par popularité</button></div></div>';
+  if(!shown.length)out+='<div class="sub" style="margin:14px 0 4px;text-align:center">Aucune paire ne correspond à « '+esc(CH.q)+' ».</div>';
   out+='<div class="scroll" style="margin-top:10px"><table class="eqt"><thead><tr><th>Rang</th><th>Joueurs</th><th class="ccl">Classement</th><th>Poids</th><th>Popularité</th></tr></thead><tbody>';
-  act.forEach(function(p){
+  shown.forEach(function(p){
     var sd=R.by[p.id].seed,pk=presKey(p),c=cnt[pk]||0,pct=mx?Math.round(c/mx*100):0,mineV=CH.mine.indexOf(pk)>=0,selV=CH.sel.indexOf(pk)>=0;
-    var rk=0;if(c>0){var hi={};act.forEach(function(q){var cq=cnt[presKey(q)]||0;if(cq>c)hi[cq]=1});rk=Object.keys(hi).length+1}
+    var rk=0;if(c>0){var hi={};all.forEach(function(q){var cq=cnt[presKey(q)]||0;if(cq>c)hi[cq]=1});rk=Object.keys(hi).length+1}
     var tag=rk===1?'<span class="chtag fav">🏆 N°1 du public</span>':(rk>0&&rk<=3?'<span class="chtag">N°'+rk+' du public</span>':'');
     var btn=pick?'<button type="button" class="chx chbtn'+(selV?' on':'')+'" data-act="ch-pick" data-pk="'+esc(pk)+'" aria-pressed="'+selV+'">'+(selV?'✨ Choisie':'👏 Supporter')+'</button>':(mineV?'<span class="chmine">🎊 Ton vote</span>':'');
     ['a','b'].forEach(function(k,j){
@@ -2179,7 +2207,8 @@ function render(){
   if(R.direct&&tab==='poules')tab='tableau';
   if(role==='view'&&VT.indexOf(tab)<0)tab=DT;
   if(tab==='pronos'&&!prOn())tab=role==='view'?DT:'planning';
-  document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():t[0]==='poules'&&R.direct?false:(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','equipes','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
+  document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():t[0]==='poules'&&R.direct?false:(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','equipes','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'"><span class="ti" aria-hidden="true">'+(TABICO[t[0]]||'•')+'</span>'+t[1]+'</button>'}).join('');
+  (function(){var nv=document.getElementById('tabs'),b0=nv&&nv.querySelector('[aria-selected=true]');if(b0)nv.scrollLeft=Math.max(0,b0.offsetLeft-(nv.clientWidth-b0.offsetWidth)/2)})();
   var v={accueil:viewAccueil,inscriptions:viewInscriptions,poules:viewPoules,tableau:viewTableau,classement:viewClassement,planning:viewPlanning,classif:viewClassif,pronos:viewPronos,convoc:viewConvoc,equipes:viewEquipes}[tab]();
   if(tab==='accueil')v='<div class="cfgc">'+v+'</div>';
   if(role==='view'&&!(S.pairs||[]).some(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}))v='<section class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2.2em;line-height:1">🕒</div><h3 style="margin:10px 0 6px">Équipes bientôt disponibles</h3><p class="sub" style="margin:0 auto;max-width:36em;font-size:1.05em">Les équipes inscrites à ce tournoi seront visibles quelques jours avant le tournoi.</p></section>';
@@ -2187,7 +2216,7 @@ function render(){
   if(confirmNew) v='<div class="notice bad"><b>Effacer ce tournoi et en démarrer un nouveau ?</b> Pense à faire « Sauvegarde » avant. <button class="btn sm danger" data-act="new-yes">Oui, effacer</button> <button class="btn sm" data-act="new-no">Annuler</button></div>'+v;
   if(snapMode&&role==='view')v='<div class="notice warn" style="margin:0 0 8px">'+esc(snapNote())+'</div>'+v;
   document.getElementById('view').innerHTML=v;
-  if(role==='view')document.querySelectorAll('#view input:not(.pr),#view select:not(.pr),#view textarea').forEach(function(x){x.disabled=true});
+  if(role==='view')document.querySelectorAll('#view input:not(.pr):not(.eqq),#view select:not(.pr),#view textarea').forEach(function(x){x.disabled=true});
   updateHash();
   prWatch();chWatch();
   fitPoules();fitBracket();
@@ -2417,7 +2446,7 @@ function adjustTeams(n){
 /* ---------- événements ---------- */
 document.addEventListener('click',function(e){
   if(role!=='edit'&&e.target.closest('label,input[type=checkbox]')){e.preventDefault()}
-  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','ch-start','ch-pick','ch-cancel','ch-submit'].indexOf(tt.dataset.act)>=0))return}
+  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','ch-start','ch-pick','ch-cancel','ch-submit','ch-sort'].indexOf(tt.dataset.act)>=0))return}
   var st=e.target.closest('[data-step]');
   if(st&&!st.disabled){var sid=st.dataset.step,sd=st.dataset.side,cv0=S.scores[sid]&&S.scores[sid][sd],d=+st.dataset.d,n0=cv0===''||cv0==null?(d>0?0:1):parseInt(cv0,10);
     setScore(sid,sd,String(Math.max(0,Math.min(9,n0+d))));change();return}
@@ -2477,7 +2506,8 @@ document.addEventListener('click',function(e){
   else if(a==='t-new')newTournament();
   else if(a==='t-dup')dupTournament(t.dataset.id);
   else if(a==='t-hide'){var he=entryById(t.dataset.id);if(he&&window.padelHide){var nh=!he.hidden;window.padelHide(he.id,nh).then(function(){he.hidden=nh;saveIndex();renderHome()},function(){setStatus('Impossible de modifier la visibilité (connexion ?).')})}}
-  else if(a==='ch-start'){CH.mode=true;CH.sel=[];CH.err='';render()}
+  else if(a==='ch-sort'){CH.sort=t.dataset.v==='pop'?'pop':'rang';render()}
+  else if(a==='ch-start'){CH.mode=true;CH.sel=[];CH.err='';var _all=S.pairs.filter(isActive);CH.order=chOrdered(_all,CH.counts||{}).map(presKey);render()}
   else if(a==='ch-pick'){chPick(t.dataset.pk)}
   else if(a==='ch-reset'){CH.confirmReset=true;render()}
   else if(a==='ch-reset-no'){CH.confirmReset=false;render()}
@@ -2637,6 +2667,7 @@ document.addEventListener('drop',function(e){
 });
 document.addEventListener('dragend',function(){dragId=null;clearOver()});
 document.addEventListener('input',function(e){
+  var q0=e.target;if(q0&&q0.id==='eqq'){CH.q=q0.value;var ps=q0.selectionStart;render();var n0=document.getElementById('eqq');if(n0){n0.focus();try{n0.setSelectionRange(ps,ps)}catch(x){}}return}
   if(role!=='edit')return;
   var t=e.target;
   if(!t.dataset||!t.dataset.sc)return;
