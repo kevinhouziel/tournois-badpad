@@ -368,7 +368,7 @@ async function handle(req, store, pw, env) {
       const dev = url.searchParams.get('dev') || '';
       return json({ rows: rows.map(r => ({ h: r.h, name: r.name, picks: r.picks, up: r.up })), me: /^[\w-]{8,64}$/.test(dev) ? await hashDev(dev) : null });
     }
-    /* ---- Le Kop : écharpes de supporter (3 par appareil et par tournoi) ---- */
+    /* ---- Le Kop : balles de supporter (3 par appareil et par tournoi) ---- */
     if (parts[0] === 'cheers' && /^[\w-]{1,80}$/.test(parts[1] || '') && env && env.DB) {
       const tid = parts[1];
       await chReady(env.DB);

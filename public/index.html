@@ -682,7 +682,7 @@ function openT(id){
   var st=null;if(role==='view')st=pubState[id];else{try{st=JSON.parse(localStorage.getItem(TK+id)||'null')}catch(e){}}
   if(role==='edit'&&!isMine(entryById(id))&&st&&st.pairs){roleBack='edit';role='view';document.body.classList.add('ro')}
   if(!st||!st.pairs){setStatus('Ce tournoi est introuvable.');return}
-  S=st;cur=id;home=false;fixState();lastSig[id]=sigOf(S);tab=S.meta&&S.meta.mode==='direct'?'tableau':'poules';
+  S=st;cur=id;home=false;fixState();lastSig[id]=sigOf(S);tab=role==='view'?'equipes':(S.meta&&S.meta.mode==='direct'?'tableau':'poules');
   confirmNew=false;confirmReset=false;flash='';selPair=null;koFilter=null;render();window.scrollTo(0,0);
 }
 function goHome(){
@@ -1469,7 +1469,7 @@ function viewAccueil(){
   return out;
 }
 
-/* ---- Onglet « Équipes » (spectateurs) : écharpes de supporter ---- */
+/* ---- Onglet « Équipes » (spectateurs) : balles de supporter ---- */
 var CH={counts:{},mine:[],sig:'',tid:null,timer:null,err:'',pop:null},CH_MAX=3;
 function chLocGet(t){try{return JSON.parse(localStorage.getItem('padel-test-cheers-'+t)||'{}')}catch(e){return {}}}
 function chApi(path,o){
@@ -1490,12 +1490,12 @@ function chLoad(){
 }
 function chToggle(pk){
   var on=CH.mine.indexOf(pk)<0;
-  if(on&&CH.mine.length>=CH_MAX){CH.err='Tu as déjà donné tes '+CH_MAX+' écharpes : retire-en une pour en donner une autre.';render();return}
+  if(on&&CH.mine.length>=CH_MAX){CH.err='Tu as déjà donné tes '+CH_MAX+' balles : retire-en une pour en donner une autre.';render();return}
   CH.err='';
   /* effet immédiat, confirmé ensuite par le serveur */
   if(on){CH.mine.push(pk);CH.counts[pk]=(CH.counts[pk]||0)+1;CH.pop=pk}else{CH.mine.splice(CH.mine.indexOf(pk),1);CH.counts[pk]=Math.max(0,(CH.counts[pk]||1)-1);CH.pop=null}
   render();
-  var id=cur;chApi('cheers/'+encodeURIComponent(id),{method:'POST',body:{dev:prDev(),pk:pk,on:on}}).then(function(r){CH.pop=null;if(r&&r.error==='max'){CH.err='Tu as déjà donné tes '+CH_MAX+' écharpes.'}if(r&&r.counts)chApply(r);else render()},function(){CH.err="Ton encouragement n'a pas pu être enregistré. Réessaie.";chLoad()});
+  var id=cur;chApi('cheers/'+encodeURIComponent(id),{method:'POST',body:{dev:prDev(),pk:pk,on:on}}).then(function(r){CH.pop=null;if(r&&r.error==='max'){CH.err='Tu as déjà donné tes '+CH_MAX+' balles.'}if(r&&r.counts)chApply(r);else render()},function(){CH.err="Ton encouragement n'a pas pu être enregistré. Réessaie.";chLoad()});
 }
 function viewEquipes(){
   var act=S.pairs.filter(isActive);
@@ -1504,9 +1504,9 @@ function viewEquipes(){
   act.forEach(function(p){var c=cnt[presKey(p)]||0;tot+=c;if(c>mx)mx=c});
   var ranked=act.map(function(p){return {p:p,c:cnt[presKey(p)]||0}}).filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c||R.by[a.p.id].w-R.by[b.p.id].w}).slice(0,3);
   var left=Math.max(0,CH_MAX-CH.mine.length);
-  var out='<section class="card chk"><div class="row" style="align-items:center;gap:14px"><div style="flex:2 1 280px"><h2 style="margin:0">📣 Le Kop</h2><p class="sub" style="margin:4px 0 0">Soutiens tes équipes préférées : chaque spectateur dispose de <b>'+CH_MAX+' écharpes</b>. Plus une équipe en reçoit, plus sa cote de popularité grimpe !</p></div>'+
-   '<div class="chscarves" title="Écharpes restantes">'+[0,1,2].map(function(i){return '<span class="chsc'+(i<left?'':' off')+'">🧣</span>'}).join('')+'<small>'+left+' / '+CH_MAX+'</small></div></div>'+
-   (ranked.length?'<div class="chpod">'+ranked.map(function(x,i){return '<div class="chp"><span class="chm">'+['🥇','🥈','🥉'][i]+'</span><span class="chn">'+esc(x.p.a.nom||'—')+' / '+esc(x.p.b.nom||'—')+'</span><b>'+x.c+'</b></div>'}).join('')+'</div>':'<div class="sub" style="margin-top:10px">Personne n\'a encore donné d\'écharpe : sois le premier à lancer la cote !</div>')+
+  var out='<section class="card chk"><div class="row" style="align-items:center;gap:14px"><div style="flex:2 1 280px"><h2 style="margin:0">📣 Le Kop</h2><p class="sub" style="margin:4px 0 0">Soutiens tes équipes préférées : chaque spectateur dispose de <b>'+CH_MAX+' balles</b>. Plus une équipe en reçoit, plus sa cote de popularité grimpe !</p></div>'+
+   '<div class="chscarves" title="Balles restantes">'+[0,1,2].map(function(i){return '<span class="chsc'+(i<left?'':' off')+'">🎾</span>'}).join('')+'<small>'+left+' / '+CH_MAX+'</small></div></div>'+
+   (ranked.length?'<div class="chpod">'+ranked.map(function(x,i){return '<div class="chp"><span class="chm">'+['🥇','🥈','🥉'][i]+'</span><span class="chn">'+esc(x.p.a.nom||'—')+' / '+esc(x.p.b.nom||'—')+'</span><b>'+x.c+'</b></div>'}).join('')+'</div>':'<div class="sub" style="margin-top:10px">Personne n\'a encore donné de balle : sois le premier à lancer la cote !</div>')+
    (CH.err?'<div class="notice warn" style="margin:10px 0 0">'+esc(CH.err)+'</div>':'')+'</section>';
   out+='<section class="card"><h2 style="margin:0 0 8px">Équipes engagées</h2><div class="scroll"><table class="eqt"><thead><tr><th>Rang</th><th>Nom</th><th>Prénom</th><th>Club</th><th>Classement</th><th>Poids de paire</th><th>Supporter</th></tr></thead><tbody>';
   act.forEach(function(p){
@@ -1516,7 +1516,7 @@ function viewEquipes(){
       var pl=p[k];
       out+='<tr'+(j===0?' class="pairsep"':'')+'>'+(j===0?'<td class="num pos" rowspan="2">'+(sd?sd:'')+(sd&&sd<=R.nSeeds?'<div class="seed" style="display:block;margin-top:2px">TS</div>':'')+'</td>':'')+
        '<td><b>'+esc(pl.nom)+'</b></td><td>'+esc(pl.prenom)+'</td><td>'+esc(pl.club)+'</td><td class="num">'+esc(pl.classement)+'</td>'+
-       (j===0?'<td class="num pts" rowspan="2">'+weight(p)+'</td><td rowspan="2" class="chc"><button type="button" class="chbtn'+(mine?' on':'')+(CH.pop===pk?' pop':'')+'" data-act="ch-toggle" data-pk="'+esc(pk)+'" aria-pressed="'+mine+'">'+(mine?'🧣 Tu supportes !':'🧣 Supporter')+'</button><div class="chbar" title="Cote de popularité"><i style="width:'+pct+'%"></i></div><div class="chn2"><b>'+c+'</b> supporter'+(c>1?'s':'')+'</div>'+tag+'</td>':'')+'</tr>';
+       (j===0?'<td class="num pts" rowspan="2">'+weight(p)+'</td><td rowspan="2" class="chc"><button type="button" class="chbtn'+(mine?' on':'')+(CH.pop===pk?' pop':'')+'" data-act="ch-toggle" data-pk="'+esc(pk)+'" aria-pressed="'+mine+'">'+(mine?'🎾 Tu supportes !':'🎾 Supporter')+'</button><div class="chbar" title="Cote de popularité"><i style="width:'+pct+'%"></i></div><div class="chn2"><b>'+c+'</b> supporter'+(c>1?'s':'')+'</div>'+tag+'</td>':'')+'</tr>';
     });
   });
   return out+'</tbody></table></div></section>';
@@ -2094,7 +2094,7 @@ function render(){
   if(psl)psl.innerHTML=(tab==='poules'&&cur&&R.ok&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn" data-act="present-poules">🖥 Présenter les poules</button><button type="button" class="btn" data-act="present-rank" style="margin-left:6px">📊 Poules / Classements</button>':'';
   var trw=document.querySelector('.tabrow');if(trw)trw.classList.toggle('hasqr',!!((qsl&&qsl.innerHTML)||(psl&&psl.innerHTML)));
   document.getElementById('subttl').textContent=R.N+' paire'+(R.N>1?'s':'')+'';
-  var VT=['equipes','poules','tableau','classif','classement','pronos'],DT=R.direct?'tableau':'poules';
+  var VT=['equipes','poules','tableau','classif','classement','pronos'],DT=role==='view'?'equipes':(R.direct?'tableau':'poules');
   if(R.direct&&tab==='poules')tab='tableau';
   if(role==='view'&&VT.indexOf(tab)<0)tab=DT;
   if(tab==='equipes'&&role!=='view')tab='inscriptions';
