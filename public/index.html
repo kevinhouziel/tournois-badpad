@@ -89,6 +89,8 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .pairline{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);min-width:0}
 .pairline:first-of-type{border-top:0}
 .pairline .nm{flex:1;min-width:0}
+.pairline .pres{flex:none;width:20px;height:20px;margin:0;accent-color:var(--court);cursor:pointer}
+.pcn{font-size:.8em;color:var(--ink2);font-weight:600}
 .pairline .pw{flex:none;font-weight:700;font-size:.82em;color:var(--ink2);font-variant-numeric:tabular-nums}
 .nm b{display:block;overflow-wrap:anywhere}
 .nm small{color:var(--ink2)}
@@ -1710,6 +1712,7 @@ function qrMini(px){
 }
 var PG_SEL=0;
 function pgChips(n){if(n<2)return '';if(PG_SEL>=n)PG_SEL=0;var h='<div class="pchips">';for(var i=0;i<n;i++)h+='<button type="button" class="btn'+(i===PG_SEL?' primary':'')+'" data-act="pg-sel" data-v="'+i+'">Poule '+(i+1)+'</button>';return h+'</div>'}
+function presKey(p){return ((p.a.nom||'')+'/'+(p.b.nom||'')).toLowerCase().replace(/\s+/g,' ').trim()}
 function viewPoules(){
   if(!R.ok) return needOk();
   var out='<div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><div style="flex:3 1 200px;min-width:0"><h2 style="font-size:18px;display:inline;margin-right:.3em">Poules</h2><span class="npm" style="margin-right:.6em">· '+R.N+' paire'+(R.N>1?'s':'')+'</span><span class="sub" style="font-size:12px">'+(allLast?'<b style="color:var(--court)">Fin estimée de toutes les poules : '+fmtTime(lastAll)+'.</b> ':'')+(R.manual?'<b>Tirage modifié à la main.</b> ':'')+'</span></div>'+
@@ -1719,9 +1722,9 @@ function viewPoules(){
   var worst=-1,wd=0;est.forEach(function(x,i){if(!x.done&&x.d>wd){wd=x.d;worst=i}});
   out+=pgChips(R.pool.length)+'<div class="pgrid">';
   R.pool.forEach(function(P,gi){
-    out+='<section class="card pc'+(gi===PG_SEL?' pcsel':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h3>Poule '+(gi+1)+'</h3>'+(P.done?'<span class="pill ok">Terminée</span>':'<span class="pill">En cours</span>')+'</div><div style="margin:.25em 0">';
+    out+='<section class="card pc'+(gi===PG_SEL?' pcsel':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h3>Poule '+(gi+1)+'</h3>'+(role!=='view'?'<span class="pcn">Arrivées '+P.ids.filter(function(i){return S.present&&S.present[presKey(R.by[i].p)]}).length+'/'+P.ids.length+'</span>':'')+(P.done?'<span class="pill ok">Terminée</span>':'<span class="pill">En cours</span>')+'</div><div style="margin:.25em 0">';
     P.ids.forEach(function(id,kk){var p=R.by[id];
-      out+='<div class="pairline"><span class="pos">'+(kk+1)+'</span><span class="nm"><b>'+esc(p.p.a.nom||'—')+' <span class="rk">('+esc(p.p.a.classement||'—')+')</span> / '+esc(p.p.b.nom||'—')+' <span class="rk">('+esc(p.p.b.classement||'—')+')</span></b></span><span class="pw" title="Poids de paire">'+p.w+'</span><span class="seed">'+seedTag(id)+'</span></div>'});
+      out+='<div class="pairline">'+(role!=='view'?'<input type="checkbox" class="pres" data-pres="'+esc(presKey(p.p))+'" data-fk="pres-'+esc(id)+'" title="Équipe arrivée"'+(S.present&&S.present[presKey(p.p)]?' checked':'')+' aria-label="Équipe arrivée">':'')+'<span class="pos">'+(kk+1)+'</span><span class="nm"><b>'+esc(p.p.a.nom||'—')+' <span class="rk">('+esc(p.p.a.classement||'—')+')</span> / '+esc(p.p.b.nom||'—')+' <span class="rk">('+esc(p.p.b.classement||'—')+')</span></b></span><span class="pw" title="Poids de paire">'+p.w+'</span><span class="seed">'+seedTag(id)+'</span></div>'});
     out+='</div>';
     var x=est[gi],estHtml;
     if(P.done){var ends=P.ms.map(function(m){return S.ends[m.id]}).filter(Boolean);estHtml='<div class="est ok">Poule terminée'+(ends.length?' à '+hm(Math.max.apply(null,ends)):'')+'</div>'}
@@ -2523,6 +2526,7 @@ document.addEventListener('change',function(e){
   if(t.dataset.cp!=null){S.customPoints[+t.dataset.cp]=num(t.value);change();return}
   if(t.dataset.pi!=null&&t.dataset.f){var p=S.pairs[+t.dataset.pi]; p[t.dataset.pp][t.dataset.f]=t.value.trim();S.demo=false;if(t.dataset.f==='classement'&&num(p.a.classement)&&num(p.b.classement))sortByWeight();change();return}
   if(t.dataset.sc){setScore(t.dataset.sc,t.dataset.side,t.value.replace(/\D/g,'').slice(0,2));change();return}
+  if(t.dataset.pres!=null){S.present=S.present||{};if(t.checked)S.present[t.dataset.pres]=1;else delete S.present[t.dataset.pres];change();return}
   if(t.dataset.start){var k2=t.dataset.start;
     if(t.checked){S.starts[k2]=Date.now();delete S.ends[k2]}else{delete S.starts[k2];delete S.ends[k2]}
     change();return}
