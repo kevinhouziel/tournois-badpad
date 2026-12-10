@@ -118,6 +118,9 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .chpod{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chp{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
 .chp .chm{font-size:18px}.chp b{color:var(--court);font-size:16px}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+#confetti i{position:absolute;top:-20px;border-radius:2px;opacity:.95;animation:cfall linear forwards}
+@keyframes cfall{to{top:105%;margin-left:40px;transform:rotate(720deg)}}
 .eqh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
 .eqh h2{margin:0}
 .eqh .chscarves{justify-self:center}
@@ -1540,12 +1543,19 @@ function chPick(pk){
   if(i>=0)CH.sel.splice(i,1);else if(CH.sel.length>=CH_MAX){CH.err='Tu as déjà choisi tes '+CH_MAX+' équipes : retire-en une pour en choisir une autre.'}else CH.sel.push(pk);
   render();
 }
+function chConfetti(){
+  var old=document.getElementById('confetti');if(old)old.remove();
+  var d=document.createElement('div');d.id='confetti';var cols=['#93172f','#e0a21a','#a9b514','#2e7d32','#ffffff','#d8e22b'],h='';
+  for(var i=0;i<60;i++){var l=Math.random()*100,w=6+Math.random()*7,dl=Math.random()*.6,du=1.6+Math.random()*1.4,r=Math.random()*360;
+    h+='<i style="left:'+l.toFixed(1)+'%;width:'+w.toFixed(1)+'px;height:'+(w*1.6).toFixed(1)+'px;background:'+cols[i%cols.length]+';animation-delay:'+dl.toFixed(2)+'s;animation-duration:'+du.toFixed(2)+'s;transform:rotate('+r.toFixed(0)+'deg)"></i>'}
+  d.innerHTML=h;document.body.appendChild(d);setTimeout(function(){d.remove()},3500);
+}
 function chSubmit(){
   if(!CH.sel.length)return;
   var id=cur,picks=CH.sel.slice();
   chApi('cheers/'+encodeURIComponent(id),{method:'POST',body:{dev:prDev(),picks:picks}}).then(function(r){
     if(r&&r.error==='done'){CH.err='Tu as déjà utilisé tes balles.'}
-    if(r&&r.counts)chApply(r);CH.mode=false;CH.sel=[];render();
+    if(!(r&&r.error))CH.err='';if(r&&r.counts)chApply(r);CH.mode=false;CH.sel=[];render();if(!(r&&r.error))chConfetti();
   },function(){CH.err="Ton vote n'a pas pu être enregistré. Réessaie.";render()});
 }
 function popRing(c,mx){
@@ -1563,8 +1573,8 @@ function viewEquipes(){
   var used=done?CH_MAX:(pick?CH.sel.length:0);
   var balls='<div class="chscarves" title="Tes balles">'+[0,1,2].map(function(i){return '<span class="chsc'+(i<CH_MAX-used?'':' off')+'">'+ballSvg(28)+'</span>'}).join('')+'<small>'+(CH_MAX-used)+' / '+CH_MAX+'</small></div>';
   var sright=CH.confirmReset?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Remettre toutes les participations à 0 ?</b> <button class="btn sm danger" data-act="ch-reset-yes">Oui</button> <button class="btn sm" data-act="ch-reset-no">Annuler</button></span>':(isAdm?'<button type="button" class="btn" data-act="ch-reset">Remettre à 0</button>':'');
-  var right=staff?sright:done?'<span class="chdone">✔ Vote enregistré</span>':(pick?'':'<button type="button" class="btn primary chgo chx" data-act="ch-start">'+ballSvg(20)+' Participer</button>');
-  var out='<div class="eqw"><section class="card"><div class="eqh"><h2 style="display:flex;align-items:center;gap:8px">'+ballSvg(28)+' Le Kop</h2>'+(staff?'<div class="chscarves" style="font-size:15px;gap:6px">'+ballSvg(22)+'<b>'+(CH.voters||0)+'</b> participant'+((CH.voters||0)>1?'s':'')+'</div>':balls)+'<div class="eqr">'+right+'</div></div>';
+  var right=staff?sright:done?'<span class="chdone">✔ Vote enregistré</span>':(pick?'':'<button type="button" class="btn primary chgo chx" data-act="ch-start">🙌 Participer</button>');
+  var out='<div class="eqw"><section class="card"><div class="eqh"><h2 style="display:flex;align-items:center;gap:8px">🎉 Le Kop</h2>'+(staff?'<div class="chscarves" style="font-size:15px;gap:6px">🎉 <b>'+(CH.voters||0)+'</b> participant'+((CH.voters||0)>1?'s':'')+'</div>':balls)+'<div class="eqr">'+right+'</div></div>';
   if(!staff&&!done&&!pick)out+='<div class="sub" style="margin:8px 0 0">Tu as <b>'+CH_MAX+' balles</b> à donner à tes équipes préférées. Tout est anonyme et on ne peut voter qu\'une seule fois.</div>';
   if(pick)out+='<div class="chbar2"><span>Choisis <b>de 1 à '+CH_MAX+' équipes</b>, puis valide. <b>Le vote est définitif.</b></span><span style="display:flex;gap:8px"><button type="button" class="btn chx" data-act="ch-cancel">Annuler</button><button type="button" class="btn primary chx" data-act="ch-submit"'+(CH.sel.length?'':' disabled')+'>'+(CH.sel.length?'Valider mon vote ('+CH.sel.length+')':'Choisis au moins 1 équipe')+'</button></span></div>';
   if(CH.err)out+='<div class="notice warn" style="margin:10px 0 0">'+esc(CH.err)+'</div>';
@@ -1573,7 +1583,7 @@ function viewEquipes(){
     var sd=R.by[p.id].seed,pk=presKey(p),c=cnt[pk]||0,pct=mx?Math.round(c/mx*100):0,mineV=CH.mine.indexOf(pk)>=0,selV=CH.sel.indexOf(pk)>=0;
     var rk=0;if(c>0){var hi={};act.forEach(function(q){var cq=cnt[presKey(q)]||0;if(cq>c)hi[cq]=1});rk=Object.keys(hi).length+1}
     var tag=rk===1?'<span class="chtag fav">🏆 N°1 du public</span>':(rk>0&&rk<=3?'<span class="chtag">N°'+rk+' du public</span>':'');
-    var btn=pick?'<button type="button" class="chx chbtn'+(selV?' on':'')+'" data-act="ch-pick" data-pk="'+esc(pk)+'" aria-pressed="'+selV+'">'+ballSvg(16)+(selV?' Choisie':' Supporter')+'</button>':(mineV?'<span class="chmine">'+ballSvg(16)+' Ta balle</span>':'');
+    var btn=pick?'<button type="button" class="chx chbtn'+(selV?' on':'')+'" data-act="ch-pick" data-pk="'+esc(pk)+'" aria-pressed="'+selV+'">'+(selV?'✨ Choisie':'👏 Supporter')+'</button>':(mineV?'<span class="chmine">🎊 Ton vote</span>':'');
     ['a','b'].forEach(function(k,j){
       var pl=p[k];
       out+='<tr'+(j===0?' class="pairsep"':'')+'>'+(j===0?'<td class="num pos" rowspan="2">'+(sd?sd:'')+(sd&&sd<=R.nSeeds?'<div class="seed" style="display:block;margin:2px auto 0;width:max-content">TS</div>':'')+'</td>':'')+
