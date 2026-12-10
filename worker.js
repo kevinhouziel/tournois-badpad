@@ -125,6 +125,13 @@ async function lockedIds(store, tid) {
 }
 
 
+let _chReady = null;
+function chReady(db) {
+  if (!_chReady) _chReady = db.prepare('CREATE TABLE IF NOT EXISTS cheers (tid TEXT NOT NULL, pk TEXT NOT NULL, dev TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (tid, pk, dev))').run()
+    .catch(e => { _chReady = null; throw e; });
+  return _chReady;
+}
+const CHEERS_MAX = 3;
 const parisDay = (t) => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date(t));
 let _presReady = null;
 function presReady(db) {
@@ -360,6 +367,38 @@ async function handle(req, store, pw, env) {
       const rows = await store.listJSON('votes/' + parts[1] + '/');
       const dev = url.searchParams.get('dev') || '';
       return json({ rows: rows.map(r => ({ h: r.h, name: r.name, picks: r.picks, up: r.up })), me: /^[\w-]{8,64}$/.test(dev) ? await hashDev(dev) : null });
+    }
+    /* ---- Le Kop : écharpes de supporter (3 par appareil et par tournoi) ---- */
+    if (parts[0] === 'cheers' && /^[\w-]{1,80}$/.test(parts[1] || '') && env && env.DB) {
+      const tid = parts[1];
+      await chReady(env.DB);
+      const state = async (devRaw) => {
+        const { results } = await env.DB.prepare('SELECT pk, COUNT(*) AS n FROM cheers WHERE tid = ? GROUP BY pk').bind(tid).all();
+        const counts = {}; (results || []).forEach(r => { counts[r.pk] = r.n; });
+        let mine = [];
+        if (/^[\w-]{8,64}$/.test(devRaw || '')) {
+          const h = await hashDev(devRaw);
+          const m = await env.DB.prepare('SELECT pk FROM cheers WHERE tid = ? AND dev = ? ORDER BY ts').bind(tid, h).all();
+          mine = (m.results || []).map(r => r.pk);
+        }
+        return { counts, mine };
+      };
+      if (req.method === 'GET') return json(await state(url.searchParams.get('dev') || ''));
+      if (req.method === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const dev = String(b.dev || ''), pk = String(b.pk || '').replace(/[\u0000-\u001f]/g, '').slice(0, 120);
+        if (!/^[\w-]{8,64}$/.test(dev) || !pk) return json({ error: 'bad_request' }, 400);
+        const h = await hashDev(dev);
+        if (b.on) {
+          const have = await env.DB.prepare('SELECT COUNT(*) AS n FROM cheers WHERE tid = ? AND dev = ?').bind(tid, h).first();
+          const already = await env.DB.prepare('SELECT 1 AS x FROM cheers WHERE tid = ? AND pk = ? AND dev = ?').bind(tid, pk, h).first();
+          if (!already && have && have.n >= CHEERS_MAX) return json({ error: 'max', ...(await state(dev)) });
+          await env.DB.prepare('INSERT OR IGNORE INTO cheers (tid, pk, dev, ts) VALUES (?, ?, ?, ?)').bind(tid, pk, h, Date.now()).run();
+        } else {
+          await env.DB.prepare('DELETE FROM cheers WHERE tid = ? AND pk = ? AND dev = ?').bind(tid, pk, h).run();
+        }
+        return json(await state(dev));
+      }
     }
     return json({ error: 'not_found' }, 404);
   } catch (e) {

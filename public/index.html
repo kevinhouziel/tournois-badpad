@@ -89,6 +89,26 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .pairline{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);min-width:0}
 .pairline:first-of-type{border-top:0}
 .pairline .nm{flex:1;min-width:0}
+
+.chk{background:linear-gradient(135deg,var(--surface),var(--court-soft))}
+.chscarves{flex:none;display:flex;align-items:center;gap:4px;font-size:26px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 14px}
+.chscarves small{font-size:13px;font-weight:700;color:var(--ink2);margin-left:6px}
+.chsc.off{filter:grayscale(1);opacity:.28}
+.chpod{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chp{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
+.chp .chm{font-size:18px}.chp b{color:var(--court);font-size:16px}
+.eqt td{vertical-align:middle}
+.chc{min-width:190px;text-align:center}
+.chbtn{font:700 14px var(--f-head);padding:8px 14px;border-radius:999px;border:2px solid var(--court);background:var(--surface);color:var(--court);cursor:pointer;transition:transform .15s}
+.chbtn:hover{transform:translateY(-1px)}
+.chbtn.on{background:var(--court);color:#fff}
+.chbtn.pop{animation:chpop .5s ease}
+@keyframes chpop{0%{transform:scale(1)}35%{transform:scale(1.18) rotate(-3deg)}70%{transform:scale(.96)}100%{transform:scale(1)}}
+.chbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:9px auto 4px;max-width:170px}
+.chbar i{display:block;height:100%;background:linear-gradient(90deg,#e8a33d,var(--court));border-radius:4px;transition:width .4s}
+.chn2{font-size:13px;color:var(--ink2)}.chn2 b{font-size:16px;color:var(--ink)}
+.chtag{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--court);background:var(--court-soft);border-radius:999px;padding:2px 10px}
+.chtag.fav{background:#fff3cf;color:#8a5a00}
 .pairline .pres{flex:none;width:20px;height:20px;margin:0;accent-color:var(--court);cursor:pointer}
 .pcn{font-size:.8em;color:var(--ink2);font-weight:600}
 .pairline .pw{flex:none;font-weight:700;font-size:.82em;color:var(--ink2);font-variant-numeric:tabular-nums}
@@ -452,7 +472,7 @@ body.ro #view input,body.ro #view select,body.ro #view textarea,body.ro #view [d
 (function(){
 'use strict';
 var KEY='tableaux-padel-v1';
-var TABS=[['accueil','Configuration'],['inscriptions','Inscriptions'],['convoc','Convocations'],['poules','Poules'],['planning','Planning'],['pronos','Mes Pronos'],['tableau','Tableau final'],['classement','Classement'],['classif','Matchs de classement']];
+var TABS=[['accueil','Configuration'],['inscriptions','Inscriptions'],['equipes','Équipes'],['convoc','Convocations'],['poules','Poules'],['planning','Planning'],['pronos','Mes Pronos'],['tableau','Tableau final'],['classement','Classement'],['classif','Matchs de classement']];
 var LEVELS=['P25','P50','P100','P250','P500'];
 var GENDERS=['Hommes','Dames','Mixte'];
 var FORMATS={D2:'1 set à 9 jeux, point décisif, jeu décisif à 7 points à 8/8.'};
@@ -1449,6 +1469,58 @@ function viewAccueil(){
   return out;
 }
 
+/* ---- Onglet « Équipes » (spectateurs) : écharpes de supporter ---- */
+var CH={counts:{},mine:[],sig:'',tid:null,timer:null,err:'',pop:null},CH_MAX=3;
+function chLocGet(t){try{return JSON.parse(localStorage.getItem('padel-test-cheers-'+t)||'{}')}catch(e){return {}}}
+function chApi(path,o){
+  if(window.padelApi)return window.padelApi(path,o);
+  return new Promise(function(res){
+    var t=decodeURIComponent(path.split('?')[0].split('/')[1]||''),d=chLocGet(t);d.mine=d.mine||[];d.counts=d.counts||{};
+    if(o&&o.method==='POST'){var k=o.body.pk,i=d.mine.indexOf(k);
+      if(o.body.on&&i<0){if(d.mine.length>=CH_MAX){res({error:'max',counts:d.counts,mine:d.mine});return}d.mine.push(k);d.counts[k]=(d.counts[k]||0)+1}
+      else if(!o.body.on&&i>=0){d.mine.splice(i,1);d.counts[k]=Math.max(0,(d.counts[k]||1)-1)}
+      try{localStorage.setItem('padel-test-cheers-'+t,JSON.stringify(d))}catch(e){}}
+    res({counts:d.counts,mine:d.mine});
+  });
+}
+function chApply(r){var sg=JSON.stringify([r.counts,r.mine]);CH.counts=r.counts||{};CH.mine=r.mine||[];CH.err='';if(sg!==CH.sig){CH.sig=sg;if(tab==='equipes'&&!(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)))render()}}
+function chLoad(){
+  var id=cur;if(!id)return;
+  chApi('cheers/'+encodeURIComponent(id)+'?dev='+encodeURIComponent(prDev())).then(function(r){if(cur!==id)return;CH.tid=id;chApply(r)},function(){CH.err='Les encouragements sont indisponibles pour le moment.'})
+}
+function chToggle(pk){
+  var on=CH.mine.indexOf(pk)<0;
+  if(on&&CH.mine.length>=CH_MAX){CH.err='Tu as déjà donné tes '+CH_MAX+' écharpes : retire-en une pour en donner une autre.';render();return}
+  CH.err='';
+  /* effet immédiat, confirmé ensuite par le serveur */
+  if(on){CH.mine.push(pk);CH.counts[pk]=(CH.counts[pk]||0)+1;CH.pop=pk}else{CH.mine.splice(CH.mine.indexOf(pk),1);CH.counts[pk]=Math.max(0,(CH.counts[pk]||1)-1);CH.pop=null}
+  render();
+  var id=cur;chApi('cheers/'+encodeURIComponent(id),{method:'POST',body:{dev:prDev(),pk:pk,on:on}}).then(function(r){CH.pop=null;if(r&&r.error==='max'){CH.err='Tu as déjà donné tes '+CH_MAX+' écharpes.'}if(r&&r.counts)chApply(r);else render()},function(){CH.err="Ton encouragement n'a pas pu être enregistré. Réessaie.";chLoad()});
+}
+function viewEquipes(){
+  var act=S.pairs.filter(isActive);
+  if(!act.length)return '';
+  var cnt=CH.counts||{},mx=0,tot=0;
+  act.forEach(function(p){var c=cnt[presKey(p)]||0;tot+=c;if(c>mx)mx=c});
+  var ranked=act.map(function(p){return {p:p,c:cnt[presKey(p)]||0}}).filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c||R.by[a.p.id].w-R.by[b.p.id].w}).slice(0,3);
+  var left=Math.max(0,CH_MAX-CH.mine.length);
+  var out='<section class="card chk"><div class="row" style="align-items:center;gap:14px"><div style="flex:2 1 280px"><h2 style="margin:0">📣 Le Kop</h2><p class="sub" style="margin:4px 0 0">Soutiens tes équipes préférées : chaque spectateur dispose de <b>'+CH_MAX+' écharpes</b>. Plus une équipe en reçoit, plus sa cote de popularité grimpe !</p></div>'+
+   '<div class="chscarves" title="Écharpes restantes">'+[0,1,2].map(function(i){return '<span class="chsc'+(i<left?'':' off')+'">🧣</span>'}).join('')+'<small>'+left+' / '+CH_MAX+'</small></div></div>'+
+   (ranked.length?'<div class="chpod">'+ranked.map(function(x,i){return '<div class="chp"><span class="chm">'+['🥇','🥈','🥉'][i]+'</span><span class="chn">'+esc(x.p.a.nom||'—')+' / '+esc(x.p.b.nom||'—')+'</span><b>'+x.c+'</b></div>'}).join('')+'</div>':'<div class="sub" style="margin-top:10px">Personne n\'a encore donné d\'écharpe : sois le premier à lancer la cote !</div>')+
+   (CH.err?'<div class="notice warn" style="margin:10px 0 0">'+esc(CH.err)+'</div>':'')+'</section>';
+  out+='<section class="card"><h2 style="margin:0 0 8px">Équipes engagées</h2><div class="scroll"><table class="eqt"><thead><tr><th>Rang</th><th>Nom</th><th>Prénom</th><th>Club</th><th>Classement</th><th>Poids de paire</th><th>Supporter</th></tr></thead><tbody>';
+  act.forEach(function(p){
+    var sd=R.by[p.id].seed,pk=presKey(p),c=cnt[pk]||0,mine=CH.mine.indexOf(pk)>=0,pct=mx?Math.round(c/mx*100):0;
+    var tag=c>0&&c===mx?'<span class="chtag fav">👑 Favori du public</span>':(c>0&&ranked.some(function(x){return x.p===p})?'<span class="chtag">🔥 Ça monte</span>':'');
+    ['a','b'].forEach(function(k,j){
+      var pl=p[k];
+      out+='<tr'+(j===0?' class="pairsep"':'')+'>'+(j===0?'<td class="num pos" rowspan="2">'+(sd?sd:'')+(sd&&sd<=R.nSeeds?'<div class="seed" style="display:block;margin-top:2px">TS</div>':'')+'</td>':'')+
+       '<td><b>'+esc(pl.nom)+'</b></td><td>'+esc(pl.prenom)+'</td><td>'+esc(pl.club)+'</td><td class="num">'+esc(pl.classement)+'</td>'+
+       (j===0?'<td class="num pts" rowspan="2">'+weight(p)+'</td><td rowspan="2" class="chc"><button type="button" class="chbtn'+(mine?' on':'')+(CH.pop===pk?' pop':'')+'" data-act="ch-toggle" data-pk="'+esc(pk)+'" aria-pressed="'+mine+'">'+(mine?'🧣 Tu supportes !':'🧣 Supporter')+'</button><div class="chbar" title="Cote de popularité"><i style="width:'+pct+'%"></i></div><div class="chn2"><b>'+c+'</b> supporter'+(c>1?'s':'')+'</div>'+tag+'</td>':'')+'</tr>';
+    });
+  });
+  return out+'</tbody></table></div></section>';
+}
 function viewInscriptions(){
   var M=S.meta,out='';
   if(S.demo) out+='<div class="notice"><b>Données d\'exemple.</b></div>';
@@ -1851,7 +1923,8 @@ function prFake(){
   }
   prLocSet(cur,db);PR.dirty=true;prLoad();
 }
-function prOn(){return !!(cur&&(window.padelApi||role==='edit'))}
+var HIDE_PRONOS=true; /* Mes Pronos masqué pour le moment : passer à false pour le réactiver */
+function prOn(){return !!(!HIDE_PRONOS&&cur&&(window.padelApi||role==='edit'))}
 /* pseudo et identifiant d'appareil : mémorisés dans le navigateur (localStorage) ET dans un cookie d'un an partagé entre tournois-badpad.fr et www.tournois-badpad.fr */
 function ckGet(k){try{var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}catch(e){return ''}}
 function ckSet(k,v){try{var dom=/(^|\.)tournois-badpad\.fr$/i.test(location.hostname)?'; domain=.tournois-badpad.fr':'';document.cookie=k+'='+encodeURIComponent(v)+'; max-age=31536000; path=/; SameSite=Lax'+dom+(location.protocol==='https:'?'; Secure':'')}catch(e){}}
@@ -1871,6 +1944,11 @@ function prLoad(){
     PR.loadedFor=id;
     if(sg!==PR.sig||PR.dirty){PR.sig=sg;PR.rows=r.rows;PR.dirty=false;if(tab==='pronos'&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))render()}
   },function(){PR.err='Les pronostics sont indisponibles pour le moment.';if(tab==='pronos')render()});
+}
+function chWatch(){
+  if(cur&&CH.tid&&CH.tid!==cur){CH.counts={};CH.mine=[];CH.sig='';CH.tid=null}
+  if(tab==='equipes'&&cur){if(!CH.timer){chLoad();CH.timer=setInterval(chLoad,10000)}}
+  else if(CH.timer){clearInterval(CH.timer);CH.timer=null}
 }
 function prWatch(){
   if(cur&&PR.loadedFor&&PR.loadedFor!==cur){PR.picks={};PR.rows=[];PR.sig='';PR.me=null;PR.loadedFor=null}
@@ -2011,17 +2089,18 @@ function render(){
   var ae=document.activeElement, fk=ae&&ae.getAttribute&&ae.getAttribute('data-fk'), ss=null,se=null;
   try{ss=ae.selectionStart;se=ae.selectionEnd}catch(e){}
   var sy=window.scrollY;
-  document.body.classList.toggle('wide',tab==='accueil'||tab==='inscriptions'||tab==='convoc'||tab==='pronos'||tab==='poules'||tab==='tableau'||tab==='planning'||tab==='classif'||tab==='classement');
+  document.body.classList.toggle('wide',tab==='accueil'||tab==='inscriptions'||tab==='equipes'||tab==='convoc'||tab==='pronos'||tab==='poules'||tab==='tableau'||tab==='planning'||tab==='classif'||tab==='classement');
   document.getElementById('ttl').textContent=tName();var hb=document.getElementById('homebtn');if(hb)hb.textContent='← Les tournois';var qsl=document.getElementById('qrslot');if(qsl)qsl.innerHTML=(tab==='poules'&&cur)?qrMini(82):'';var psl=document.getElementById('prslot');/* réservé à la partie pro : visible seulement si un juge-arbitre/admin est connecté (ou en édition hors site) */
   if(psl)psl.innerHTML=(tab==='poules'&&cur&&R.ok&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn" data-act="present-poules">🖥 Présenter les poules</button><button type="button" class="btn" data-act="present-rank" style="margin-left:6px">📊 Poules / Classements</button>':'';
   var trw=document.querySelector('.tabrow');if(trw)trw.classList.toggle('hasqr',!!((qsl&&qsl.innerHTML)||(psl&&psl.innerHTML)));
   document.getElementById('subttl').textContent=R.N+' paire'+(R.N>1?'s':'')+'';
-  var VT=['poules','tableau','classif','classement','pronos'],DT=R.direct?'tableau':'poules';
+  var VT=['equipes','poules','tableau','classif','classement','pronos'],DT=R.direct?'tableau':'poules';
   if(R.direct&&tab==='poules')tab='tableau';
   if(role==='view'&&VT.indexOf(tab)<0)tab=DT;
+  if(tab==='equipes'&&role!=='view')tab='inscriptions';
   if(tab==='pronos'&&!prOn())tab=role==='view'?DT:'planning';
-  document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():t[0]==='poules'&&R.direct?false:(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
-  var v={accueil:viewAccueil,inscriptions:viewInscriptions,poules:viewPoules,tableau:viewTableau,classement:viewClassement,planning:viewPlanning,classif:viewClassif,pronos:viewPronos,convoc:viewConvoc}[tab]();
+  document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():t[0]==='equipes'?role==='view':t[0]==='poules'&&R.direct?false:(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','equipes','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
+  var v={accueil:viewAccueil,inscriptions:viewInscriptions,poules:viewPoules,tableau:viewTableau,classement:viewClassement,planning:viewPlanning,classif:viewClassif,pronos:viewPronos,convoc:viewConvoc,equipes:viewEquipes}[tab]();
   if(tab==='accueil')v='<div class="cfgc">'+v+'</div>';
   if(role==='view'&&!(S.pairs||[]).some(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}))v='<section class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2.2em;line-height:1">🕒</div><h3 style="margin:10px 0 6px">Équipes bientôt disponibles</h3><p class="sub" style="margin:0 auto;max-width:36em;font-size:1.05em">Les équipes inscrites à ce tournoi seront visibles quelques jours avant le tournoi.</p></section>';
   if(flash){v='<div class="notice warn">'+esc(flash)+' <button class="btn sm" data-act="flash-ok">OK</button></div>'+v}
@@ -2030,7 +2109,7 @@ function render(){
   document.getElementById('view').innerHTML=v;
   if(role==='view')document.querySelectorAll('#view input:not(.pr),#view select:not(.pr),#view textarea').forEach(function(x){x.disabled=true});
   updateHash();
-  prWatch();
+  prWatch();chWatch();
   fitPoules();fitBracket();
   if(window.__kosRefresh)try{window.__kosRefresh()}catch(e){}
   if(window.__rksRefresh)try{window.__rksRefresh()}catch(e){}
@@ -2258,7 +2337,7 @@ function adjustTeams(n){
 /* ---------- événements ---------- */
 document.addEventListener('click',function(e){
   if(role!=='edit'&&e.target.closest('label,input[type=checkbox]')){e.preventDefault()}
-  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del'].indexOf(tt.dataset.act)>=0))return}
+  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','ch-toggle'].indexOf(tt.dataset.act)>=0))return}
   var st=e.target.closest('[data-step]');
   if(st&&!st.disabled){var sid=st.dataset.step,sd=st.dataset.side,cv0=S.scores[sid]&&S.scores[sid][sd],d=+st.dataset.d,n0=cv0===''||cv0==null?(d>0?0:1):parseInt(cv0,10);
     setScore(sid,sd,String(Math.max(0,Math.min(9,n0+d))));change();return}
@@ -2318,6 +2397,7 @@ document.addEventListener('click',function(e){
   else if(a==='t-new')newTournament();
   else if(a==='t-dup')dupTournament(t.dataset.id);
   else if(a==='t-hide'){var he=entryById(t.dataset.id);if(he&&window.padelHide){var nh=!he.hidden;window.padelHide(he.id,nh).then(function(){he.hidden=nh;saveIndex();renderHome()},function(){setStatus('Impossible de modifier la visibilité (connexion ?).')})}}
+  else if(a==='ch-toggle'){chToggle(t.dataset.pk)}
   else if(a==='t-assign'){if(window.padelAssign)window.padelAssign(t.dataset.id)}
   else if(a==='t-del'){confirmDel=t.dataset.id;render()}
   else if(a==='t-del-no'){confirmDel=null;render()}
