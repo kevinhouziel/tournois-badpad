@@ -368,7 +368,7 @@ async function handle(req, store, pw, env) {
       const dev = url.searchParams.get('dev') || '';
       return json({ rows: rows.map(r => ({ h: r.h, name: r.name, picks: r.picks, up: r.up })), me: /^[\w-]{8,64}$/.test(dev) ? await hashDev(dev) : null });
     }
-    /* ---- Le Kop : balles de supporter (3 par appareil et par tournoi) ---- */
+    /* ---- Le Kop : 3 balles de supporter par appareil et par tournoi, vote unique et anonyme ---- */
     if (parts[0] === 'cheers' && /^[\w-]{1,80}$/.test(parts[1] || '') && env && env.DB) {
       const tid = parts[1];
       await chReady(env.DB);
@@ -385,18 +385,17 @@ async function handle(req, store, pw, env) {
       };
       if (req.method === 'GET') return json(await state(url.searchParams.get('dev') || ''));
       if (req.method === 'POST') {
+        /* un seul vote par appareil : jusqu'à 3 balles, définitives */
         const b = await req.json().catch(() => ({}));
-        const dev = String(b.dev || ''), pk = String(b.pk || '').replace(/[\u0000-\u001f]/g, '').slice(0, 120);
-        if (!/^[\w-]{8,64}$/.test(dev) || !pk) return json({ error: 'bad_request' }, 400);
+        const dev = String(b.dev || '');
+        if (!/^[\w-]{8,64}$/.test(dev) || !Array.isArray(b.picks)) return json({ error: 'bad_request' }, 400);
+        const picks = [...new Set(b.picks.map(x => String(x || '').replace(/[\u0000-\u001f]/g, '').slice(0, 120)).filter(Boolean))].slice(0, CHEERS_MAX);
+        if (!picks.length) return json({ error: 'bad_request' }, 400);
         const h = await hashDev(dev);
-        if (b.on) {
-          const have = await env.DB.prepare('SELECT COUNT(*) AS n FROM cheers WHERE tid = ? AND dev = ?').bind(tid, h).first();
-          const already = await env.DB.prepare('SELECT 1 AS x FROM cheers WHERE tid = ? AND pk = ? AND dev = ?').bind(tid, pk, h).first();
-          if (!already && have && have.n >= CHEERS_MAX) return json({ error: 'max', ...(await state(dev)) });
-          await env.DB.prepare('INSERT OR IGNORE INTO cheers (tid, pk, dev, ts) VALUES (?, ?, ?, ?)').bind(tid, pk, h, Date.now()).run();
-        } else {
-          await env.DB.prepare('DELETE FROM cheers WHERE tid = ? AND pk = ? AND dev = ?').bind(tid, pk, h).run();
-        }
+        const have = await env.DB.prepare('SELECT COUNT(*) AS n FROM cheers WHERE tid = ? AND dev = ?').bind(tid, h).first();
+        if (have && have.n > 0) return json({ error: 'done', ...(await state(dev)) });
+        const ts = Date.now();
+        for (const pk of picks) await env.DB.prepare('INSERT OR IGNORE INTO cheers (tid, pk, dev, ts) VALUES (?, ?, ?, ?)').bind(tid, pk, h, ts).run();
         return json(await state(dev));
       }
     }
