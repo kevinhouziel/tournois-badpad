@@ -246,13 +246,14 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 
 .eqw{max-width:1020px!important}
 .eqg{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;gap:10px!important}
-.eqc{grid-template-columns:1fr!important;grid-template-areas:'k' 'p' 'f' 's'!important;gap:5px!important;align-items:start!important}
-.eqf{grid-area:f!important;flex-direction:row!important;flex-wrap:wrap;border-top:1px solid var(--line)!important;border-left:0!important;padding:6px 0 0!important;gap:6px 8px!important;min-width:0;text-align:left;align-items:center}
-.eqmed{width:28px!important;height:28px!important;font-size:15px!important;border-width:2px}
-.eqlbl{flex:none!important;margin:0 2px 0 0!important;font-size:12px!important}
+.eqc{grid-template-columns:1fr auto!important;grid-template-areas:'k m' 'p m' 'f f' 's s'!important;gap:5px 10px!important;align-items:center!important}
+.eqm{grid-area:m;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:78px;padding-left:10px;border-left:1px solid var(--line);align-self:stretch}
+.eqf{grid-area:f!important;flex-direction:row!important;flex-wrap:wrap;border-top:1px solid var(--line)!important;border-left:0!important;padding:6px 0 0!important;gap:6px 8px!important;min-width:0;text-align:left;align-items:center;justify-content:flex-start!important}
+.eqmed{width:54px!important;height:54px!important;font-size:26px!important;border-width:2.5px}
+.eqlbl{flex:none!important;margin:0!important;font-size:11.5px!important;text-align:center}
 .eqs{grid-area:s;margin:0!important;display:flex;justify-content:flex-end;gap:8px}
 .eqmine{margin-left:0!important}
-.eqfol{margin-left:auto;font:700 12px var(--f-head);color:var(--court);background:transparent;border:1.5px solid var(--court);border-radius:999px;padding:3px 11px;cursor:pointer;white-space:nowrap}
+.eqfol{margin-left:0;font:700 12px var(--f-head);color:var(--court);background:transparent;border:1.5px solid var(--court);border-radius:999px;padding:3px 11px;cursor:pointer;white-space:nowrap}
 .eqfol.on{background:var(--court);color:#fff}
 .eqk{gap:6px!important}.eqw2{margin-left:4px!important}
 @media (max-width:700px){.eqg{grid-template-columns:1fr!important}}
@@ -1851,7 +1852,7 @@ function viewEquipes(){
     var fol=flHas(pk);
     out+='<article class="eqc'+(selV?' sel':'')+(mineV?' mine':'')+(fol?' fol':'')+'"><div class="eqk"><span class="eqrk" title="Rang selon le poids de paire">'+(sd?'#'+sd:'–')+'</span>'+(sd&&sd<=R.nSeeds?'<span class="seed">TS</span>':'')+'<span class="eqw2">Poids <b>'+weight(p)+'</b></span></div>'+
       '<div class="eqpl">'+pl(p.a)+pl(p.b)+'</div>'+
-      '<div class="eqf"><span class="eqmed m'+(rk===1?1:(c>0?'x':'0'))+'" title="'+c+' supporter'+(c>1?'s':'')+'">'+c+'</span><span class="eqlbl">'+(rk===1?'🏆 ':'')+'supporter'+(c>1?'s':'')+'</span>'+(mineV?'<span class="eqmine">✓ Ton vote</span>':'')+'<button type="button" class="chx eqfol'+(fol?' on':'')+'" data-act="fl-toggle" data-pk="'+esc(pk)+'" aria-pressed="'+fol+'">'+(fol?'★ Suivie':'☆ Suivre')+'</button></div>'+(btn?'<div class="eqs">'+btn+'</div>':'')+'</article>';
+      '<div class="eqm"><span class="eqmed m'+(rk===1?1:(c>0?'x':'0'))+'" title="'+c+' supporter'+(c>1?'s':'')+'">'+c+'</span><span class="eqlbl">'+(rk===1?'🏆 ':'')+'supporter'+(c>1?'s':'')+'</span></div><div class="eqf">'+(mineV?'<span class="eqmine">✓ Ton vote</span>':'')+'<button type="button" class="chx eqfol'+(fol?' on':'')+'" data-act="fl-toggle" data-pk="'+esc(pk)+'" aria-pressed="'+fol+'">'+(fol?'★ Suivie':'☆ Suivre')+'</button></div>'+(btn?'<div class="eqs">'+btn+'</div>':'')+'</article>';
   });
   return out+'</div></section></div>';
 }
