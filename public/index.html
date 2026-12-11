@@ -1950,8 +1950,7 @@ function viewInscriptions(){
 }
 
 var CONV_SUBJ='Convocation – {tournoi}';
-var CONV_BODY_TS="Bonjour,\n\nEn tant que tête de série, vous êtes attendus à Bad Pad le {date} à {heure}.\n\nLe format du tournoi sera le suivant :\n{format de jeu}\n\nÀ très vite sur les pistes !\n\nSportivement,\n{juge}";
-var CONV_BODY="Bonjour,\n\nRendez-vous à Bad Pad le {date} à {heure} pour les matchs de poule.\n\nLe format du tournoi sera le suivant :\n{format de jeu}\n\nÀ très vite sur les pistes !\n\nSportivement,\n{juge}";
+var CONV_BODY="Bonjour,\n\nVous êtes convoqués à Bad Pad le {date} à {heure} pour jouer {tour}.\n\nLe format du tournoi sera le suivant :\n{format de jeu}\n\nÀ très vite sur les pistes !\n\nSportivement,\n{juge}";
 function convEmails(p){var o=[];[p.a,p.b].forEach(function(pl){String(pl&&pl.email||'').split(/[\s,;]+/).forEach(function(x){if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)&&o.indexOf(x)<0)o.push(x)})});return o}
 function convFirst(id){var best=null;R.list.forEach(function(m){if((m.a===id||m.b===id)&&m.time&&(!best||m.slot<best.slot||(m.slot===best.slot&&m.court<best.court)))best=m});return best}
 function convHM(t){var m=/(\d{1,2})\s*[:hH]\s*(\d{2})?/.exec(String(t||''));return m?[+m[1],+(m[2]||0)]:null}
@@ -1966,13 +1965,13 @@ function convSalutFix(t){var g=convSalut();return String(t).replace(/^(\s*)(Bonj
 function convFill(tpl,p){
   var f=convFirst(p.id),g=-1;(R.pool||[]).forEach(function(P,i){if(P.ids.indexOf(p.id)>=0)g=i});
   var ter=f&&S.terrains&&S.terrains[f.id]?' sur le terrain '+S.terrains[f.id]:'';
-  var dt=S.meta.date?S.meta.date.split('-').reverse().join('/'):'';var jg=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin';var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',prenoms:p.a.prenom+' et '+p.b.prenom,tournoi:tName(),poule:g>=0?'Poule '+(g+1):(f?f.title:'tableau final'),heure:convTime(p)||'(horaire à venir)','heure match':f?f.time:'(horaire à venir)',terrain:ter};
+  var dt=S.meta.date?S.meta.date.split('-').reverse().join('/'):'';var jg=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin';var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',prenoms:p.a.prenom+' et '+p.b.prenom,tournoi:tName(),poule:g>=0?'Poule '+(g+1):(f?f.title:'tableau final'),tour:convEntry(p).long,heure:convTime(p)||'(horaire à venir)','heure match':f?f.time:'(horaire à venir)',terrain:ter};
   map.salutation=convSalut();return convSalutFix(tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x}));
 }
 function convFillGen(tpl){
   var jg=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin',dt=S.meta.date?S.meta.date.split('-').reverse().join('/'):'';
   var h=S.meta.convG||"l'horaire indiqué sur le planning du site";
-  var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',tournoi:tName(),heure:h,'heure match':h,prenoms:'à tous',poule:'votre poule',terrain:'',salutation:convSalut()};
+  var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',tournoi:tName(),heure:h,'heure match':h,prenoms:'à tous',tour:'votre premier tour',poule:'votre poule',terrain:'',salutation:convSalut()};
   return convSalutFix(tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x}));
 }
 function convLinks(to,su,body,bcc){
@@ -1986,7 +1985,8 @@ function convLinks(to,su,body,bcc){
 function convCopyGet(){try{return localStorage.getItem('tableaux-padel-copy')||''}catch(e){return ''}}
 function convIsSeed(id){var o=S.meta.convTsOv&&S.meta.convTsOv[id];if(o===1)return true;if(o===0)return false;return convAutoSeed(id)}
 function convAutoSeed(id){var b=R.by[id];return !!(b&&b.seed&&b.seed<=R.nSeeds)}
-function convTpl(p){var M=S.meta,ts=convIsSeed(p.id);return {s:ts&&M.convSubjectTs!=null?M.convSubjectTs:(M.convSubject!=null?M.convSubject:CONV_SUBJ),b:ts?(M.convBodyTs!=null?M.convBodyTs:CONV_BODY_TS):(M.convBody!=null?M.convBody:CONV_BODY)}}
+function convTpl(p){var M=S.meta;return {s:M.convSubject!=null?M.convSubject:CONV_SUBJ,b:M.convBody!=null?M.convBody:CONV_BODY}}
+function convEntry(p){var id=p.id;if(R.seedTab&&convAutoSeed(id))return {long:'les '+roundName(R.E).toLowerCase(),short:roundName(R.E)};var inPool=false;(R.pool||[]).forEach(function(P){if(P.ids.indexOf(id)>=0)inPool=true});if(inPool)return {long:'les matchs de poule',short:'Poule'};var f=convFirst(id);return f?{long:'le tour : '+String(f.title||'').toLowerCase(),short:String(f.title||'')}:{long:'les matchs',short:'—'}}
 function convGrp(p,g){return !g||(g==='ts'?convIsSeed(p.id):!convIsSeed(p.id))}
 function convPreview(g){
   var inp=document.getElementById('convcopy'),copy=(inp&&inp.value||'').trim();
@@ -2034,22 +2034,21 @@ function viewConvoc(){
     var T=convTpl(p),L=em.length?convLinks(em,convFill(T.s,p),convFill(T.b,p)):null;if(!em.length)miss++;
     rows+='<tr><td data-l="Paire"><b>'+esc(p.a.prenom+' '+p.a.nom)+'</b><br><b>'+esc(p.b.prenom+' '+p.b.nom)+'</b> <span class="sub">('+b.w+')</span></td>'+
       '<td data-l="Emails">'+(em.length?em.map(esc).join('<br>'):'<span class="sub">Aucun e-mail</span>')+'</td>'+
-      '<td data-l="Tête de série" style="text-align:center"><input type="checkbox" data-cvts="'+esc(p.id)+'" aria-label="Tête de série"'+(convIsSeed(p.id)?' checked':'')+'></td>'+'<td data-l="Convocation">'+convSel('pair',p.id,convTime(p))+'</td>'+
+      '<td data-l="Tête de série" style="text-align:center"><input type="checkbox" data-cvts="'+esc(p.id)+'" aria-label="Tête de série"'+(convIsSeed(p.id)?' checked':'')+'></td>'+'<td data-l="Entrée"><b>'+esc(convEntry(p).short)+'</b></td>'+'<td data-l="Convocation">'+convSel('pair',p.id,convTime(p))+'</td>'+
       '<td data-l="1er match">'+(f?'<b>'+esc(f.time)+'</b> '+esc(S.terrains&&S.terrains[f.id]?'T'+S.terrains[f.id]:''):'<span class="sub">—</span>')+'</td>'+
       '<td data-l="Mail">'+(L?'<a class="btn sm primary" target="_blank" rel="noopener" href="'+esc(L.g)+'">Gmail</a> <a class="btn sm" href="'+esc(L.m)+'">Autre messagerie</a>':'<span class="sub">—</span>')+'</td></tr>';
   });
-  var gen=convLinks([],convFillGen(subj),convFillGen(body),all);var subjT=M.convSubjectTs!=null?M.convSubjectTs:subj,bodyT=M.convBodyTs!=null?M.convBodyTs:CONV_BODY_TS;var gTs=convLinks([],convFillGen(subjT),convFillGen(bodyT),allTs),gRest=convLinks([],convFillGen(subj),convFillGen(body),allRest);
+  var gen=convLinks([],convFillGen(subj),convFillGen(body),all);var gTs=convLinks([],convFillGen(subj),convFillGen(body),allTs),gRest=convLinks([],convFillGen(subj),convFillGen(body),allRest);
   var gm=all.length?'<a class="btn primary" target="_blank" rel="noopener" href="'+esc(gen.g)+'">Un seul mail à tous (copie cachée) – Gmail</a> <a class="btn" href="'+esc(gen.m)+'">Autre messagerie</a> <a class="btn" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/">Voir ma boîte Gmail (quel compte ?)</a>'+(allTs.length&&allRest.length?'<div style="width:100%;margin-top:6px"><a class="btn" target="_blank" rel="noopener" href="'+esc(gTs.g)+'">Têtes de série seulement – Gmail</a> <a class="btn" target="_blank" rel="noopener" href="'+esc(gRest.g)+'">Autres équipes seulement – Gmail</a></div>':''):'';
   return '<h2>Convocations</h2><p class="sub" style="margin:2px 0 10px">Le bouton ouvre un mail déjà rédigé dans ta messagerie (envoyé depuis ton adresse) : tu vérifies puis tu cliques sur Envoyer.</p>'+
-    '<section class="card"><h3>Modèle du message – équipes en poules</h3><p class="sub">Mots remplacés automatiquement : {salutation} (Bonjour / Bonsoir selon l\'heure d\'envoi, dès 18 h ; un « Bonjour » ou « Bonsoir » écrit en début de message s\'adapte aussi) {date} {heure} (heure de convocation) {heure match} {format de jeu} {juge} {tournoi} {prenoms} {poule} {terrain}</p>'+
+    '<section class="card"><h3>Modèle du message</h3><p class="sub">Mots remplacés automatiquement : {salutation} (Bonjour / Bonsoir selon l\'heure d\'envoi, dès 18 h ; un « Bonjour » ou « Bonsoir » écrit en début de message s\'adapte aussi) {date} {heure} (heure de convocation) {heure match} {format de jeu} {juge} {tournoi} {prenoms} {poule} {terrain} {tour} (« les matchs de poule », « les quarts de finale »… selon la paire)</p>'+
     '<label class="f">Objet<input data-meta="convSubject" value="'+esc(subj)+'"></label>'+
     '<label class="f">Message<textarea data-meta="convBody" rows="9" style="width:100%;font:inherit">'+esc(body)+'</textarea></label></section>'+
-    '<section class="card"><h3>Modèle du message – têtes de série</h3><p class="sub">Envoyé aux paires cochées « TS » dans le tableau du bas (cochées automatiquement pour les têtes de série du tournoi). Mêmes mots remplacés que ci-dessus.</p><label class="f">Objet<input data-meta="convSubjectTs" value="'+esc(M.convSubjectTs!=null?M.convSubjectTs:subj)+'"></label><label class="f">Message<textarea data-meta="convBodyTs" rows="9" style="width:100%;font:inherit">'+esc(M.convBodyTs!=null?M.convBodyTs:CONV_BODY_TS)+'</textarea></label></section>'+
     '<section class="card"><h3>Heure de convocation</h3><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>Têtes de série :</b> '+convSel('ts','',grpTime('ts'))+' <b style="margin-left:14px">Autres équipes :</b> '+convSel('rest','',grpTime('rest'))+'</div><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><b>Toutes les paires :</b> '+convSel('glob','',S.meta.convG||'')+
     ' <button class="btn sm" style="flex:none" data-act="conv-clear">Heure du match</button><span class="sub" style="margin:0 6px 0 14px">ou</span><select id="convoff" style="width:78px!important;flex:none">'+[10,15,20,30].map(function(n){return '<option value="'+n+'"'+((S.meta.convOff||20)===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select> min avant chaque match <button class="btn sm" style="flex:none" data-act="conv-off">Appliquer</button></div><p class="sub" style="margin:6px 0 0">Tu peux ensuite changer l\'heure d\'une paire dans le tableau (équipe qui arrive plus tard).</p></section>'+
     (window.padelSendMail?'<section class="card"><h3>Envoi depuis le site</h3><p class="sub">Un mail par paire, envoyé depuis l\'adresse globale <b>convocations@tournois-badpad.fr</b>, signé du juge-arbitre connecté. Tu vois un aperçu avant l\'envoi.</p><div class="row" style="gap:8px;align-items:end;flex-wrap:wrap"><label class="f" style="flex:1;min-width:220px">Ma copie (et adresse de réponse des joueurs)<input id="convcopy" type="email" placeholder="ton.adresse@gmail.com" value="'+esc(convCopyGet())+'"></label><button class="btn primary" style="flex:none" data-act="conv-preview" data-g="ts">Envoyer aux têtes de série</button><button class="btn primary" style="flex:none" data-act="conv-preview" data-g="rest">Envoyer aux autres équipes</button><button class="btn" style="flex:none" data-act="conv-preview">Tout le monde</button></div></section>':'')+
     '<section class="card"><div class="row" style="align-items:center;gap:8px"><h3 style="margin:0;flex:1">Convoquer les paires</h3>'+gm+'</div>'+(miss?'<div class="notice warn" style="margin-top:8px">'+miss+' paire(s) sans adresse e-mail.</div>':'')+
-    '<div class="scroll"><table id="plantbl"><thead><tr><th>Paire</th><th>E-mails</th><th title="Coché = reçoit le message « tête de série »">TS</th><th>Convocation</th><th>1er match</th><th>Mail</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+    '<div class="scroll"><table id="plantbl"><thead><tr><th>Paire</th><th>E-mails</th><th title="Tête de série : sert à régler l\'heure par groupe et à envoyer les mails par groupe">TS</th><th>Entrée</th><th>Convocation</th><th>1er match</th><th>Mail</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 
 function needOk(){
