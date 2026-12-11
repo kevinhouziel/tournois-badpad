@@ -11,20 +11,25 @@
   --f-head:'Barlow Condensed','Arial Narrow',sans-serif; --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 
-html[data-theme=dark]{--bg:#171113;--surface:#241a1d;--ink:#f2e8e5;--ink2:#b8a8a4;--line:#4b3a3e;--court:#c8334f;--court-soft:#3b212a;--ball:#3a342c;--ball-ink:#e8e2d8;--win:#1f3a2c;--good:#4cc38a;--warn:#e08a4a;--bad:#ef6b5c;color-scheme:dark}
+html[data-theme=dark]{--bg:#0d0f1f;--surface:#161a30;--ink:#ffffff;--ink2:#eceffa;--line:#2f3560;--court:#e2406c;--court-soft:#2b2250;--ball:#2a2f52;--ball-ink:#ffffff;--win:#133a35;--good:#4be0a0;--warn:#ffb067;--bad:#ff7a8a;color-scheme:dark}
 html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
 html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:var(--surface);color:var(--ink);border-color:var(--line)}
-html[data-theme=dark] h1,html[data-theme=dark] h2,html[data-theme=dark] .prs-title,html[data-theme=dark] .brand h1{color:#f08a9c}
+html[data-theme=dark] h1,html[data-theme=dark] h2,html[data-theme=dark] .prs-title,html[data-theme=dark] .brand h1{color:#ff8fb1}
+html[data-theme=dark] .sub,html[data-theme=dark] .muted,html[data-theme=dark] label.f,html[data-theme=dark] th,html[data-theme=dark] small,html[data-theme=dark] .mcl{color:#eceffa}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#c9cfee;opacity:1}
+html[data-theme=dark] .rks-n.l .rks-fit{color:#e3e6f5}
+html[data-theme=dark] .eyeb.off{background:var(--surface);color:#fff}
+html[data-theme=dark] .vrow.lose{color:#eceffa}
 html[data-theme=dark] .logo,html[data-theme=dark] .qrmini{background:#fff}
 html[data-theme=dark] .btn.primary,html[data-theme=dark] #tabs button[aria-selected=true]{color:#fff}
-html[data-theme=dark] .vrow.win .nm,html[data-theme=dark] .vrow.win .nm b{color:#f4a3b1}
+html[data-theme=dark] .vrow.win .nm,html[data-theme=dark] .vrow.win .nm b{color:#ffb3c8}
 #thm{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #thm .tb{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0}
 #thm .tm{display:none;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 4px 18px rgba(0,0,0,.22)}
 #thm.open .tm{display:flex}
 #thm .tm button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:600 14px var(--f-head);padding:8px 12px;border-radius:8px;cursor:pointer;text-align:left;white-space:nowrap}
 #thm .tm button.on{background:var(--court-soft);color:var(--court)}
-html[data-theme=dark] #thm .tm button.on{color:#f4a3b1}
+html[data-theme=dark] #thm .tm button.on{color:#ffb3c8}
 @media print{#thm{display:none}}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);margin:0;
@@ -204,6 +209,22 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 }
 .bz.mainonly .match.done .mh select.ter{color:var(--ink)}
 .eqw{max-width:860px;margin:0 auto}
+.eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;margin-top:14px}
+.eqc{position:relative;display:grid;grid-template-columns:1fr;grid-template-areas:'k' 'p' 'f';gap:10px;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 4px rgba(40,20,25,.06)}
+.eqc.sel{border-color:var(--court);box-shadow:0 0 0 2px var(--court-soft),0 0 0 3px var(--court)}
+.eqc.mine{border-color:var(--court)}
+.eqk{grid-area:k;display:flex;align-items:center;gap:8px}
+.eqrk{min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--court);color:#fff;font:800 16px var(--f-head);display:inline-flex;align-items:center;justify-content:center}
+.eqw2{margin-left:auto;font-size:13px;color:var(--ink2)}.eqw2 b{color:var(--court);font:800 17px var(--f-head)}
+.eqpl{grid-area:p;display:grid;gap:6px;min-width:0}
+.eqp{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.eqn{min-width:0;flex:1;font-size:15px;line-height:1.2}
+.eqcl{flex:none;font-size:12px;font-weight:600;color:var(--ink2);background:var(--court-soft);border-radius:999px;padding:1px 8px}
+.eqf{grid-area:f;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.eqf .ring{margin:0;flex:none;width:40px;height:40px}.eqf .ring svg{width:40px;height:40px}.eqf .ring b{font-size:14px}.eqs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;justify-content:space-between}
+.eqc .chn2{font-size:12px;color:var(--ink2)}
+@media (max-width:700px){.eqg{grid-template-columns:1fr}.eqc{padding:10px 12px}.eqn{font-size:14.5px}}
+
 .eqt{width:100%}
 .chright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-left:auto}
 .eqt td,.eqt th{vertical-align:middle;text-align:center}
@@ -564,7 +585,7 @@ body.ro #view input:not(.eqq),body.ro #view select,body.ro #view textarea,body.r
 .homeqr{position:fixed;left:16px;bottom:16px;width:128px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .homeqr[data-act]{cursor:pointer}.homeqr svg{display:block;width:100%;height:auto}
 @media (max-width:700px){.homeqr{position:static;margin:24px auto 0 0}}
-.tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}.tbtns .btn{width:100%;min-height:36px;padding:6px 8px;font-size:13px;justify-content:center;text-align:center;white-space:nowrap}.jachip{min-width:150px;text-align:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tcard{min-height:200px}.tcard h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tcard>div:first-child{min-width:0}.tbtns{display:flex;flex-wrap:nowrap;gap:5px;margin-top:auto;padding-top:8px}.tbtns .btn{flex:1 1 0;min-width:0;width:auto;min-height:36px;padding:6px 4px;font-size:12.5px;justify-content:center;text-align:center;white-space:nowrap}.jachip{min-width:0;flex:0 1 auto;text-align:center;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.jaacc{min-width:0;flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .cfgh{margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-weight:800;color:var(--court);font-size:15px}.cfgh .sub{font-weight:400}
 .eyeb{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--court);cursor:pointer;padding:0}.eyeb:hover{background:var(--court-soft)}.eyeb.off{color:var(--ink2);background:#eee}.tmask{opacity:.62;border-style:dashed}
 .cfgc{max-width:1400px;margin:0 auto}.cfgcols{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,6fr);gap:8px;align-items:start}.cfgcols .card{margin-bottom:0}.cfgc .hor{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}@media(max-width:900px){.cfgcols{grid-template-columns:1fr}}.cfgc>.card,.cfgc>section{margin-top:8px}.cfgc .card{padding:10px 12px;margin-bottom:8px}.cfgc h3{font-size:17px;margin:0}.cfgc .row{gap:8px;margin-top:6px!important}.cfgc label.f{gap:2px;font-size:12px}.cfgc input,.cfgc select{padding:7px 10px;font-size:16px}.cfgc label.f input,.cfgc label.f select{font-size:16px}.cfgc .btn{font-size:15px;padding:9px 16px}.cfgc .btn.sm{font-size:14px;padding:7px 12px}.cfgc .cfgh{margin:10px 0 4px;padding-top:8px}.cfgc h2{font-size:20px;margin:0}.cfgc .sub{font-size:13px}.cfgc .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cfgc .prs .btn{padding:8px 13px;font-size:15px;min-width:0}
@@ -1693,20 +1714,18 @@ function viewEquipes(){
   var shown=act.filter(function(p){var h=nrm([p.a.prenom,p.a.nom,p.b.prenom,p.b.nom,p.a.club,p.b.club].join(' '));return qn.every(function(w){return h.indexOf(w)>=0})});
   out+='<div class="eqtools"><input type="search" id="eqq" class="eqq" placeholder="🔍 Rechercher une paire, un joueur…" value="'+esc(CH.q)+'" autocomplete="off" aria-label="Rechercher une paire"><div class="seg" role="group" aria-label="Trier"><button type="button" class="chx'+(CH.sort==='rang'?' on':'')+'" data-act="ch-sort" data-v="rang">Par rang</button><button type="button" class="chx'+(CH.sort==='pop'?' on':'')+'" data-act="ch-sort" data-v="pop">Par popularité</button></div></div>';
   if(!shown.length)out+='<div class="sub" style="margin:14px 0 4px;text-align:center">Aucune paire ne correspond à « '+esc(CH.q)+' ».</div>';
-  out+='<div class="scroll" style="margin-top:10px"><table class="eqt"><thead><tr><th>Rang</th><th>Joueurs</th><th class="ccl">Classement</th><th>Poids</th><th>Popularité</th></tr></thead><tbody>';
+  out+='<div class="eqg">';
   shown.forEach(function(p){
-    var sd=R.by[p.id].seed,pk=presKey(p),c=cnt[pk]||0,pct=mx?Math.round(c/mx*100):0,mineV=CH.mine.indexOf(pk)>=0,selV=CH.sel.indexOf(pk)>=0;
+    var sd=R.by[p.id].seed,pk=presKey(p),c=cnt[pk]||0,mineV=CH.mine.indexOf(pk)>=0,selV=CH.sel.indexOf(pk)>=0;
     var rk=0;if(c>0){var hi={};all.forEach(function(q){var cq=cnt[presKey(q)]||0;if(cq>c)hi[cq]=1});rk=Object.keys(hi).length+1}
     var tag=rk===1?'<span class="chtag fav">🏆 N°1 du public</span>':(rk>0&&rk<=3?'<span class="chtag">N°'+rk+' du public</span>':'');
     var btn=pick?'<button type="button" class="chx chbtn'+(selV?' on':'')+'" data-act="ch-pick" data-pk="'+esc(pk)+'" aria-pressed="'+selV+'">'+(selV?'✨ Choisie':'👏 Supporter')+'</button>':(mineV?'<span class="chmine">🎊 Ton vote</span>':'');
-    ['a','b'].forEach(function(k,j){
-      var pl=p[k];
-      out+='<tr'+(j===0?' class="pairsep"':'')+'>'+(j===0?'<td class="num pos" rowspan="2">'+(sd?sd:'')+(sd&&sd<=R.nSeeds?'<div class="seed" style="display:block;margin:2px auto 0;width:max-content">TS</div>':'')+'</td>':'')+
-       '<td>'+esc(pl.prenom)+' <b>'+esc(pl.nom)+'</b><div class="mcl">'+esc(pl.classement)+'</div></td><td class="num ccl">'+esc(pl.classement)+'</td>'+
-       (j===0?'<td class="num pts" rowspan="2">'+weight(p)+'</td><td rowspan="2" class="chc">'+btn+popRing(c,mx)+'<div class="chn2">supporter'+(c>1?'s':'')+'</div>'+tag+'</td>':'')+'</tr>';
-    });
+    function pl(q){return '<div class="eqp"><span class="eqn">'+esc(q.prenom)+' <b>'+esc(q.nom)+'</b></span><span class="eqcl">'+esc(q.classement)+'</span></div>'}
+    out+='<article class="eqc'+(selV?' sel':'')+(mineV?' mine':'')+'"><div class="eqk"><span class="eqrk">'+(sd?sd:'–')+'</span>'+(sd&&sd<=R.nSeeds?'<span class="seed">TS</span>':'')+'<span class="eqw2">Poids <b>'+weight(p)+'</b></span></div>'+
+      '<div class="eqpl">'+pl(p.a)+pl(p.b)+'</div>'+
+      '<div class="eqf">'+popRing(c,mx)+'<div class="eqs"><div class="chn2">'+c+' supporter'+(c>1?'s':'')+'</div>'+tag+btn+'</div></div></article>';
   });
-  return out+'</tbody></table></div></section></div>';
+  return out+'</div></section></div>';
 }
 function viewInscriptions(){
   var M=S.meta,out='';
@@ -2366,15 +2385,15 @@ function renderHome(){
     if(mk!==lastM){
       if(open)out+='</div>';
       var lab=mk?MOIS[+mk.slice(5,7)-1]+' '+mk.slice(0,4):'Date à définir';
-      out+='<h3 style="margin:22px 0 0;text-transform:capitalize;color:var(--court)">'+lab+'</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:8px">';
+      out+='<h3 style="margin:22px 0 0;text-transform:capitalize;color:var(--court)">'+lab+'</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));grid-auto-rows:1fr;gap:12px;margin-top:8px">';
       lastM=mk;open=true;
     }
     var mineT=!EDIT||isMine(e);
-    var jh=((e.ja||(EDIT&&!mineT))?'<span class="sub" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:2px"><b class="jachip" style="color:#000;background:'+jaColor(e.ja||e.ownerName||'')+';padding:4px 14px;border-radius:999px;display:inline-block;font-size:14px">'+esc(e.ja||e.ownerName||'')+'</b>'+(EDIT&&whoAmI()&&whoAmI().role==='admin'&&e.owner&&e.owner!=='admin'?'<span>accès : '+esc(e.ownerName||e.owner)+'</span>':'')+'</span>':'');
+    var jh=((e.ja||(EDIT&&!mineT))?'<span class="sub" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;min-width:0;margin-top:2px"><b class="jachip" style="color:#000;background:'+jaColor(e.ja||e.ownerName||'')+';padding:4px 14px;border-radius:999px;display:inline-block;font-size:14px">'+esc(e.ja||e.ownerName||'')+'</b>'+(EDIT&&whoAmI()&&whoAmI().role==='admin'&&e.owner&&e.owner!=='admin'?'<span class="jaacc">accès : '+esc(e.ownerName||e.owner)+'</span>':'')+'</span>':'');
     var isAdm=EDIT&&whoAmI()&&whoAmI().role==='admin',eye=isAdm?'<button type="button" class="eyeb'+(e.hidden?' off':'')+'" data-act="t-hide" data-id="'+e.id+'" title="'+(e.hidden?'Masqué pour les autres utilisateurs : cliquer pour afficher':'Visible par tous : cliquer pour masquer aux autres utilisateurs')+'" aria-label="'+(e.hidden?'Afficher ce tournoi':'Masquer ce tournoi')+'">'+(e.hidden?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>')+'</button>':'';
-    out+='<div class="card'+(e.hidden?' tmask':'')+'" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><h3 style="margin:0">'+esc(e.name)+'</h3>'+eye+'</div>'+(e.hidden?'<div class="sub"><b>🚫 Masqué aux juges-arbitres et aux spectateurs</b></div>':'')+'<div class="sub">'+esc(fmtDateShort(e.date))+' · '+e.n+' paire'+(e.n>1?'s':'')+(e.drawn?' · tableau tiré':'')+'</div>'+(e.live?(e.ended?'<div><span class="sub"><b>✔ Tournoi terminé</b></span></div>':'<div><span class="tlive"><i></i>EN DIRECT · depuis '+(function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})(new Date(e.live))+'</span></div>'):'');
+    out+='<div class="card tcard'+(e.hidden?' tmask':'')+'" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><h3 style="margin:0">'+esc(e.name)+'</h3>'+eye+'</div>'+(e.hidden?'<div class="sub"><b>🚫 Masqué aux juges-arbitres et aux spectateurs</b></div>':'')+'<div class="sub">'+esc(fmtDateShort(e.date))+' · '+e.n+' paire'+(e.n>1?'s':'')+(e.drawn?' · tableau tiré':'')+'</div>'+(e.live?(e.ended?'<div><span class="sub"><b>✔ Tournoi terminé</b></span></div>':'<div><span class="tlive"><i></i>EN DIRECT · depuis '+(function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})(new Date(e.live))+'</span></div>'):'');
     if(confirmDel===e.id)out+='<div class="notice bad" style="margin:6px 0 0"><b>Supprimer ce tournoi définitivement ?</b> <button class="btn sm danger" data-act="t-del-yes" data-id="'+e.id+'">Oui, supprimer</button> <button class="btn sm" data-act="t-del-no">Annuler</button></div>';
-    else if(!EDIT)out+='<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><button class="btn primary" data-act="t-open" data-id="'+e.id+'" style="min-height:36px;padding:6px 22px;font-size:13px">Voir</button>'+jh.replace('justify-content:flex-end','justify-content:flex-start').replace('margin-top:2px','margin-top:0')+'</div>';
+    else if(!EDIT)out+='<div style="display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px"><button class="btn primary" data-act="t-open" data-id="'+e.id+'" style="min-height:36px;padding:6px 22px;font-size:13px">Voir</button>'+jh.replace('justify-content:flex-end','justify-content:flex-start').replace('margin-top:2px','margin-top:0')+'</div>';
     else out+='<div class="tbtns"><button class="btn primary" data-act="t-open" data-id="'+e.id+'">'+(EDIT&&mineT?'Ouvrir':'Voir')+'</button>'+(EDIT?'<button class="btn" data-act="t-dup" data-id="'+e.id+'">Dupliquer</button>'+(EDIT&&whoAmI()&&whoAmI().role==='admin'?'<button class="btn" data-act="t-assign" data-id="'+e.id+'">Attribuer</button>':'')+(mineT?'<button class="btn danger" data-act="t-del" data-id="'+e.id+'">Supprimer</button>':''):'')+'</div>'+jh;
     out+='</div>';
   });
