@@ -720,6 +720,7 @@ body.ro #view input:not(.eqq),body.ro #view select,body.ro #view textarea,body.r
 .lv-f{font-size:.5em;color:var(--ink2)}.lv-empty{grid-column:1/-1;margin:auto;text-align:center;font:800 40px var(--f-head);color:var(--cin)}.lv-empty small{display:block;font:500 18px var(--f-body,inherit);color:var(--ink2);margin-top:8px}
 .seed{position:relative}.seed .fst{position:absolute;top:-4px;right:-7px;font:normal 14px/1 sans-serif;color:#f2b01e;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none}
 html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shadow:0 0 2px #000}
+.rkst{color:#f2b01e;font-size:1.15em;margin-right:.25em;line-height:1;vertical-align:-.05em}
 </style>
 
 <div class="wrap">
@@ -1911,7 +1912,7 @@ function viewSupporter(){
       var won=sc?mine>his:null;if(st==='done')done++;
       var opp=veilRef(m,othRef)?'Tirage à effectuer':oth?pairLabel(oth):((meA?m.lb:m.la)||'À déterminer');
       var tm=/^Poule\s+(\S+)\s*·\s*match\s+(\S+)/i.exec(m.title||''),chip=tm?'Poule '+esc(tm[1])+' · Match '+esc(tm[2]):esc(m.title||'');
-      var ter=S.terrains[m.id]||(m.court?'T'+m.court:'');
+      var ter=S.terrains[m.id]||'';
       if(!next&&st!=='done')next={m:m,opp:opp,ter:ter,st:st};
       var badge=st==='done'?(won===null?'':'<span class="flr '+(won?'w':'l')+'">'+(won?'Victoire':'Défaite')+'</span>'):(st==='live'?'<span class="flr lv">● En cours</span>':'<span class="flr td">À venir</span>');
       return '<li class="flm st-'+st+'"><div class="flt"><b>'+esc(S.starts[m.id]&&st==='live'?hm(S.starts[m.id]):m.time)+'</b>'+(ter?'<span class="flter">'+esc(ter)+'</span>':'')+'</div><div class="flb"><div class="flc">'+chip+'</div><div class="flo">contre <b>'+esc(opp)+'</b></div></div><div class="fls">'+(sc?'<span class="flsc">'+mine+' – '+his+'</span>':'')+badge+'</div></li>';
@@ -2123,7 +2124,7 @@ function presentRank(only){
   var old=document.getElementById('rks-bg');if(old)old.remove();
   var bg=document.createElement('div');bg.id='rks-bg';
   var mode=0,auto=true,timer=null,SEC=15;
-  function nmOf(id,side){if(!id)return '—';var sd=seedB(id),n=esc(pairLabel(id));return side==='b'?sd+n:n+sd}
+  function nmOf(id,side){if(!id)return '—';var sd='<span class="seed">'+seedTag(id)+'</span>',n=(flFav(id)?'<span class="rkst" title="Équipe suivie">★</span>':'')+esc(pairLabel(id));return side==='b'?sd+n:n+sd}
   function timeOf(m){var st=S.starts[m.id];if(st)return '<b>'+hm(st)+'</b>';return m.time?esc(m.time):''}
   function durOf(m){return S.starts[m.id]?durText(m.id):''}
   function screenPoules(){
@@ -2182,7 +2183,7 @@ function presentLive(){
   var old=document.getElementById('rks-bg');if(old)old.remove();
   var bg=document.createElement('div');bg.id='rks-bg';
   var mode=0,auto=true,timer=null,SEC=15;
-  function nmOf(id,side){if(!id)return '—';var sd=seedB(id),n=esc(pairLabel(id));return side==='b'?sd+n:n+sd}
+  function nmOf(id,side){if(!id)return '—';var sd='<span class="seed">'+seedTag(id)+'</span>',n=(flFav(id)?'<span class="rkst" title="Équipe suivie">★</span>':'')+esc(pairLabel(id));return side==='b'?sd+n:n+sd}
   function timeOf(m){var st=S.starts[m.id];if(st)return '<b>'+hm(st)+'</b>';return m.time?esc(m.time):''}
   function durOf(m){return S.starts[m.id]?durText(m.id):''}
   function liveList(){
