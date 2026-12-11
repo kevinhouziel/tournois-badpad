@@ -558,6 +558,7 @@ tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 .wide .wrap{max-width:none}
 .wide main{gap:12px;padding-top:12px}
 .pgrid{gap:.7vw}
+@media(min-width:1000px){.pgrid.pgn{justify-content:center}.pgrid.pgn1{grid-template-columns:calc((100% - 2.1vw)/4)}.pgrid.pgn2{grid-template-columns:repeat(2,calc((100% - 2.1vw)/4))}.pgrid.pgn3{grid-template-columns:repeat(3,calc((100% - 2.1vw)/4))}}
 body.ro .logo img{height:clamp(44px,5vw,80px)}
 body.ro .logo{padding:4px 10px;border-radius:10px}
 body.ro .brand{justify-content:center;text-align:center}
@@ -1998,7 +1999,7 @@ function viewPoules(){
   var est=R.pool.map(function(P){var x=poolEst(P);x.done=P.done;x.started=!!(P.ms.length&&S.starts[P.ms[P.ms.length-1].id]);return x});
   var allLast=est.length>0&&est.every(function(x){return x.started}),lastAll=Math.max.apply(null,est.map(function(x){return x.e}));
   var worst=-1,wd=0;est.forEach(function(x,i){if(!x.done&&x.d>wd){wd=x.d;worst=i}});
-  out+=pgChips(R.pool.length)+'<div class="pgrid">';
+  out+=pgChips(R.pool.length)+'<div class="pgrid'+(R.pool.length<4?' pgn pgn'+R.pool.length:'')+'">';
   R.pool.forEach(function(P,gi){
     out+='<section class="card pc'+(gi===PG_SEL?' pcsel':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h3>Poule '+(gi+1)+'</h3>'+(role!=='view'?'<span class="pcn">Arrivées '+P.ids.filter(function(i){return S.present&&S.present[presKey(R.by[i].p)]}).length+'/'+P.ids.length+'</span>':'')+(P.done?'<span class="pill ok">Terminée</span>':'<span class="pill">En cours</span>')+'</div><div style="margin:.25em 0">';
     P.ids.forEach(function(id,kk){var p=R.by[id];
