@@ -154,6 +154,19 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 }
 .clsw{max-width:880px;margin:0 auto;display:grid;gap:16px}
 .clsw .podium{width:100%}
+.match.vw .mt.vrow{padding:9px 12px}
+.vrow .nm{flex:0 1 auto}
+.vrow .ld{flex:1 1 14px;min-width:10px;align-self:center;height:0;border-top:2px dotted #d6c4ad;margin:0 2px}
+.vrow .vsc{flex:none;min-width:34px;padding:3px 0;text-align:center;border-radius:8px;background:var(--court-soft);color:var(--ink2);font:700 19px var(--f-head)}
+.vrow.win .vsc{background:var(--court);color:#fff}
+.vrow.win .nm{color:var(--court);font-weight:700}
+.vrow.lose{color:var(--ink2)}
+@media (min-width:701px){
+ .brc .vrow{padding:6px 8px;gap:6px}.brc .vrow .nm{flex:1 1 0}.brc .vrow .ld{display:none}
+ .brc .vrow .vsc{min-width:26px;font-size:15px;padding:2px 0}.brc .vw .vter{display:none}
+}
+.vter{border:1px solid currentColor;border-radius:999px;padding:0 8px;font:700 12px var(--f-head);letter-spacing:.04em}
+.match.done.vw .vter{border-color:#fff}
 .eqw{max-width:860px;margin:0 auto}
 .eqt{width:100%}
 .chright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-left:auto}
@@ -1439,6 +1452,10 @@ function matchCard(m,short){
     var pop=!!(drawAnim&&drawAnim.last===ref&&ref);
     if(veil)return '<div class="mt veil" data-ref="'+esc(ref)+'">'+veilTxt(ref)+'</div>';
     var nm=id?'<span class="seed" title="Rang / tête de série">'+seedTag(id)+'</span><span class="nm">'+esc(pairLabel(id))+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
+    if(role==='view'){
+      var hs=sc!=null&&sc!=='',lose=m.res&&id&&m.res.w&&m.res.w!==id;
+      return '<div class="mt vrow'+(win?' win':'')+(lose?' lose':'')+(id?'':' ph')+(pop?' pop':'')+'"'+(ref?' data-ref="'+esc(ref)+'"':'')+'>'+nm+(hs?'<span class="ld"></span><span class="vsc">'+esc(sc)+'</span>':'')+'</div>';
+    }
     var dis=!(m.a&&m.b);
     var stp=function(d,l){return '<button type="button" class="stp" '+(dis?'disabled ':'')+'data-step="'+esc(m.id)+'" data-side="'+key+'" data-d="'+d+'" aria-label="'+(d>0?'Un jeu de plus':'Un jeu de moins')+'">'+l+'</button>'};
     return '<div class="mt'+(win?' win':'')+(id?'':' ph')+(pop?' pop':'')+'"'+(ref?' data-ref="'+esc(ref)+'"':'')+'>'+nm+'<span class="scg">'+stp(-1,'−')+'<input class="sc'+(m.tie?' err':'')+'" inputmode="numeric" maxlength="2" '+(dis?'disabled ':'')+
@@ -1446,6 +1463,11 @@ function matchCard(m,short){
   }
   var done=!!m.res,live=!done&&!!S.starts[m.id];
   var stc=done?'done':live?'live':'todo';
+  if(role==='view'){
+    var tv=S.terrains[m.id]||'';
+    return '<div class="match '+stc+' vw"><div class="mh"><span>'+esc(short?m.title.replace(/^Poule \d+ · /,''):m.title)+'</span><span class="mhr">'+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+'<span class="stl">'+(done?'✓ Terminé':live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
+      side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
+  }
   return '<div class="match '+stc+'"><div class="mh"><label><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+(m.a&&m.b?'':'disabled ')+'aria-label="Match commencé"><span>'+esc(short?m.title.replace(/^Poule \d+ · /,''):m.title)+'</span></label><span class="mhr">'+terSelect(m.id)+'<span class="stl">'+(done?'✓ Terminé':live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
     side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
 }
