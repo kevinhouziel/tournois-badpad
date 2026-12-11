@@ -441,6 +441,7 @@ tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 .drawbar .btn{margin-left:auto;background:#fff;color:var(--court);border-color:#fff}
 .brw{display:contents}
 @media (max-width:700px){
+  .brc>h3.dup{display:none}
   header.top{position:sticky;padding-top:8px}
   .brand h1{font-size:25px}.logo img{height:40px}
   .brand{gap:6px 10px}
@@ -1929,7 +1930,7 @@ function sideCol(side,r,ms,hasPrev,nr){
     body=unit(ms[0],cls);
   }
   var kk0=nr-1-r;
-  return '<div class="brc"><h3 data-act="ko-filter" data-k="'+kk0+'" class="'+(koFilter===kk0?'on':'')+'" title="Afficher seulement ce tour">'+roundName(R.mainRounds[r].length*2)+'</h3><div class="body">'+body+'</div></div>';
+  return '<div class="brc"><h3 data-act="ko-filter" data-k="'+kk0+'" class="'+(koFilter===kk0?'on':'')+(side==='r'?' dup':'')+'" title="Afficher seulement ce tour">'+roundName(R.mainRounds[r].length*2)+'</h3><div class="body">'+body+'</div></div>';
 }
 function viewClassif(){return viewTableau('classif')}
 function viewTableau(part){
