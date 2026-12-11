@@ -160,18 +160,22 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .vrow .nm .s{display:none}
 .vrow .nm .l b{display:inline}
 .vrow .nm .l{display:flex;flex-direction:column;gap:1px;line-height:1.25}
-.vrow .vsc{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:44px;border-left:1px solid var(--line);background:var(--court-soft);color:var(--ink2);font:700 16px var(--f-head)}
+.vrow .vsc{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:36px;border-left:1px solid var(--line);background:var(--court-soft);color:var(--ink2);font:700 14px var(--f-head)}
 .vrow.win .vsc{background:var(--court);color:#fff;border-left-color:var(--court)}
 .vrow.win .nm{color:var(--court)}.vrow.win .nm b{font-weight:800}
 .vrow.lose{color:var(--ink2)}
 @media (min-width:701px){
  .brc .vrow .vl{padding:6px 8px;gap:6px}
  .brc .vrow .nm .s{display:inline}.brc .vrow .nm .l{display:none}
- .brc .vrow .vsc{min-width:30px;font-size:14px}.brc .vw .vter{display:none}
+ .brc .vrow .vsc{min-width:28px;font-size:13px}.brc .vw .vter{display:none}
 }
 .vter{border:1px solid currentColor;border-radius:999px;padding:0 8px;font:700 12px var(--f-head);letter-spacing:.04em}
 .match.done.vw .vter{border-color:#fff}
-.bz.mainonly .match.done .mh{background:var(--court);color:#fff;border-bottom-color:var(--court)}
+.bz.mainonly .match.done .mh,.bz.clsonly .match.done .mh{background:var(--court);color:#fff;border-bottom-color:var(--court)}
+.bz.clsonly .match.vw{background:#fff;border:1px solid var(--line);border-left:.45em solid var(--ink2);border-radius:8px;box-shadow:0 2px 8px rgba(40,20,25,.08)}
+.bz.clsonly .match.vw.done{border-color:var(--court);border-left:.45em solid var(--court)}
+.bz.clsonly .match.vw .vrow.lose .vsc{background:var(--court-soft)}
+.bz.clsonly .match.vw .mh{font-size:.8em}
 .bz.mainonly .match.done .mh select.ter{color:var(--ink)}
 .eqw{max-width:860px;margin:0 auto}
 .eqt{width:100%}
