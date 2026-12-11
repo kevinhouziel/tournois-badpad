@@ -403,11 +403,27 @@ tr.st-done .stb.on{background:var(--good);border-color:var(--good);color:#fff}
 #plantbl.plx .sd{margin:0 4px;color:var(--ink2)}
 #plantbl.plx .dur{font:700 15px var(--f-head);color:var(--ink2)}
 #plantbl.plx select.ter{font:700 14px var(--f-head);padding:6px 6px}
+
+#plantbl.plx tr.slotrow td{padding:0;border:0!important;background:var(--court)!important;color:#fff!important;border-left:0!important;display:table-cell}
+.slotrow .sltime{font:800 22px var(--f-head);margin-right:12px;padding:6px 8px 6px 16px;display:inline-block}
+.slotrow .slinfo{font:600 14px var(--f-body);opacity:.95}.slotrow .slinfo b{font-family:var(--f-head);font-size:15px}
+.slotrow .slst{float:right;padding:10px 14px;display:flex;gap:8px}.slotrow .slst em{font-style:normal;font:700 13px var(--f-head);background:rgba(255,255,255,.2);border-radius:99px;padding:2px 10px}
+.slotrow .slst em.ok{background:var(--good)}.slotrow .slst em.lv{background:#e8a21b;color:#2a1b00}
+#plantbl.plx tr.bk1:not(.slotrow):not(.st-live):not(.st-done) td{background:rgba(147,23,47,.04)}
+#plantbl.plx tr.slotrow td{border-radius:10px 10px 0 0}
+#plantbl.plx tr.slotrow{height:44px}
+#plantbl.plx tr.pairsep td{border-top:0}
+html[data-theme=dark] #plantbl.plx tr.bk1:not(.slotrow):not(.st-live):not(.st-done) td{background:rgba(255,255,255,.04)}
 @media(max-width:700px){
+  #plantbl.plx tr.slotrow{height:auto;display:block;border:0!important;background:var(--court)!important;border-radius:10px;margin:14px 0 0;padding:0!important;border-left:0!important}
+  #plantbl.plx tr.slotrow td{display:flex;align-items:center;flex-wrap:wrap;padding:0!important;grid-column:1/-1;width:100%}
+  .slotrow .slst{float:none;padding:0 10px 10px 16px;width:100%}.slotrow .sltime{display:block;width:100%;padding-bottom:0}.slotrow .slinfo{flex:1;padding-right:8px}.slotrow .sltime{padding-left:14px}
   #plantbl.plx tr{border-left:5px solid var(--line);border-radius:10px;margin:8px 0;padding:10px 10px!important;background:var(--surface);border:1px solid var(--line);border-left-width:5px}
   #plantbl.plx tr.st-live{border-left-color:#e8a21b}#plantbl.plx tr.st-done{border-left-color:var(--good)}
   #plantbl.plx tr td,#plantbl.plx tr.st-live td,#plantbl.plx tr.st-done td{background:none;border:0!important}
   #plantbl.plx tr td:first-child{border-left:0}
+  #plantbl.plx tr.bk1:not(.slotrow) td,#plantbl.plx tr.bk0:not(.slotrow) td{background:none!important}
+  #plantbl.plx tr.slotrow td.x{}
   #plantbl.plx .tin{width:100%!important;font-size:17px}
   #plantbl.plx td[data-l="Début réel"]{display:flex;flex-direction:column;gap:6px}#plantbl.plx td[data-l="Début réel"] .tin{margin-left:0}
   #plantbl.plx td[data-l="Poule · Match"]{grid-column:1/-1;flex-direction:row;order:-1}
@@ -1464,7 +1480,32 @@ function compute(){
   var ko=list.filter(function(m){return m.kind==='ko'});
   ko.forEach(function(m){depth[m.id]=1+Math.max(depDepth(m.ia),depDepth(m.ib))});
   var defOrder=[];
-  if(R.pool.length===4&&R.pool.every(function(P){return P.ms.length===6})){
+  /* planification intelligente : créneau par créneau, jusqu'à « terrains » matchs en parallèle ;
+     priorité aux poules qui ont le plus de matchs restants (elles finissent ensemble), on évite qu'une paire enchaîne deux matchs de suite, et on équilibre les matchs joués par paire */
+  function smartPoolOrder(){
+    var rem=R.pool.map(function(P){return P.ms.slice()}),lastP={},played={},out=[],left=0,s=0;
+    rem.forEach(function(r){left+=r.length});
+    while(left>0){
+      var inSlot={},chosen=[];
+      for(var c=0;c<courts&&left>0;c++){
+        var best=null,bk=null;
+        for(var g=0;g<rem.length;g++)for(var q=0;q<rem[g].length;q++){
+          var m=rem[g][q];if(inSlot[m.a]||inSlot[m.b])continue;
+          var pen=(lastP[m.a]===s-1?1:0)+(lastP[m.b]===s-1?1:0),pl=(played[m.a]||0)+(played[m.b]||0);
+          var key=[-rem[g].length,pen,pl,g,q];
+          if(!bk){bk=key;best={g:g,q:q,m:m};continue}
+          for(var k=0;k<key.length;k++){if(key[k]<bk[k]){bk=key;best={g:g,q:q,m:m};break}if(key[k]>bk[k])break}
+        }
+        if(!best)break;
+        rem[best.g].splice(best.q,1);left--;inSlot[best.m.a]=inSlot[best.m.b]=1;chosen.push(best.m);
+      }
+      if(!chosen.length){rem.forEach(function(r){r.forEach(function(m){out.push(m.id)})});break}
+      chosen.forEach(function(m){lastP[m.a]=lastP[m.b]=s;played[m.a]=(played[m.a]||0)+1;played[m.b]=(played[m.b]||0)+1;out.push(m.id)});
+      s++;
+    }
+    return out}
+  if(!window.__oldsched){smartPoolOrder().forEach(function(id){defOrder.push(id)})}
+  else if(R.pool.length===4&&R.pool.every(function(P){return P.ms.length===6})){
     /* ordre par défaut des poules de 4 paires (4 poules) */
     ['1.1','2.1','3.1','4.1','4.2','1.2','2.2','3.2','4.3','4.4','1.3','2.3','2.4','3.3','3.4','1.4','2.5','3.5','4.5','1.5','1.6','2.6','3.6','4.6'].forEach(function(k){
       var pm=R.pool[+k.split('.')[0]-1].ms[+k.split('.')[1]-1];if(pm)defOrder.push(pm.id)});
@@ -2148,7 +2189,7 @@ function viewPlanning(){
   var fb=function(k,l,n){return '<button type="button" class="plf'+(F===k?' on':'')+'" data-act="pl-filter" data-v="'+k+'">'+l+' <b>'+n+'</b></button>'};
   out+='<div class="plbar"><div class="plprog" title="'+pct+'% terminés"><i style="width:'+pct+'%"></i></div><div class="plflt">'+fb('all','Tous',tot)+fb('todo','À venir',cnt.todo)+fb('live','En cours',cnt.live)+fb('done','Terminés',cnt.done)+'</div></div>';
   out+='<section class="card plcard"><div class="scroll"><table id="plantbl" class="plx"><thead><tr><th></th><th>Prévu</th><th>Début réel</th><th>Fin estimée</th><th>Terrain</th><th>Poule · Match</th><th>Paire A</th><th>Paire B</th><th>Score</th><th>Durée</th></tr></thead><tbody>';
-  var prev=-1;
+  var prev=-1,bk=0;
   R.order.forEach(function(id,oi){
     var m=byId[id],st=stOf(m);
     if(F!=='all'&&st!==F){prev=m.slot;return}
@@ -2157,7 +2198,11 @@ function viewPlanning(){
     var ok=m.a&&m.b,started=!!S.starts[m.id];
     var win=ok&&scoreOf(m.id)?(scoreOf(m.id)[0]>scoreOf(m.id)[1]?'a':'b'):'';
     var stl={todo:'À venir',live:'En cours',done:'Terminé'}[st];
-    out+='<tr data-oid="'+esc(m.id)+'" class="st-'+st+(m.slot!==prev?' pairsep':'')+'"><td class="dhc"><span class="dh" draggable="true" data-drag="'+esc(m.id)+'" title="Glisser pour déplacer">⠿</span><button type="button" class="mv" data-act="mv-up" data-id="'+esc(m.id)+'" aria-label="Monter"'+(oi===0?' disabled':'')+'>▲</button><button type="button" class="mv" data-act="mv-dn" data-id="'+esc(m.id)+'" aria-label="Descendre"'+(oi===R.order.length-1?' disabled':'')+'>▼</button></td>'+
+    if(m.slot!==prev){
+      bk++;var inS=R.order.map(function(x){return byId[x]}).filter(function(x){return x.slot===m.slot}),dn=inS.filter(function(x){return stOf(x)==='done'}).length,lv=inS.filter(function(x){return stOf(x)==='live'}).length,nc=Math.max(1,toInt(S.meta.courts,1));
+      out+='<tr class="slotrow bk'+(bk%2)+'"><td colspan="10"><span class="sltime">'+esc(inS[0].time||m.time)+'</span><span class="slinfo"><b>Créneau '+bk+'</b> · '+inS.length+' match'+(inS.length>1?'s':'')+' sur '+nc+' terrain'+(nc>1?'s':'')+'</span><span class="slst">'+(dn===inS.length?'<em class="ok">✔ Terminé</em>':(lv?'<em class="lv">● '+lv+' en cours</em>':''))+(dn&&dn<inS.length?'<em>'+dn+'/'+inS.length+' terminés</em>':'')+'</span></td></tr>';
+    }
+    out+='<tr data-oid="'+esc(m.id)+'" class="bk'+(bk%2)+' st-'+st+'"><td class="dhc"><span class="dh" draggable="true" data-drag="'+esc(m.id)+'" title="Glisser pour déplacer">⠿</span><button type="button" class="mv" data-act="mv-up" data-id="'+esc(m.id)+'" aria-label="Monter"'+(oi===0?' disabled':'')+'>▲</button><button type="button" class="mv" data-act="mv-dn" data-id="'+esc(m.id)+'" aria-label="Descendre"'+(oi===R.order.length-1?' disabled':'')+'>▼</button></td>'+
       '<td data-l="Prévu"><input class="tin" data-time="'+esc(m.id)+'" data-fk="tm-'+esc(m.id)+'" value="'+esc(m.time)+'"></td>'+
       '<td data-l="Début réel">'+(ok?'<label class="stb'+(started?' on':'')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="pst-'+esc(m.id)+'" '+(started?'checked':'')+'><span class="stt">'+(started?(st==='done'?'✔ Terminé':'● En cours'):'▶ Démarrer')+'</span></label><input class="tin" data-startt="'+esc(m.id)+'" data-fk="pt2-'+esc(m.id)+'" placeholder="hh:mm" value="'+(started?esc(hm(S.starts[m.id])):'')+'">':'<span class="muted">—</span>')+'</td>'+
       '<td class="endest" data-l="Fin estimée"><b>'+esc(endEst(m))+'</b></td><td data-l="Terrain">'+terSelect(m.id)+'</td><td class="mtitle" data-l="Poule · Match">'+chips+'</td>'+
