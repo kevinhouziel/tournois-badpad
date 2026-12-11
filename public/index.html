@@ -153,7 +153,7 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .chp{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
 .chp .chm{font-size:18px}.chp b{color:var(--cin);font-size:16px}
 .eqtools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.eqq{flex:1 1 220px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:500 15px var(--f-body)}
+.eqq{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:500 13px var(--f-body)}.eqq::placeholder{font-size:12.5px}
 .eqq:focus{outline:2px solid var(--court);outline-offset:1px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:none;padding:9px 16px;font:600 14px var(--f-head);color:var(--ink2);cursor:pointer;white-space:nowrap}
@@ -2113,7 +2113,7 @@ function presentKo(){
   bg.querySelector('#kos-x').onclick=close;
   try{bg.requestFullscreen&&bg.requestFullscreen().catch(function(){})}catch(e){}
 }
-function presentRank(){
+function presentRank(only){
   if(!R.ok||!R.pool||!R.pool.length)return;
   var old=document.getElementById('rks-bg');if(old)old.remove();
   var bg=document.createElement('div');bg.id='rks-bg';
@@ -2139,10 +2139,10 @@ function presentRank(){
       return '<section class="rks-card"><h2>Poule '+(gi+1)+(P.done?'<span class="rks-pill ok">Terminée</span>':'')+'</h2>'+head+rows+'</section>'}).join('');
   }
   function build(){
-    return '<div class="rks-top"><div class="rks-title">'+esc(tName())+' · '+'Poules'+'</div><div class="rks-ctl"><button type="button" class="btn" id="rks-x">✕ Fermer</button></div></div><div class="rks-grid">'+screenPoules()+'</div>';
+    return '<div class="rks-top"><div class="rks-title">'+esc(tName())+' · '+(only||!mode?'Poules':'Classements')+'</div><div class="rks-ctl"><button type="button" class="btn" id="rks-x">✕ Fermer</button></div></div><div class="rks-grid">'+(only||!mode?screenPoules():screenRank())+'</div>';
   }
   function close(){document.removeEventListener('keydown',onk);window.removeEventListener('resize',onr);window.__rksRefresh=null;clearInterval(timer);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
-  function onk(e){if(e.key==='Escape')close();}
+  function onk(e){if(e.key==='Escape')close();else if(!only&&(e.key===' '||e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();mode=1-mode;draw()}}
   function fit(){
     var g=bg.querySelector('.rks-grid'),els=bg.querySelectorAll('.rks-fit'),n=R.pool.length;if(!g||!els.length)return;
     g.style.gridAutoRows='';g.style.alignContent='';g.style.alignItems='start';
@@ -2164,7 +2164,7 @@ function presentRank(){
     bg.querySelector('#rks-x').onclick=close;
   }
   function draw(){bg.innerHTML=build();wire();fit()}
-  function start(){clearInterval(timer);timer=null}
+  function start(){clearInterval(timer);if(!only)timer=setInterval(function(){if(auto){mode=1-mode;draw()}},SEC*1000)}
   function onr(){fit()}
   window.__rksRefresh=function(){if(bg.isConnected)draw()};
   document.body.appendChild(bg);draw();
@@ -2234,7 +2234,7 @@ function pghSave(){try{localStorage.setItem('padel-pgh',JSON.stringify(PGH))}cat
 function viewPoules(){
   if(!R.ok) return needOk();
   var out='<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><div style="flex:3 1 200px;min-width:0"><h2 style="font-size:18px;display:inline;margin-right:.3em">Poules</h2><span class="npm" style="margin-right:.6em">· '+R.N+' paire'+(R.N>1?'s':'')+'</span><span class="sub" style="font-size:12px">'+(allLast?'<b style="color:var(--cin)">Fin estimée de toutes les poules : '+fmtTime(lastAll)+'.</b> ':'')+(R.manual?'<b>Tirage modifié à la main.</b> ':'')+'</span></div>'+
-   '<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+(role!=='view'?'<button type="button" class="btn sm" data-act="pg-hide-all">'+(R.pool.some(function(P,i){return !pghGet().g[i+1]})?'🗂️ Masquer tous les matchs':'📋 Afficher tous les matchs')+'</button>':'')+(R.ok&&role==='view'?'<button type="button" class="btn sm chx" data-act="present-poules">🖥 Afficher les poules</button><button type="button" class="btn sm chx" data-act="present-live">🔴 Matchs en direct</button>':'')+((R.ok&&role!=='view'&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn sm hide-sm" data-act="present-poules">🖥 Présenter les poules</button><button type="button" class="btn sm hide-sm" data-act="present-rank">📊 Matchs des poules</button>':'')+(cur&&qrMini(40)?'<button type="button" class="btn sm chx" data-act="qr-open" title="Afficher le QR code en grand">▦ QR code</button>':'')+(confirmReset?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Remettre tous les résultats des poules à 0 ?</b> <button class="btn sm danger" data-act="reset-poules-yes">Oui, remettre à 0</button> <button class="btn sm" data-act="reset-poules-no">Annuler</button></span>':'<button class="btn sm" data-act="reset-poules">Remettre les résultats à 0</button>')+(R.manual?'<button class="btn" data-act="reset-groups">Revenir au tirage initial</button>':'')+(S.meta.drawMode==='tirage'?'<button class="btn" data-act="redraw">Refaire le tirage au sort</button>':'')+'</div></div>';
+   '<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+(role!=='view'?'<button type="button" class="btn sm" data-act="pg-hide-all">'+(R.pool.some(function(P,i){return !pghGet().g[i+1]})?'🗂️ Masquer tous les matchs':'📋 Afficher tous les matchs')+'</button>':'')+(R.ok&&role==='view'?'<button type="button" class="btn sm chx" data-act="present-poules">🖥 Afficher les poules</button><button type="button" class="btn sm chx" data-act="present-matches">📊 Matchs des poules</button>':'')+((R.ok&&role!=='view'&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn sm hide-sm" data-act="present-poules">🖥 Présenter les poules</button><button type="button" class="btn sm hide-sm" data-act="present-rank">📊 Poules / Classements</button>':'')+(cur&&qrMini(40)?'<button type="button" class="btn sm chx" data-act="qr-open" title="Afficher le QR code en grand">▦ QR code</button>':'')+(confirmReset?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Remettre tous les résultats des poules à 0 ?</b> <button class="btn sm danger" data-act="reset-poules-yes">Oui, remettre à 0</button> <button class="btn sm" data-act="reset-poules-no">Annuler</button></span>':'<button class="btn sm" data-act="reset-poules">Remettre les résultats à 0</button>')+(R.manual?'<button class="btn" data-act="reset-groups">Revenir au tirage initial</button>':'')+(S.meta.drawMode==='tirage'?'<button class="btn" data-act="redraw">Refaire le tirage au sort</button>':'')+'</div></div>';
   var est=R.pool.map(function(P){var x=poolEst(P);x.done=P.done;x.started=!!(P.ms.length&&S.starts[P.ms[P.ms.length-1].id]);return x});
   var allLast=est.length>0&&est.every(function(x){return x.started}),lastAll=Math.max.apply(null,est.map(function(x){return x.e}));
   var worst=-1,wd=0;est.forEach(function(x,i){if(!x.done&&x.d>wd){wd=x.d;worst=i}});
@@ -2851,7 +2851,7 @@ function adjustTeams(n){
 /* ---------- événements ---------- */
 document.addEventListener('click',function(e){
   if(role!=='edit'&&e.target.closest('label,input[type=checkbox]')){e.preventDefault()}
-  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-live','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','qr-open','mo-toggle','fl-toggle','fl-go','pg-hide','photo-view','ch-start','ch-pick','ch-cancel','ch-submit','ch-sort'].indexOf(tt.dataset.act)>=0))return}
+  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-matches','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','qr-open','mo-toggle','fl-toggle','fl-go','pg-hide','photo-view','ch-start','ch-pick','ch-cancel','ch-submit','ch-sort'].indexOf(tt.dataset.act)>=0))return}
   var st=e.target.closest('[data-step]');
   if(st&&!st.disabled){var sid=st.dataset.step,sd=st.dataset.side,cv0=S.scores[sid]&&S.scores[sid][sd],d=+st.dataset.d,n0=cv0===''||cv0==null?(d>0?0:1):parseInt(cv0,10);
     setScore(sid,sd,String(Math.max(0,Math.min(9,n0+d))));change();return}
@@ -2908,6 +2908,7 @@ document.addEventListener('click',function(e){
   else if(a==='present-poules')presentPoules();
   else if(a==='present-ko')presentKo();
   else if(a==='present-rank')presentRank();
+  else if(a==='present-matches')presentRank(true);
   else if(a==='present-live')presentLive();
   else if(a==='pg-sel'){PG_SEL=+t.dataset.v||0;render()}
   else if(a==='home-tab'){homeTab=homeTabUser=t.dataset.id;confirmDel=null;render()}
