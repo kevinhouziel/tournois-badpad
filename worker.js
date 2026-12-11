@@ -333,6 +333,27 @@ async function handle(req, store, pw, env) {
       await store.setJSON(parts[1] + '/' + parts[2], row);
       return json({ ok: true });
     }
+    /* ---- Photos du tournoi (finale, vainqueurs) : stockées à part pour ne pas alourdir la synchro ---- */
+    if (parts[0] === 'photo' && /^[\w-]{1,80}$/.test(parts[1] || '') && (parts[2] === 'final' || parts[2] === 'winners')) {
+      const key = 'photos/' + parts[1] + '/' + parts[2];
+      if (req.method === 'GET') {
+        const r = await store.get(key).catch(() => null);
+        const m = r && typeof r.data === 'string' && /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(r.data);
+        if (!m) return new Response('not found', { status: 404 });
+        const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+        return new Response(bin, { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=31536000, immutable' } });
+      }
+      if (!(await canManage(await auth(req, store, pw), store, parts[1]))) return json({ error: 'unauthorized' }, 401);
+      if (req.method === 'PUT') {
+        const raw = await req.text();
+        if (raw.length > 900000) return json({ error: 'too_large' }, 413);
+        const b = JSON.parse(raw || '{}');
+        if (typeof b.data !== 'string' || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.data)) return json({ error: 'bad_image' }, 400);
+        await store.setJSON(key, { data: b.data, up: Date.now() });
+        return json({ ok: true });
+      }
+      if (req.method === 'DELETE') { await store.delete(key); return json({ ok: true }); }
+    }
     if (parts[0] === 'vote' && /^[\w-]{1,80}$/.test(parts[1] || '') && /^[\w-]{8,64}$/.test(parts[2] || '')) {
       const tid = parts[1];
       if (req.method === 'PUT') {
