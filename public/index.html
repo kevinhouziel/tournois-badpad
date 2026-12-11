@@ -31,8 +31,9 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .prs-n{flex:none;width:calc(var(--f)*1.5);height:calc(var(--f)*1.5);border-radius:50%;background:var(--court);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--f)*.85)}
 .prs-names{flex:1;min-width:0;overflow:hidden;line-height:1.2}
 .prs-fit{display:inline-block;white-space:nowrap;font-size:var(--f)}
-.prs-fit small{margin-left:.3em;color:var(--ink2);font-size:.6em;font-weight:600}
+.prs-fit small{margin-left:.3em;color:var(--ink2);font-size:1em;font-weight:600}
 .prs-fit i{font-style:normal;margin:0 .3em;color:var(--ink2)}
+@media (max-width:700px){#prs-bg .prs-fit{display:block;white-space:normal}#prs-bg .prs-top .btn{white-space:nowrap}}
 .prs-seed{flex:none;font-size:clamp(16px,1.8vw,28px);font-weight:800;color:var(--court)}
 .tabrow #prslot{display:none}
 .tabrow #prslot:not(:empty){display:flex;position:absolute;right:120px;top:12px;align-items:center;z-index:3}.tabrow #prslot button{height:44px;white-space:nowrap;border-radius:10px;font-size:13px;padding:0 12px}
@@ -568,7 +569,7 @@ body.ro #view input:not(.eqq),body.ro #view select,body.ro #view textarea,body.r
 (function(){
 'use strict';
 var KEY='tableaux-padel-v1';
-var TABS=[['accueil','Configuration'],['inscriptions','Inscriptions'],['equipes','Équipes'],['convoc','Convocations'],['poules','Poules'],['planning','Planning'],['pronos','Mes Pronos'],['tableau','Tableau final'],['classement','Classement'],['classif','Matchs de classement']];
+var TABS=[['accueil','Configuration'],['inscriptions','Inscriptions'],['equipes','Équipes'],['convoc','Convocations'],['poules','Poules'],['planning','Planning'],['pronos','Mes Pronos'],['tableau','Tableau'],['classement','Classement'],['classif','Consolante']];
 var LEVELS=['P25','P50','P100','P250','P500'];
 var GENDERS=['Hommes','Dames','Mixte'];
 var FORMATS={D2:'1 set à 9 jeux, point décisif, jeu décisif à 7 points à 8/8.'};
@@ -1806,7 +1807,7 @@ function presentPoules(){
     var rows=P.ids.map(function(id,kk){var p=R.by[id],q=p.p;
       return '<div class="prs-pair"><span class="prs-n">'+(kk+1)+'</span><span class="prs-names"><span class="prs-fit"><b>'+esc((q.a.prenom||'')+' '+(q.a.nom||'—'))+'</b><small>'+esc(q.a.classement||'')+'</small> <i>/</i> <b>'+esc((q.b.prenom||'')+' '+(q.b.nom||'—'))+'</b><small>'+esc(q.b.classement||'')+'</small></span></span><span class="prs-seed">'+seedTag(id)+'</span></div>'}).join('');
     return '<section class="prs-card"><h2>Poule '+(gi+1)+'</h2>'+rows+'</section>'}).join('');
-  bg.innerHTML='<div class="prs-top"><div class="prs-title">'+esc(tName())+' · Les poules</div><button type="button" class="btn" id="prs-x">✕ Fermer (Échap)</button></div><div class="prs-grid">'+cards+'</div>';
+  bg.innerHTML='<div class="prs-top"><div class="prs-title">'+esc(tName())+' · Les poules</div><button type="button" class="btn" id="prs-x">✕ Fermer</button></div><div class="prs-grid">'+cards+'</div>';
   document.body.appendChild(bg);
   function close(){document.removeEventListener('keydown',onk);window.removeEventListener('resize',onr);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function onk(e){if(e.key==='Escape')close()}
@@ -1815,9 +1816,9 @@ function presentPoules(){
     g.style.gridAutoRows='';g.style.alignContent='';
     function ok(f){bg.style.setProperty('--f',f+'px');
       if(g.scrollHeight>g.clientHeight+1)return false;
-      for(var i=0;i<els.length;i++){if(els[i].scrollWidth>els[i].parentNode.clientWidth+0.5)return false}return true}
+      if(window.innerWidth<=700)return true;for(var i=0;i<els.length;i++){if(els[i].scrollWidth>els[i].parentNode.clientWidth+0.5)return false}return true}
     var best=-1,bc=1;
-    for(var c=1;c<=n;c++){
+    for(var c=1;c<=(window.innerWidth<=700?1:n);c++){
       g.style.setProperty('--cols',c);
       var lo=7,hi=90;if(!ok(lo)){if(best<0){best=lo;bc=c}continue}
       while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}
@@ -1845,7 +1846,7 @@ function presentKo(){
     for(r=nr-2;r>=0;r--)cols+='<div class="brw" style="--o:'+(r*10+1)+'">'+sideCol('r',r,rounds[r].slice(rounds[r].length/2),r>0,nr)+'</div>';
     koFilter=kfSave;
     var pre=(R.prelim&&R.prelim.length)?'<div class="kos-pre"><b>Tour de barrage</b>'+R.prelim.map(function(m){return '<div>'+matchCard(m)+'</div>'}).join('')+'</div>':'';
-    return '<div class="kos-top"><div class="kos-title">'+esc(tName())+' · Tableau final</div><button type="button" class="btn" id="kos-x">✕ Fermer (Échap)</button></div>'+pre+'<div class="kos-body"><div class="bz mainonly"><div class="br">'+cols+'</div></div></div>';
+    return '<div class="kos-top"><div class="kos-title">'+esc(tName())+' · Tableau final</div><button type="button" class="btn" id="kos-x">✕ Fermer</button></div>'+pre+'<div class="kos-body"><div class="bz mainonly"><div class="br">'+cols+'</div></div></div>';
   }
   function tidy(){bg.querySelectorAll('.mh select').forEach(function(sel){var v=sel.value;if(v&&v!==''){var sp=document.createElement('span');sp.className='kt';sp.textContent='T'+v;sel.parentNode.insertBefore(sp,sel)}})}
   bg.innerHTML=build();tidy();
@@ -1893,7 +1894,7 @@ function presentRank(){
       return '<section class="rks-card"><h2>Poule '+(gi+1)+(P.done?'<span class="rks-pill ok">Terminée</span>':'')+'</h2>'+head+rows+'</section>'}).join('');
   }
   function build(){
-    return '<div class="rks-top"><div class="rks-title">'+esc(tName())+' · '+(mode?'Classements':'Poules')+'</div><div class="rks-ctl"><button type="button" class="btn" id="rks-x">✕ Fermer (Échap)</button></div></div><div class="rks-grid">'+(mode?screenRank():screenPoules())+'</div>';
+    return '<div class="rks-top"><div class="rks-title">'+esc(tName())+' · '+(mode?'Classements':'Poules')+'</div><div class="rks-ctl"><button type="button" class="btn" id="rks-x">✕ Fermer</button></div></div><div class="rks-grid">'+(mode?screenRank():screenPoules())+'</div>';
   }
   function close(){document.removeEventListener('keydown',onk);window.removeEventListener('resize',onr);window.__rksRefresh=null;clearInterval(timer);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function onk(e){if(e.key==='Escape')close();else if(e.key===' '||e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();mode=1-mode;draw()}}
