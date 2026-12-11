@@ -160,14 +160,14 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .vrow .nm .s{display:none}
 .vrow .nm .l b{display:inline}
 .vrow .nm .l{display:flex;flex-direction:column;gap:1px;line-height:1.25}
-.vrow .vsc{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:36px;border-left:1px solid var(--line);background:var(--court-soft);color:var(--ink2);font:700 14px var(--f-head)}
-.vrow.win .vsc{background:var(--court);color:#fff;border-left-color:var(--court)}
+.vrow .vsc{flex:none;align-self:center;margin-right:10px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--court-soft);color:var(--ink2);font:700 14px var(--f-head)}
+.vrow.win .vsc{background:var(--court);color:#fff;border-color:var(--court)}
 .vrow.win .nm{color:var(--court)}.vrow.win .nm b{font-weight:800}
 .vrow.lose{color:var(--ink2)}
 @media (min-width:701px){
  .brc .vrow .vl{padding:6px 8px;gap:6px}
  .brc .vrow .nm .s{display:inline}.brc .vrow .nm .l{display:none}
- .brc .vrow .vsc{min-width:28px;font-size:13px}.brc .vw .vter{display:none}
+ .brc .vrow .vsc{width:26px;height:26px;margin-right:6px;font-size:13px}.brc .vw .vter{display:none}
 }
 .vter{border:1px solid currentColor;border-radius:999px;padding:0 8px;font:700 12px var(--f-head);letter-spacing:.04em}
 .match.done.vw .vter{border-color:#fff}
@@ -178,7 +178,9 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .bz.clsonly .match.vw .mh{font-size:.8em}
 @media (max-width:700px){
  .bz.mainonly .br .brc .match .mh{font-size:.85em!important;padding:.45em .7em!important;letter-spacing:.04em}
- .bz.mainonly .br .brc .match{max-width:330px;margin-left:auto;margin-right:auto}
+ .bz.mainonly .br .brc .match{max-width:290px;margin-left:auto;margin-right:auto}
+ .bz.mainonly .match .vl{padding:6px 8px;gap:6px}
+ .bz.mainonly .match .mt:not(.vrow){padding:.5em .7em!important}
  .bz.mainonly .match{background:#fff;border:1px solid var(--line);border-left:.45em solid var(--ink2);border-radius:8px}
  .bz.mainonly .match.done{border-color:var(--court);border-left:.45em solid var(--court)}
 }
@@ -2005,8 +2007,7 @@ function viewTableau(part){
     });
     out+='</div>';
   }
-  if(!R.classPlay&&R.M2>0&&onlyCls)out+='<div class="sub">Les places '+(R.Qe+1)+' à '+R.N+' sont données par le classement des poules (victoires, défaites, différence de jeux ; en cas d\'égalité parfaite dans une même poule, confrontation directe ; places ex aequo entre poules). Voir l\'onglet Classement.</div>';
-  return out+'</div>';
+    return out+'</div>';
 }
 
 function clubsOf(q){var a=(q.a.club||'').trim(),b=(q.b.club||'').trim();return a&&b?(a.toLowerCase()===b.toLowerCase()?a:a+' / '+b):(a||b)}
