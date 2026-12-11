@@ -212,7 +212,7 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;margin-top:14px}
 .eqc{position:relative;display:grid;grid-template-columns:1fr;grid-template-areas:'k' 'p' 'f';gap:10px;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 1px 4px rgba(40,20,25,.06)}
 .eqc.sel{border-color:var(--court);box-shadow:0 0 0 2px var(--court-soft),0 0 0 3px var(--court)}
-.eqc.mine{border-color:var(--court)}
+.eqc.mine{border-color:var(--court);box-shadow:inset 4px 0 0 var(--court)}
 .eqk{grid-area:k;display:flex;align-items:center;gap:8px}
 .eqrk{min-width:34px;height:30px;padding:0 8px;border-radius:999px;background:var(--court);color:#fff;font:800 16px var(--f-head);display:inline-flex;align-items:center;justify-content:center}
 .eqw2{margin-left:auto;font-size:13px;color:var(--ink2)}.eqw2 b{color:var(--court);font:800 17px var(--f-head)}
@@ -235,11 +235,11 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .eqcl{padding:0 7px!important;font-size:11.5px!important;line-height:18px}
 .eqw2{font-size:12px!important}.eqw2 b{font-size:16px!important}
 
+.eqw2{white-space:nowrap}.eqmine{margin-left:auto;font:700 12px var(--f-head);color:var(--court);background:var(--court-soft);border:1px solid var(--court);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .eqmed{flex:none;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:800 19px var(--f-head);border:2px solid var(--line);color:var(--ink2);background:transparent}
 .eqmed.mx{background:var(--court-soft);border-color:var(--court);color:var(--court)}
-.eqmed.m1{background:linear-gradient(145deg,#ffd75a,#e0a200);border-color:#e0a200;color:#4a3300;box-shadow:0 2px 8px rgba(224,162,0,.45)}
-.eqmed.m2{background:linear-gradient(145deg,#eceff4,#aeb6c4);border-color:#a0a8b8;color:#2c3240}
-.eqmed.m3{background:linear-gradient(145deg,#f0b27a,#c47a35);border-color:#b8702c;color:#3a2000}
+.eqmed.m1{background:var(--court);border-color:var(--court);color:#fff;box-shadow:0 2px 8px rgba(160,30,70,.35)}
+.eqmed.m2,.eqmed.m3{background:var(--court-soft);border-color:var(--court);color:var(--court)}
 .eqlbl{font-size:13px;color:var(--ink2);flex:1;margin-left:-2px}
 .eqs{margin-left:auto}
 .eqp{justify-content:flex-start!important}.eqn{flex:0 1 auto!important}.eqcl{margin-left:2px}
@@ -252,7 +252,7 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .eqs{grid-area:s;margin:0!important;display:flex;justify-content:flex-end;gap:8px}
 .eqk{gap:6px!important}.eqw2{margin-left:4px!important}
 @media (max-width:700px){.eqg{grid-template-columns:1fr!important}}
-@media (max-width:700px){.eqg{grid-template-columns:1fr}.eqc{padding:10px 12px}.eqn{font-size:14.5px}}
+@media (max-width:700px){.eqmine{font-size:11px;padding:2px 7px}.eqg{grid-template-columns:1fr}.eqc{padding:10px 12px}.eqn{font-size:14.5px}}
 
 .eqt{width:100%}
 .chright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-left:auto}
@@ -1832,9 +1832,9 @@ function viewEquipes(){
     var sd=R.by[p.id].seed,pk=presKey(p),c=cnt[pk]||0,mineV=CH.mine.indexOf(pk)>=0,selV=CH.sel.indexOf(pk)>=0;
     var rk=0;if(c>0){var hi={};all.forEach(function(q){var cq=cnt[presKey(q)]||0;if(cq>c)hi[cq]=1});rk=Object.keys(hi).length+1}
     var tag=rk===1?'<span class="chtag fav">🏆 N°1 du public</span>':(rk>0&&rk<=3?'<span class="chtag">N°'+rk+' du public</span>':'');
-    var btn=pick?'<button type="button" class="chx chbtn'+(selV?' on':'')+'" data-act="ch-pick" data-pk="'+esc(pk)+'" aria-pressed="'+selV+'">'+(selV?'✨ Choisie':'👏 Supporter')+'</button>':(mineV?'<span class="chmine">🎊 Ton vote</span>':'');
+    var btn=pick?'<button type="button" class="chx chbtn'+(selV?' on':'')+'" data-act="ch-pick" data-pk="'+esc(pk)+'" aria-pressed="'+selV+'">'+(selV?'✨ Choisie':'👏 Supporter')+'</button>':'';
     function pl(q){return '<div class="eqp"><span class="eqn">'+esc(q.prenom)+' <b>'+esc(q.nom)+'</b></span><span class="eqcl">'+esc(q.classement)+'</span></div>'}
-    out+='<article class="eqc'+(selV?' sel':'')+(mineV?' mine':'')+'"><div class="eqk"><span class="eqrk" title="Rang selon le poids de paire">'+(sd?'#'+sd:'–')+'</span>'+(sd&&sd<=R.nSeeds?'<span class="seed">TS</span>':'')+'<span class="eqw2">Poids <b>'+weight(p)+'</b></span></div>'+
+    out+='<article class="eqc'+(selV?' sel':'')+(mineV?' mine':'')+'"><div class="eqk"><span class="eqrk" title="Rang selon le poids de paire">'+(sd?'#'+sd:'–')+'</span>'+(sd&&sd<=R.nSeeds?'<span class="seed">TS</span>':'')+'<span class="eqw2">Poids <b>'+weight(p)+'</b></span>'+(mineV?'<span class="eqmine">✓ Ton vote</span>':'')+'</div>'+
       '<div class="eqpl">'+pl(p.a)+pl(p.b)+'</div>'+
       '<div class="eqf"><span class="eqmed m'+(rk>0&&rk<=3?rk:(c>0?'x':'0'))+'" title="'+c+' supporter'+(c>1?'s':'')+'">'+c+'</span><span class="eqlbl">'+(rk===1?'🏆 ':'')+'supporter'+(c>1?'s':'')+'</span></div>'+(btn?'<div class="eqs">'+btn+'</div>':'')+'</article>';
   });
