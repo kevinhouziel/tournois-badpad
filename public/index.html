@@ -17,6 +17,7 @@ h1,h2,h3{font-family:var(--f-head);font-weight:700;letter-spacing:.01em;margin:0
 h2{font-size:26px} h3{font-size:19px}
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
+html{scrollbar-gutter:stable}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 0}
 .brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .brand h1{font-size:clamp(30px,3.1vw,46px);line-height:1.05;display:flex;gap:14px;align-items:center;color:var(--court)}
@@ -33,10 +34,10 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .prs-fit small{margin-left:.3em;color:var(--ink2);font-size:.6em;font-weight:600}
 .prs-fit i{font-style:normal;margin:0 .3em;color:var(--ink2)}
 .prs-seed{flex:none;font-size:clamp(16px,1.8vw,28px);font-weight:800;color:var(--court)}
-.tabrow #prslot{flex:none;display:none;align-items:flex-end}
-.tabrow.hasqr #prslot{display:flex}.tabrow #prslot button{height:44px;margin-bottom:6px;white-space:nowrap;border-radius:10px;font-size:13px;padding:0 12px}
+.tabrow #prslot{display:none}
+.tabrow #prslot:not(:empty){display:flex;position:absolute;right:120px;top:12px;align-items:center;z-index:3}.tabrow #prslot button{height:44px;white-space:nowrap;border-radius:10px;font-size:13px;padding:0 12px}
 @media(max-width:700px){.tabrow #prslot{display:none!important}}
-.tabrow.hasqr{align-items:flex-end}.tabrow.hasqr #homebtn{height:44px!important;margin-bottom:6px}.tabrow.hasqr nav.tabs{align-self:flex-end}.tabrow #qrslot{flex:none;display:flex;align-items:center;margin-bottom:2px;margin-top:4px}.tabrow #qrslot .qrmini{padding:2px;border-radius:6px}
+.tabrow.hasqr{align-items:flex-end}.tabrow.hasqr #homebtn{height:44px!important;margin-bottom:6px}.tabrow.hasqr nav.tabs{align-self:flex-end}.tabrow #qrslot{position:absolute;right:12px;top:6px;z-index:3;display:flex;align-items:center}.tabrow #qrslot .qrmini{padding:2px;border-radius:6px}
 @media(max-width:700px){.tabrow #qrslot{display:none}}
 .qrmini{flex:0 0 auto!important;width:max-content!important;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff;font-size:10px;font-weight:700;color:var(--ink2)}
 .logo{cursor:pointer;background:#fff;border-radius:8px;padding:4px 8px;display:inline-flex;border:1px solid var(--line)}.logo img{height:54px;width:auto;display:block}
@@ -410,7 +411,7 @@ tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 .bz.mainonly .brc>h3.on{background:var(--court);color:var(--surface);border-radius:6px 6px 0 0}
 .br.kof .unit::before,.br.kof .unit::after,.br.kof .pairbox::before,.br.kof .pairbox::after{display:none!important}
 .bz.mainonly .brc>h3.on:hover{background:var(--court)}
-.bz.mainonly .match .mh{flex-wrap:nowrap!important;gap:.3em;font-size:.68em!important;padding:.5em .5em!important;white-space:nowrap}
+.bz.mainonly .match .mh{flex-wrap:wrap!important;row-gap:.15em;gap:.3em;font-size:.68em!important;padding:.5em .5em!important;white-space:normal}
 .bz.mainonly .match .mh label{gap:.25em}
 .bz.mainonly .match .mh select.ter{font-size:.95em;padding:0 .1em;max-width:7.4em}
 @media (max-width:1400px){.bz.mainonly .mh{font-size:.54em!important;padding:.5em .3em!important;gap:.15em;letter-spacing:0}.bz.mainonly .mh select.ter{max-width:5.2em}}
@@ -2250,7 +2251,7 @@ function render(){
   document.body.classList.toggle('wide',tab==='accueil'||tab==='inscriptions'||tab==='equipes'||tab==='convoc'||tab==='pronos'||tab==='poules'||tab==='tableau'||tab==='planning'||tab==='classif'||tab==='classement');
   document.getElementById('ttl').textContent=tName();var hb=document.getElementById('homebtn');if(hb)hb.textContent='← Les tournois';var qsl=document.getElementById('qrslot');if(qsl)qsl.innerHTML=(tab==='poules'&&cur)?qrMini(82):'';var psl=document.getElementById('prslot');/* réservé à la partie pro : visible seulement si un juge-arbitre/admin est connecté (ou en édition hors site) */
   if(psl)psl.innerHTML=(tab==='poules'&&cur&&R.ok&&(whoAmI()||!window.padelApi))?'<button type="button" class="btn" data-act="present-poules">🖥 Présenter les poules</button><button type="button" class="btn" data-act="present-rank" style="margin-left:6px">📊 Poules / Classements</button>':'';
-  var trw=document.querySelector('.tabrow');if(trw)trw.classList.toggle('hasqr',!!((qsl&&qsl.innerHTML)||(psl&&psl.innerHTML)));
+  var trw=document.querySelector('.tabrow');if(trw)trw.classList.remove('hasqr');
   document.getElementById('subttl').textContent=R.N+' paire'+(R.N>1?'s':'')+'';
   var VT=['equipes','poules','tableau','classif','classement','pronos'],DT=role==='view'?'equipes':(R.direct?'tableau':'poules');
   if(R.direct&&tab==='poules')tab='tableau';
@@ -2258,7 +2259,7 @@ function render(){
   if(tab==='pronos'&&!prOn())tab=role==='view'?DT:'planning';
   document.getElementById('tabs').innerHTML=TABS.filter(function(t){return t[0]==='pronos'?prOn():t[0]==='poules'&&R.direct?false:(role!=='view'||VT.indexOf(t[0])>=0)}).sort(function(a,b){var o=['accueil','inscriptions','equipes','convoc','poules','planning','pronos','tableau','classif','classement'];return o.indexOf(a[0])-o.indexOf(b[0])}).map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-tab="'+t[0]+'"><span class="ti" aria-hidden="true">'+(TABICO[t[0]]||'•')+'</span>'+t[1]+'</button>'}).join('');
   fixHeader();
-  (function(){var nv=document.getElementById('tabs'),b0=nv&&nv.querySelector('[aria-selected=true]');if(b0)nv.scrollLeft=Math.max(0,b0.offsetLeft-(nv.clientWidth-b0.offsetWidth)/2)})();
+  (function(){var nv=document.getElementById('tabs'),b0=nv&&nv.querySelector('[aria-selected=true]');if(!nv)return;if(!nv._sv){nv._sv=1;nv.addEventListener('scroll',function(){window.__tabSc=nv.scrollLeft})}nv.scrollLeft=window.__tabSc||0;if(b0&&(b0.offsetLeft<nv.scrollLeft||b0.offsetLeft+b0.offsetWidth>nv.scrollLeft+nv.clientWidth))nv.scrollLeft=Math.max(0,b0.offsetLeft-(nv.clientWidth-b0.offsetWidth)/2)})();
   var v={accueil:viewAccueil,inscriptions:viewInscriptions,poules:viewPoules,tableau:viewTableau,classement:viewClassement,planning:viewPlanning,classif:viewClassif,pronos:viewPronos,convoc:viewConvoc,equipes:viewEquipes}[tab]();
   if(tab==='accueil')v='<div class="cfgc">'+v+'</div>';
   if(role==='view'&&!(S.pairs||[]).some(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}))v='<section class="card" style="text-align:center;padding:28px 16px"><div style="font-size:2.2em;line-height:1">🕒</div><h3 style="margin:10px 0 6px">Équipes bientôt disponibles</h3><p class="sub" style="margin:0 auto;max-width:36em;font-size:1.05em">Les équipes inscrites à ce tournoi seront visibles quelques jours avant le tournoi.</p></section>';
