@@ -951,6 +951,23 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 @media (max-width:900px){.bz.clsonly .cb4 .c58{flex-direction:column;align-items:stretch}.bz.clsonly .clsboard{flex-direction:column}}
 
 .bz.clsonly .vrow .nm .s{display:inline}.bz.clsonly .vrow .nm .l{display:none}
+
+/* tableau final : boutons de tour (téléphone) */
+.kobtns{display:none}
+@media (max-width:700px){
+.bz.mainonly:not(.clsonly){font-size:15px!important;--kw:min(22em,calc(100vw - 36px))}
+.bz.mainonly:not(.clsonly) .kobtns{display:flex;gap:8px;justify-content:center;margin:.6em 0 .8em;position:sticky;top:0;z-index:5;padding:.4em 0;background:var(--bg,#fffaf3)}
+.bz.mainonly:not(.clsonly)>.row>div:last-child{flex:1 1 100%!important;justify-content:flex-start!important;max-width:100%}
+.kob{font:700 1em var(--f-head,inherit);border:1.5px solid var(--court);background:var(--surface);color:var(--court);border-radius:999px;padding:.5em 1.3em;cursor:pointer}
+.kob.on{background:var(--court);color:#fff}
+.bz.mainonly:not(.clsonly) .scroll{width:100vw;max-width:none!important;margin-left:calc(50% - 50vw);margin-right:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:0;overscroll-behavior-x:contain}
+.bz.mainonly:not(.clsonly) .scroll .br{display:flex;flex-direction:row!important;flex-wrap:nowrap!important;min-width:0!important;width:max-content;gap:0!important;padding:0!important;justify-content:flex-start!important;align-items:flex-start!important;min-height:0}
+.bz.mainonly:not(.clsonly) .scroll .br>.brw{flex:0 0 100vw;width:100vw;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;box-sizing:border-box}
+.bz.mainonly:not(.clsonly) .scroll .br>.brw>.brc{flex:0 0 var(--kw)!important;width:var(--kw)!important;min-width:0!important;max-width:100%!important;margin:0 auto}
+.bz.mainonly:not(.clsonly) .unit::before,.bz.mainonly:not(.clsonly) .unit::after,.bz.mainonly:not(.clsonly) .pairbox::after{display:none!important}
+.bz.mainonly:not(.clsonly) .scroll .unit{padding:.5em 0}
+.bz.mainonly:not(.clsonly) .scroll .pairbox{display:flex;flex-direction:column;gap:.2em}
+}
 </style>
 
 <div class="wrap">
@@ -1014,7 +1031,7 @@ function pointsTable(level,gender,n){
 /* ---------- état ---------- */
 var confirmKo=false;
 var DEFTIMES={'P2.6':'20:15'};
-var koFilter=null,homeQr='',homeTabUser=null;
+var koPage=null,koFilter=null,homeQr='',homeTabUser=null;
 var QR=(function(){
   var EC=[null,[10,1,16,0,0],[16,1,28,0,0],[26,1,44,0,0],[18,2,32,0,0],[24,2,43,0,0],[16,4,27,0,0],[18,4,31,0,0],[22,2,38,2,39],[22,3,36,2,37],[26,4,43,1,44]];
   var ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
@@ -2539,6 +2556,7 @@ function viewTableau(part){
   var hid=function(k){return koFilter!==null&&koFilter!==k&&koFilter<nr?';display:none':''};
   for(r=0;r<nr;r++)cols+='<div class="brw" style="--o:'+(r*10)+hid(nr-1-r)+'">'+koCol(r,rounds[r],nr)+'</div>';
   if(!onlyCls&&R.prelim&&R.prelim.length)out+='<div class="card" style="margin-bottom:10px"><h3>Tour de barrage (qualifiés des poules)</h3><div class="row" style="gap:10px;margin-top:8px">'+R.prelim.map(function(m){return '<div style="flex:1 1 260px">'+matchCard(m)+'</div>'}).join('')+'</div></div>';
+  if(!onlyCls&&nr>1){out+='<div class="kobtns" role="tablist">';for(r=0;r<nr;r++){var kn=rounds[r].length;out+='<button type="button" class="kob" role="tab" data-act="ko-go" data-r="'+r+'">'+(kn===1?'Finale':kn===2?'Demi':kn===4?'Quart':kn===8?'Huitième':'1/'+kn)+'</button>'}out+='</div>'}
   if(!onlyCls)out+='<div class="scroll"><div class="br'+(koFilter!==null?' kof kof1':'')+'" style="'+(koFilter!==null?'':'min-width:'+(nr*250)+'px')+'">'+cols+'</div></div>';
   var secs=R.sections.filter(function(s){return s.start>1});
   if(secs.length&&onlyCls){
@@ -2869,13 +2887,27 @@ function render(){
   if(role==='view')document.querySelectorAll('#view input:not(.pr):not(.eqq),#view select:not(.pr),#view textarea').forEach(function(x){x.disabled=true});
   updateHash();
   prWatch();chWatch();
-  fitPoules();fitBracket();
+  fitPoules();fitBracket();koSync();
   if(window.__kosRefresh)try{window.__kosRefresh()}catch(e){}
   if(window.__rksRefresh)try{window.__rksRefresh()}catch(e){}
   if(autoEnd())return;
   window.scrollTo(0,sy);
   if(fk){var el=document.querySelector('[data-fk="'+fk+'"]'); if(el){el.focus();try{el.setSelectionRange(ss,se)}catch(e){}}}
 }
+
+/* tableau final, téléphone : un tour par page, boutons Quart / Demi / Finale, balayage */
+function koPhone(){return window.matchMedia&&window.matchMedia('(max-width:700px)').matches}
+function koScroller(){return document.querySelector('#view .bz.mainonly:not(.clsonly) .scroll')}
+function koMark(){var b=document.querySelectorAll('#view .kobtns .kob');for(var i=0;i<b.length;i++){var on=i===koPage;b[i].classList.toggle('on',on);b[i].setAttribute('aria-selected',on)}}
+function koGo(r,smooth){var sc=koScroller();if(!sc)return;koPage=r;koMark();sc.scrollTo({left:r*sc.clientWidth,behavior:smooth?'smooth':'auto'})}
+function koSync(){
+  var sc=koScroller();if(!sc||!R.ok||!R.mainRounds)return;
+  if(koPage==null){koPage=0;R.mainRounds.forEach(function(m,i){if(m.length===4)koPage=i})}
+  if(koPage>=R.mainRounds.length)koPage=0;
+  koMark();
+  if(koPhone()){sc.style.scrollBehavior='auto';sc.scrollLeft=koPage*sc.clientWidth}
+}
+document.addEventListener('scroll',function(e){var sc=e.target;if(!sc||!sc.classList||!sc.classList.contains('scroll')||!koPhone())return;var z=sc.closest&&sc.closest('.bz.mainonly');if(!z||z.classList.contains('clsonly'))return;var i=Math.round(sc.scrollLeft/Math.max(1,sc.clientWidth));if(i!==koPage){koPage=i;koMark()}},true);
 function fitBracket(zz,cap,floor){
   var z=zz||document.querySelector('#view .bz');if(!z)return;
   var els=z.querySelectorAll('.match .mt .nm');if(!els.length)return;
@@ -3099,7 +3131,7 @@ function adjustTeams(n){
 /* ---------- événements ---------- */
 document.addEventListener('click',function(e){
   if(role!=='edit'&&e.target.closest('label,input[type=checkbox]')){e.preventDefault()}
-  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-matches','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','qr-open','mo-toggle','fl-toggle','fl-go','pg-hide','photo-view','ch-start','ch-pick','ch-cancel','ch-submit','ch-sort'].indexOf(tt.dataset.act)>=0))return}
+  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-matches','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','ko-go','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','qr-open','mo-toggle','fl-toggle','fl-go','pg-hide','photo-view','ch-start','ch-pick','ch-cancel','ch-submit','ch-sort'].indexOf(tt.dataset.act)>=0))return}
   var st=e.target.closest('[data-step]');
   if(st&&!st.disabled){var sid=st.dataset.step,sd=st.dataset.side,cv0=S.scores[sid]&&S.scores[sid][sd],d=+st.dataset.d,n0=cv0===''||cv0==null?(d>0?0:1):parseInt(cv0,10);
     setScore(sid,sd,String(Math.max(0,Math.min(9,n0+d))));change();return}
@@ -3148,6 +3180,7 @@ document.addEventListener('click',function(e){
     change();
   }
   else if(a==='qr'){showQr()}
+  else if(a==='ko-go'){koGo(+t.dataset.r,true)}
   else if(a==='ko-filter'){var kx=+t.dataset.k;koFilter=(koFilter===kx)?null:kx;render()}
   else if(a==='home')goHome();
   else if(a==='mo-toggle'){var mk0=t.dataset.k;if(MOCOL[mk0])delete MOCOL[mk0];else MOCOL[mk0]=1;try{localStorage.setItem('padel-mocol',JSON.stringify(MOCOL))}catch(e){}renderHome()}
