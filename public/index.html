@@ -1072,6 +1072,17 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 
 .tcard.tcv>div.trow:last-child,.tcard>div.trow{padding-top:0!important}
 .tcatb .tgen,.tinfo .jachip{background:var(--cat,var(--court))!important;color:#fff!important;border:0!important;font-weight:700!important;line-height:1.35}
+
+/* carte : grille 2x2 (catégorie | paires / genre | JAP), bouton Voir comme la date */
+.tmid{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:5px;align-items:center}
+.tcatb,.tinfo{display:contents!important}
+.tcatb .tl1{grid-column:1;grid-row:1;justify-self:center}
+.tcatb .tgen{grid-column:1;grid-row:2;justify-self:center}
+.tinfo .tpairs,.tinfo .tend{grid-column:2;grid-row:1;justify-self:start;align-self:center}
+.tinfo .tend{justify-self:end}
+.tinfo .jachip{grid-column:2;grid-row:2;justify-self:start}
+.tcard .btn.primary.tvoir[data-act=t-open]{width:52px!important;height:56px!important;min-height:0!important;padding:0!important;border-radius:12px!important;border:0!important;background:color-mix(in srgb,var(--cat,var(--court)) 14%,var(--surface))!important;color:var(--cat,var(--cin))!important;font:800 17px/1 var(--f-head)!important;letter-spacing:.02em;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+.tvoir:hover{background:color-mix(in srgb,var(--cat,var(--court)) 24%,var(--surface))!important}
 </style>
 
 <div class="wrap">
@@ -3089,7 +3100,7 @@ function renderHome(){
     out+='<div class="card tcard'+(EDIT?'':' tcv')+(e.hidden?' tmask':'')+'"><div class="trow" style="--cat:'+TI.col+'">'+
       (dOk?'<div class="tdate"><b>'+(+e.date.slice(8,10))+'</b><span>'+['JANV','FÉVR','MARS','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'][+e.date.slice(5,7)-1]+'</span></div>':'<div class="tdate"><b>?</b><span>DATE</span></div>')+
       '<div class="tmid"><div class="tcatb"><div class="tl1">'+liveDot+'<h3 class="tcat">'+esc(TI.title)+'</h3></div>'+(TI.gender?'<span class="tgen">'+(GEN_EMO[TI.gender]||'')+' '+esc(TI.gender)+'</span>':'')+'</div>'+
-      '<div class="tinfo">'+(e.n>0?'<span class="tpairs">'+e.n+' paire'+(e.n>1?'s':'')+'</span>':'')+(e.ended?'<span class="tend">✔ Terminé</span>':'')+(jaN?'<span class="jachip" title="Juge-arbitre : '+esc(jaN)+'">'+esc(nice(String(jaN).trim().split(/\s+/)[0]))+'</span>':'')+'</div></div>'+
+      '<div class="tinfo">'+(e.n>0?'<span class="tpairs">'+e.n+' paire'+(e.n>1?'s':'')+'</span>':'')+(e.ended?'<span class="tend">✔ Terminé</span>':'')+(jaN?'<span class="jachip" title="Juge-arbitre : '+esc(jaN)+'">'+'JAP : '+esc(nice(String(jaN).trim().split(/\s+/)[0]))+'</span>':'')+'</div></div>'+
       (EDIT?eye:'<button class="btn primary tvoir" data-act="t-open" data-id="'+e.id+'">Voir</button>')+'</div>'+
       (e.hidden?'<div class="sub"><b>🚫 Masqué aux juges-arbitres et aux spectateurs</b></div>':'')+
       (EDIT&&whoAmI()&&whoAmI().role==='admin'&&e.owner&&e.owner!=='admin'?'<div class="sub jaacc">accès : '+esc(e.ownerName||e.owner)+'</div>':'');
