@@ -1147,6 +1147,12 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .pc .match .mh input[type=checkbox][data-start]{-webkit-appearance:none;appearance:none;width:0!important;height:0!important;min-width:0;padding:0;margin:0 .45em 0 .1em;border-style:solid;border-width:.5em 0 .5em .85em;border-color:transparent transparent transparent color-mix(in srgb,var(--ink2) 55%,transparent);background:none!important;border-radius:0;cursor:pointer;outline:0}
 .pc .match .mh input[type=checkbox][data-start]:checked{border-left-color:var(--good)}
 .pc .match .mh input[type=checkbox][data-start]:disabled{opacity:.35;cursor:default}
+
+/* match terminé : coche à la place du ▶ */
+.match.done .mh input[type=checkbox][data-start]{display:none!important}
+.mck,.mcck{color:var(--good);font-weight:900;font-size:1.05em;line-height:1;margin-right:.35em;flex:none}
+.mcck{background:none;border:0;padding:0 .1em;cursor:pointer;font-size:1.15em}
+.match .mh .mck{color:var(--good)!important;font-size:1em!important;font-weight:900!important}
 </style>
 
 <div class="wrap">
@@ -2128,7 +2134,7 @@ function matchCard(m,short){
       'data-sc="'+esc(m.id)+'" data-side="'+key+'" data-fk="sc-'+esc(m.id)+key+'" aria-label="Jeux '+esc(id?PL(id):label||'')+'" value="'+esc(sc==null?'':sc)+'">'+stp(1,'+')+'</span></div>';
   }
   var done=!!m.res,live=!done&&!!S.starts[m.id];
-  var ck=(role==='view'&&(done||live))?'<span class="vplay'+(done?' dn':'')+'" aria-hidden="true"></span>':'';
+  var ck=done?'<span class="mck" aria-label="Match terminé">✓</span>':(role==='view'&&live)?'<span class="vplay" aria-hidden="true"></span>':'';
   var stc=done?'done':live?'live':'todo';
   if(role==='view'){
     var tv=S.terrains[m.id]||'';
@@ -2691,7 +2697,7 @@ function viewPoules(){
     out+=estHtml+'<button type="button" class="pgtg chx" data-act="pg-hide" data-g="'+(gi+1)+'" aria-expanded="'+(!gh)+'">'+(gh?'▸ Afficher les matchs':'▾ Masquer les matchs')+' <span>('+P.ms.length+')</span></button>';
     if(!gh)out+='<div class="stack">'+P.ms.map(function(m){
       var ttl=(/match\s+(\S+)/i.exec(m.title||'')||[0,''])[1];ttl=ttl?'Match '+ttl:(m.title||'Match');
-      var mDone=!!m.res||!!S.ends[m.id];var hidM=HG.m[m.id]===1||(mDone&&HG.m[m.id]!==-1);if(hidM){var sc0=m.a&&m.b?scoreOf(m.id):null,dn=!!(S.ends[m.id]||sc0),scW=sc0&&sc0[0]!==sc0[1]?(sc0[0]>sc0[1]?'a':'b'):'',wA=m.res?m.res.w===m.a:scW==='a',wB=m.res?m.res.w===m.b:scW==='b';return '<div class="match mcx'+(dn?' done':'')+'"><div class="mh"><span>'+'<button type="button" class="mcplay" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match"></button>'+esc(ttl)+' · <span class="'+(wA?'mcw':'mcl')+'">'+esc(m.a?nice(pairLabel(m.a)):(m.la||'À déterminer'))+'</span> – <span class="'+(wB?'mcw':'mcl')+'">'+esc(m.b?nice(pairLabel(m.b)):(m.lb||'À déterminer'))+'</span></span><span class="mhr">'+(sc0?'<span class="stl">'+sc0[0]+' – '+sc0[1]+'</span>':'')+'<button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">▾</button></span></div></div>'}
+      var mDone=!!m.res||!!S.ends[m.id];var hidM=HG.m[m.id]===1||(mDone&&HG.m[m.id]!==-1);if(hidM){var sc0=m.a&&m.b?scoreOf(m.id):null,dn=!!(S.ends[m.id]||sc0),scW=sc0&&sc0[0]!==sc0[1]?(sc0[0]>sc0[1]?'a':'b'):'',wA=m.res?m.res.w===m.a:scW==='a',wB=m.res?m.res.w===m.b:scW==='b';return '<div class="match mcx'+(dn?' done':'')+'"><div class="mh"><span>'+'<button type="button" class="mcck" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">✓</button>'+esc(ttl)+' · <span class="'+(wA?'mcw':'mcl')+'">'+esc(m.a?nice(pairLabel(m.a)):(m.la||'À déterminer'))+'</span> – <span class="'+(wB?'mcw':'mcl')+'">'+esc(m.b?nice(pairLabel(m.b)):(m.lb||'À déterminer'))+'</span></span><span class="mhr">'+(sc0?'<span class="stl">'+sc0[0]+' – '+sc0[1]+'</span>':'')+'<button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">▾</button></span></div></div>'}
       return matchCard(m,true).replace('<span class="mhr">','<span class="mhr"><button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Masquer ce match" aria-label="Masquer ce match">▴</button>')}).join('')+'</div>';
     out+='<div class="scroll" style="margin-top:6px"><table class="stand"><thead><tr><th></th><th>Classement</th><th class="num" title="Victoires">V</th><th class="num" title="Défaites">D</th><th class="num" title="Jeux gagnés">JG</th><th class="num" title="Jeux perdus">JP</th><th class="num">Diff</th></tr></thead><tbody>'+
       P.rows.map(function(r,kk){
