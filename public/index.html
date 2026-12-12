@@ -809,6 +809,11 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .match .vrow .nm{flex:1 1 auto}
 .bz.mainonly .match .scg{margin-left:.3em}
 .bz.mainonly .match .vrow .vsc{margin-left:.4em}
+
+/* branches nettes : un trait vertical au milieu de l'espace, des traits horizontaux qui s'arrêtent dessus */
+.bz.mainonly .unit.sl::before,.bz.mainonly .unit.sr::after{border:0!important;border-top:2px solid color-mix(in srgb,var(--ink2) 45%,transparent)!important;top:50%;transform:translateY(-1px);width:1.6em}
+.bz.mainonly .unit.sl::before{left:-1.6em}.bz.mainonly .unit.sr::after{right:-1.6em}
+.bz.mainonly .pairbox.bl::after{border:0!important;border-radius:0;border-left:2px solid color-mix(in srgb,var(--ink2) 45%,transparent)!important;width:0;right:calc(-1.6em);top:25%;bottom:25%}
 </style>
 
 <div class="wrap">
