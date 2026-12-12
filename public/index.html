@@ -762,7 +762,7 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 #kos-bg .bz.mainonly .match .vrow .vsc{width:1.9em;height:1.9em;font-size:1em}
 
 /* compact : tous les quarts visibles d'un coup */
-.bz.mainonly:not(.kdense){font-size:clamp(12px,min(1.5vw,calc((100vh - 250px)/29)),24px)}
+.bz.mainonly:not(.kdense){font-size:clamp(12px,min(1.3vw,calc((100vh - 250px)/33)),24px)}
 .bz.mainonly.kdense{font-size:clamp(10px,min(1.3vw,calc((100vh - 250px)/50)),18px)}
 .bz.mainonly .br{gap:30px;min-height:0!important}
 .bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{min-width:210px;max-width:none}
@@ -783,6 +783,21 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .match input.sc{width:2.2em;font-size:1em;padding:0}
 .bz.mainonly .match .stp{width:1.7em;height:1.7em;font-size:.9em;padding:0;line-height:1}
 .bz.mainonly .match .seed{font-size:.8em;padding:0 .2em;min-width:0}
+
+/* sans branches, cartes plus basses */
+.bz.mainonly .unit::before,.bz.mainonly .unit::after,.bz.mainonly .pairbox::after{display:none!important}
+.bz.mainonly .br{gap:18px}
+.bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{min-width:240px}
+.bz.mainonly .unit{padding:.4em 0}
+.bz.mainonly .match .mt{padding:.1em .6em!important;line-height:1.15}
+.bz.mainonly .match .mh,.bz.mainonly .match.done .mh,.bz.mainonly .match.live .mh,.bz.mainonly .match.todo .mh{padding:.25em .6em 0;flex-wrap:nowrap;white-space:nowrap}
+.bz.mainonly .match .mh label{white-space:nowrap}
+.bz.mainonly .match .mh select.ter{max-width:none;width:auto;font-size:.8em;padding:0 .2em}
+.bz.mainonly .match .vter{white-space:nowrap}
+.bz.mainonly .match .vrow .vl{padding:.1em .6em}
+.bz.mainonly .match .vrow .vsc{width:1.6em;height:1.6em;font-size:.9em}
+.bz.mainonly .match .stp{width:1.5em;height:1.5em}
+.bz.mainonly .match input.sc{height:1.6em;width:2em}
 </style>
 
 <div class="wrap">
