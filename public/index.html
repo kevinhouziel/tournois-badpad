@@ -1062,6 +1062,13 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .tcard .jaacc{margin:0}
 .trow .tcat{color:var(--cat,var(--ink))}
 .ttags .tgen,.ttags .jachip{font-size:12px!important;padding:3px 8px!important}.trow{gap:10px}.tvoir{padding:6px 15px!important}
+
+.tmid{flex-direction:row!important;align-items:center;gap:12px!important}
+.tcatb{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}
+.tcatb .tl1{justify-content:center}
+.tcatb .tgen{background:var(--court)!important;color:#fff!important;border:0!important;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tinfo{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;flex:1 1 auto}
+.tinfo .jachip{background:color-mix(in srgb,var(--ink2) 14%,var(--surface))!important;color:var(--ink)!important;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
 </style>
 
 <div class="wrap">
@@ -3078,8 +3085,8 @@ function renderHome(){
     var liveDot=e.live&&!e.ended?'<span class="tlivedot" title="En direct"></span>':'';
     out+='<div class="card tcard'+(EDIT?'':' tcv')+(e.hidden?' tmask':'')+'"><div class="trow" style="--cat:'+TI.col+'">'+
       (dOk?'<div class="tdate"><b>'+(+e.date.slice(8,10))+'</b><span>'+['JANV','FÉVR','MARS','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'][+e.date.slice(5,7)-1]+'</span></div>':'<div class="tdate"><b>?</b><span>DATE</span></div>')+
-      '<div class="tmid"><div class="tl1">'+liveDot+'<h3 class="tcat">'+esc(TI.title)+'</h3><span class="tpairs">'+e.n+' paire'+(e.n>1?'s':'')+'</span>'+(e.ended?'<span class="tend">✔ Terminé</span>':'')+'</div>'+
-      '<div class="ttags">'+(TI.gender?'<span class="tgen">'+(GEN_EMO[TI.gender]||'')+' '+esc(TI.gender)+'</span>':'')+(jaN?'<span class="jachip" title="Juge-arbitre : '+esc(jaN)+'" style="background:'+jaColor(jaN)+'">'+esc(nice(jaN))+'</span>':'')+'</div></div>'+
+      '<div class="tmid"><div class="tcatb"><div class="tl1">'+liveDot+'<h3 class="tcat">'+esc(TI.title)+'</h3></div>'+(TI.gender?'<span class="tgen">'+(GEN_EMO[TI.gender]||'')+' '+esc(TI.gender)+'</span>':'')+'</div>'+
+      '<div class="tinfo">'+(e.n>0?'<span class="tpairs">'+e.n+' paire'+(e.n>1?'s':'')+'</span>':'')+(e.ended?'<span class="tend">✔ Terminé</span>':'')+(jaN?'<span class="jachip" title="Juge-arbitre : '+esc(jaN)+'">'+esc(nice(jaN))+'</span>':'')+'</div></div>'+
       (EDIT?eye:'<button class="btn primary tvoir" data-act="t-open" data-id="'+e.id+'">Voir</button>')+'</div>'+
       (e.hidden?'<div class="sub"><b>🚫 Masqué aux juges-arbitres et aux spectateurs</b></div>':'')+
       (EDIT&&whoAmI()&&whoAmI().role==='admin'&&e.owner&&e.owner!=='admin'?'<div class="sub jaacc">accès : '+esc(e.ownerName||e.owner)+'</div>':'');
