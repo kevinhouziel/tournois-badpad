@@ -524,7 +524,7 @@ tr.ovb td{box-shadow:inset 0 -3px 0 var(--court)}
 .rks-s{font-weight:800;font-size:var(--f);min-width:3.2em;text-align:center;color:var(--cin);font-variant-numeric:tabular-nums}
 .rks-r{flex:1 1 auto;display:grid;grid-template-columns:calc(var(--f)*1.6) minmax(0,1fr) repeat(4,calc(var(--f)*2.4)) calc(var(--f)*3.2);align-items:center;gap:calc(var(--f)*.4);padding:calc(var(--f)*.3) 0;border-top:1px solid var(--line);font-size:var(--f);text-align:center}
 .rks-r>span:nth-child(2){text-align:left}.rks-r.h{flex:none;font-size:calc(var(--f)*.7);font-weight:700;color:var(--ink2);border-top:0}
-.rks-r.q{font-weight:700;background:#f6fbf6}
+.rks-r.q{font-weight:700;background:#f6fbf6}.rks-r.q>span:first-child,.rks-r.q .rks-n,.rks-r.q .rks-n *{color:var(--good)!important}.qg td:nth-child(-n+2),.qg td:nth-child(-n+2) *{color:var(--good)}
 .bz{font-size:clamp(11px,min(1.1vw,1.7vh),21px)}
 .bz .notice{padding:6px 12px;margin:4px 0}
 .bz .match .mh{padding:.2em .6em;font-size:.9em}
@@ -2269,7 +2269,7 @@ function viewPoules(){
     out+='<div class="scroll" style="margin-top:6px"><table class="stand"><thead><tr><th></th><th>Classement</th><th class="num" title="Victoires">V</th><th class="num" title="Défaites">D</th><th class="num" title="Jeux gagnés">JG</th><th class="num" title="Jeux perdus">JP</th><th class="num">Diff</th></tr></thead><tbody>'+
       P.rows.map(function(r,kk){
         var q=kk<R.k,b=R.r>0&&kk===R.k;
-        return '<tr'+(P.done&&q?' style="font-weight:600"':'')+'><td class="num">'+(kk+1)+'</td><td>'+esc(pairLabel(r.id))+(P.done&&b?' <span class="pill" title="Qualifié seulement parmi les meilleurs '+tierName(R.k+1)+'">M'+tierName(R.k+1)+'</span>':'')+'</td><td class="num">'+r.w+'</td><td class="num">'+r.l+'</td><td class="num">'+r.pf+'</td><td class="num">'+r.pa+'</td><td class="num"><b>'+(r.pf-r.pa>0?'+':'')+(r.pf-r.pa)+'</b></td></tr>'}).join('')+'</tbody></table></div></section>';
+        return '<tr'+(P.done&&q?' class="qg" style="font-weight:600"':'')+'><td class="num">'+(kk+1)+'</td><td>'+esc(pairLabel(r.id))+(P.done&&b?' <span class="pill" title="Qualifié seulement parmi les meilleurs '+tierName(R.k+1)+'">M'+tierName(R.k+1)+'</span>':'')+'</td><td class="num">'+r.w+'</td><td class="num">'+r.l+'</td><td class="num">'+r.pf+'</td><td class="num">'+r.pa+'</td><td class="num"><b>'+(r.pf-r.pa>0?'+':'')+(r.pf-r.pa)+'</b></td></tr>'}).join('')+'</tbody></table></div></section>';
   });
   return out+'</div>';
 }
