@@ -785,7 +785,10 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .match .seed{font-size:.8em;padding:0 .2em;min-width:0}
 
 /* sans branches, cartes plus basses */
-.bz.mainonly .unit::before,.bz.mainonly .unit::after,.bz.mainonly .pairbox::after{display:none!important}
+.bz.mainonly .unit.sl::before,.bz.mainonly .unit.sr::after,.bz.mainonly .pairbox::after{border-color:color-mix(in srgb,var(--ink2) 45%,transparent);border-width:2px}
+.bz.mainonly .unit.sl::before{left:-1.6em;width:1.6em}
+.bz.mainonly .unit.sr::after{right:-1.6em;width:1.6em}
+.bz.mainonly .pairbox.bl::after{right:-1.6em;width:1.6em;border-radius:0 .6em .6em 0}
 .bz.mainonly .br{gap:18px}
 .bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{min-width:240px}
 .bz.mainonly .unit{padding:.4em 0}
