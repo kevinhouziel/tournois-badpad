@@ -912,6 +912,14 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 #kos-bg .bz .match .mt{padding-left:1em!important;padding-right:1em!important}
 #kos-bg .bz .match .mh>span:first-child{font-size:1.25em;line-height:1.5;overflow:visible}
 #kos-bg .bz.mainonly .br .brc .match{border-radius:1.3em}
+
+/* plein écran : cartes de largeur fixe, score collé, chiffres jamais coupés */
+#kos-bg .bz.mainonly .br{justify-content:center!important;gap:3em!important}
+#kos-bg .bz.mainonly .br>.brw>.brc{flex:0 0 var(--kw)!important;width:var(--kw)!important;min-width:var(--kw)!important;max-width:var(--kw)!important}
+#kos-bg .bz.mainonly .match .scg,#kos-bg .bz.mainonly .match .vrow .vsc{margin-left:.8em!important}
+.bz.mainonly .match .mt .nm{padding-right:.3em}
+.bz.mainonly .match .mh>span:first-child,.bz.mainonly .match .mh label>span{letter-spacing:.03em;padding-right:.2em;white-space:nowrap}
+#kos-bg .bz .match .mh>span:first-child{letter-spacing:.03em;padding:.1em .2em .1em 0}
 </style>
 
 <div class="wrap">
