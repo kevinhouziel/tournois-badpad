@@ -2157,6 +2157,15 @@ function compute(){
   var ord=[],seen={};
   (S.order||ORDTPL||[]).forEach(function(id){if(MM[id]&&!seen[id]){seen[id]=1;ord.push(id)}});
   defOrder.forEach(function(id){if(!seen[id]){seen[id]=1;ord.push(id)}});
+  /* planning dynamique : un match lancé (ou terminé) passe devant ceux qui ne sont pas lancés, dans l'ordre réel de démarrage ;
+     les matchs non lancés gardent leur ordre et sont repoussés au créneau suivant. Rien n'est modifié dans l'ordre enregistré. */
+  var dynSet=null;
+  (function(){var lk=[],rest=[];
+    ord.forEach(function(id,i){var t=(S.starts&&S.starts[id])||(S.ends&&S.ends[id]);if(t)lk.push({id:id,t:t,i:i});else rest.push(id)});
+    if(!lk.length)return;
+    lk.sort(function(x,y){return x.t-y.t||x.i-y.i});
+    dynSet={};lk.forEach(function(o){dynSet[o.id]=1});
+    ord=lk.map(function(o){return o.id}).concat(rest)})();
   function depSlot(ref){var m;
     if((m=/^T\d+:(\d+)$/.exec(ref)))return gEnd[+m[1]-1];
     if(/^B\d+$/.test(ref))return gEnd.length?Math.max.apply(null,gEnd):0;
@@ -2174,11 +2183,12 @@ function compute(){
     var qi=-1;for(var z=0;z<queue.length;z++){if(ready(MM[queue[z]])){qi=z;break}}
     if(qi<0)qi=0;
     var qm=MM[queue.splice(qi,1)[0]],sl;
+    var fl=(dynSet&&!dynSet[qm.id])?0:prevSlot;  /* planning dynamique : un match non lancé comble les places libres des créneaux déjà entamés */
     if(qm.kind==='pool'){
-      sl=put(Math.max(prevSlot,last[qm.a]==null?0:last[qm.a]+1,last[qm.b]==null?0:last[qm.b]+1));
+      sl=put(Math.max(fl,last[qm.a]==null?0:last[qm.a]+1,last[qm.b]==null?0:last[qm.b]+1));
       last[qm.a]=last[qm.b]=sl;gEnd[qm.g]=Math.max(gEnd[qm.g],sl);gLeft[qm.g]--;poolLeft--;
-    }else sl=put(Math.max(prevSlot,depSlot(qm.ia)+1,depSlot(qm.ib)+1));
-    slotOf[qm.id]=sl;prevSlot=sl;
+    }else sl=put(Math.max(fl,depSlot(qm.ia)+1,depSlot(qm.ib)+1));
+    slotOf[qm.id]=sl;prevSlot=Math.max(prevSlot,sl);
   }
   var bySlot={};
   list.forEach(function(m){m.slot=slotOf[m.id]});
