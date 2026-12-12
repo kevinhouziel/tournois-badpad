@@ -854,6 +854,9 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .scroll{padding:2px 4px 6px}
 .bz.mainonly .br{padding-left:1vw;padding-right:1vw;gap:2.8em}
 .bz.mainonly .unit.sl::before{left:-1.4em;width:1.4em}.bz.mainonly .unit.sr::after{right:-1.4em;width:1.4em}.bz.mainonly .pairbox.bl::after{right:-1.4em}
+
+.bz.mainonly .brc>h3{display:none!important}
+.bz.mainonly .match .mh>span:first-child,.bz.mainonly .match .mh label>span{font-size:1.18em;font-weight:800}
 </style>
 
 <div class="wrap">
@@ -1812,6 +1815,7 @@ var FLC={raw:null,set:{}};
 function flFav(id){var p=id&&R.by&&R.by[id]&&R.by[id].p;if(!p||!cur)return false;var raw='';try{raw=localStorage.getItem(flKey())||''}catch(e){}if(raw!==FLC.raw){FLC.raw=raw;FLC.set={};try{(JSON.parse(raw||'[]')||[]).forEach(function(k){FLC.set[k]=1})}catch(e){}}return !!FLC.set[presKey(p)]}
 function seedB(id){return '<span class="seed" title="Rang / tête de série'+(flFav(id)?' · équipe suivie':'')+'">'+seedTag(id)+(flFav(id)?'<i class="fst" aria-label="Équipe suivie">★</i>':'')+'</span>'}
 function nice(t){return String(t).toLowerCase().replace(/(^|[\s\/\-'’(])([a-zà-ÿ])/g,function(x,p,c){return p+c.toUpperCase()})}
+function TT(t){return String(t).replace(/^(Quart|Demi) (\d+)$/,'$1 N°$2')}
 function matchCard(m,short){
   var PL=m.kind==='pool'?pairLabel:function(id){return nice(pairLabel(id))};
   if(m.bye){var bid=m.a,bv=veilRef(m,m.ia);
@@ -1837,10 +1841,10 @@ function matchCard(m,short){
   var stc=done?'done':live?'live':'todo';
   if(role==='view'){
     var tv=S.terrains[m.id]||'';
-    return '<div class="match '+stc+' vw"><div class="mh"><span>'+esc(short?m.title.replace(/^Poule \d+ · /,''):m.title)+'</span><span class="mhr">'+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+'<span class="stl">'+(done?'✓ Terminé':live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
+    return '<div class="match '+stc+' vw"><div class="mh"><span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span><span class="mhr">'+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+'<span class="stl">'+(done?'✓ Terminé':live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
       side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
   }
-  return '<div class="match '+stc+'"><div class="mh"><label><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+(m.a&&m.b?'':'disabled ')+'aria-label="Match commencé"><span>'+esc(short?m.title.replace(/^Poule \d+ · /,''):m.title)+'</span></label><span class="mhr">'+terSelect(m.id)+'<span class="stl">'+(done?'✓ Terminé':live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
+  return '<div class="match '+stc+'"><div class="mh"><label><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+(m.a&&m.b?'':'disabled ')+'aria-label="Match commencé"><span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span></label><span class="mhr">'+terSelect(m.id)+'<span class="stl">'+(done?'✓ Terminé':live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
     side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
 }
 function opt(v,cur,label){return '<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(label==null?v:label)+'</option>'}
