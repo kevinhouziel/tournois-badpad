@@ -2836,7 +2836,7 @@ function presentTv(){
     var qr=qrMini(150);
     cells+='<section class="tv-c tv-qr">'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
     var by={};L.forEach(function(m){by[m.id]=m});
-    var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)}).slice(0,6);
+    var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)});if(nx.length){var sl=nx[0].slot;nx=nx.filter(function(m){return m.slot===sl}).slice(0,8)}
     var nxt=nx.map(function(m){return '<div class="tv-n"><span class="tv-nt">'+esc(m.time||'')+'</span><div><div class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div></div>'}).join('')||'<div class="tv-empty">Plus aucun match à venir</div>';
     var nC2=nTot+1,cols=nC2<=6?3:nC2<=8?4:5;
     return top('Terrains en direct')+'<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+'</aside></div>';
