@@ -814,6 +814,17 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .unit.sl::before,.bz.mainonly .unit.sr::after{border:0!important;border-top:2px solid color-mix(in srgb,var(--ink2) 45%,transparent)!important;top:50%;transform:translateY(-1px);width:1.6em}
 .bz.mainonly .unit.sl::before{left:-1.6em}.bz.mainonly .unit.sr::after{right:-1.6em}
 .bz.mainonly .pairbox.bl::after{border:0!important;border-radius:0;border-left:2px solid color-mix(in srgb,var(--ink2) 45%,transparent)!important;width:0;right:calc(-1.6em);top:25%;bottom:25%}
+
+/* noms en minuscules + initiales, cartes plus courtes et plus étroites */
+.bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{flex:0 0 19.5em}
+.bz.mainonly .unit{padding:.32em 0}
+.bz.mainonly .match .mt{padding:.05em .6em!important}
+.bz.mainonly .match .mh,.bz.mainonly .match.done .mh,.bz.mainonly .match.live .mh,.bz.mainonly .match.todo .mh{padding:.2em .6em 0}
+.bz.mainonly .match .mt .nm{flex:0 1 auto;margin-right:auto;font-weight:700}
+.bz.mainonly .match .vrow .nm{flex:0 1 auto;margin-right:auto}
+.bz.mainonly .match .vrow .vl{flex:1 1 auto}
+.bz.mainonly .match .vrow .vsc,.bz.mainonly .match input.sc{margin-left:0}
+.bz.mainonly .match .mt.ph .nm{font-weight:500}
 </style>
 
 <div class="wrap">
@@ -1771,25 +1782,27 @@ function terSelect(id){
 var FLC={raw:null,set:{}};
 function flFav(id){var p=id&&R.by&&R.by[id]&&R.by[id].p;if(!p||!cur)return false;var raw='';try{raw=localStorage.getItem(flKey())||''}catch(e){}if(raw!==FLC.raw){FLC.raw=raw;FLC.set={};try{(JSON.parse(raw||'[]')||[]).forEach(function(k){FLC.set[k]=1})}catch(e){}}return !!FLC.set[presKey(p)]}
 function seedB(id){return '<span class="seed" title="Rang / tête de série'+(flFav(id)?' · équipe suivie':'')+'">'+seedTag(id)+(flFav(id)?'<i class="fst" aria-label="Équipe suivie">★</i>':'')+'</span>'}
+function nice(t){return String(t).toLowerCase().replace(/(^|[\s\/\-'’(])([a-zà-ÿ])/g,function(x,p,c){return p+c.toUpperCase()})}
 function matchCard(m,short){
+  var PL=m.kind==='pool'?pairLabel:function(id){return nice(pairLabel(id))};
   if(m.bye){var bid=m.a,bv=veilRef(m,m.ia);
-    var prow=bv?'<div class="mt veil" data-ref="'+esc(m.ia)+'">'+veilTxt(m.ia)+'</div>':'<div class="mt win" data-ref="'+esc(m.ia)+'">'+(bid?''+seedB(bid)+'<span class="nm">'+esc(pairLabel(bid))+'</span>':'<span class="nm">'+esc(m.la||'—')+'</span>')+'</div>',erow='<div class="mt ph"><span class="nm">Exempt</span></div>';
+    var prow=bv?'<div class="mt veil" data-ref="'+esc(m.ia)+'">'+veilTxt(m.ia)+'</div>':'<div class="mt win" data-ref="'+esc(m.ia)+'">'+(bid?''+seedB(bid)+'<span class="nm">'+esc(PL(bid))+'</span>':'<span class="nm">'+esc(m.la||'—')+'</span>')+'</div>',erow='<div class="mt ph"><span class="nm">Exempt</span></div>';
     return '<div class="match done bye"><div class="mh"><span>Exempt</span><span class="mhr"><span class="stl">Qualifié d\'office</span></span></div>'+(m.pairTop?prow+erow:erow+prow)+'</div>'}
   function side(id,label,sc,key,ref){
     var win=m.res&&m.res.w===id&&id;
     var veil=veilRef(m,ref);
     var pop=!!(drawAnim&&drawAnim.last===ref&&ref);
     if(veil)return '<div class="mt veil" data-ref="'+esc(ref)+'">'+veilTxt(ref)+'</div>';
-    var nm=id?''+seedB(id)+'<span class="nm">'+esc(pairLabel(id))+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
+    var nm=id?''+seedB(id)+'<span class="nm">'+esc(PL(id))+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
     if(role==='view'){
       var hs=sc!=null&&sc!=='',lose=m.res&&id&&m.res.w&&m.res.w!==id,pp=id&&R.by[id]&&R.by[id].p;
-      var nmv=id?''+seedB(id)+'<span class="nm"><span class="s">'+esc(pairLabel(id))+'</span>'+(pp?'<span class="l"><span>'+esc(pp.a.prenom)+' <b>'+esc(pp.a.nom)+'</b></span><span>'+esc(pp.b.prenom)+' <b>'+esc(pp.b.nom)+'</b></span></span>':'')+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
+      var nmv=id?''+seedB(id)+'<span class="nm"><span class="s">'+esc(PL(id))+'</span>'+(pp?'<span class="l"><span>'+esc(pp.a.prenom)+' <b>'+esc(pp.a.nom)+'</b></span><span>'+esc(pp.b.prenom)+' <b>'+esc(pp.b.nom)+'</b></span></span>':'')+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
       return '<div class="mt vrow'+(win?' win':'')+(lose?' lose':'')+(id?'':' ph')+(pop?' pop':'')+'"'+(ref?' data-ref="'+esc(ref)+'"':'')+'><div class="vl">'+nmv+'</div>'+(hs?'<span class="vsc">'+esc(sc)+'</span>':'')+'</div>';
     }
     var dis=!(m.a&&m.b);
     var stp=function(d,l){return '<button type="button" class="stp" '+(dis?'disabled ':'')+'data-step="'+esc(m.id)+'" data-side="'+key+'" data-d="'+d+'" aria-label="'+(d>0?'Un jeu de plus':'Un jeu de moins')+'">'+l+'</button>'};
     return '<div class="mt'+(win?' win':'')+(id?'':' ph')+(pop?' pop':'')+'"'+(ref?' data-ref="'+esc(ref)+'"':'')+'>'+nm+'<span class="scg">'+stp(-1,'−')+'<input class="sc'+(m.tie?' err':'')+'" inputmode="numeric" maxlength="2" '+(dis?'disabled ':'')+
-      'data-sc="'+esc(m.id)+'" data-side="'+key+'" data-fk="sc-'+esc(m.id)+key+'" aria-label="Jeux '+esc(id?pairLabel(id):label||'')+'" value="'+esc(sc==null?'':sc)+'">'+stp(1,'+')+'</span></div>';
+      'data-sc="'+esc(m.id)+'" data-side="'+key+'" data-fk="sc-'+esc(m.id)+key+'" aria-label="Jeux '+esc(id?PL(id):label||'')+'" value="'+esc(sc==null?'':sc)+'">'+stp(1,'+')+'</span></div>';
   }
   var done=!!m.res,live=!done&&!!S.starts[m.id];
   var stc=done?'done':live?'live':'todo';
