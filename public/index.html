@@ -1265,6 +1265,30 @@ body.ro .homebar nav.tabs{justify-content:flex-start!important}
 .homebar .homeact{width:100%;flex-wrap:nowrap;margin-top:10px}.homebar .homeact>*{flex:1 1 0;justify-content:center;text-align:center;font-size:13.5px!important;padding:9px 6px!important;white-space:nowrap}
 }
 .tv-t{font-size:2.6vh}.tv-t span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+
+/* écran TV : rotation, classement, tableau */
+.tv-prog{height:.5vh;background:rgba(139,30,51,.15);flex:none}.tv-prog i{display:block;height:100%;background:#8B1E33;width:0;animation:tvp linear forwards}
+@keyframes tvp{to{width:100%}}
+.tv-end{background:rgba(255,255,255,.22)}
+.tv-rkg{grid-auto-rows:auto;align-content:start}
+.tv-rk{gap:.6vh;justify-content:flex-start}
+.tv-rr{display:grid;grid-template-columns:3vh minmax(0,1fr) 3.4vh 3.4vh 5vh;gap:.8vw;align-items:center;font-size:2.3vh;padding:.9vh .6vw;border-radius:1vh}
+.tv-rr>span:not(.tv-rn){text-align:center}
+.tv-rr.h{font-size:1.4vh;font-weight:700;letter-spacing:.08em;color:#8B6A70;padding-top:.2vh;padding-bottom:.2vh}
+.tv-rr.h span:nth-child(2){text-align:left}
+.tv-rr .tv-rn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-rr+.tv-rr:not(.h){border-top:1px solid #F2E7DA}
+.tv-rr.q{background:#E9F5EE;color:#1F7A44}.tv-rr.q .tv-rn{font-weight:700}
+.tv-rkg.sm .tv-rr{font-size:1.9vh;padding:.6vh .5vw}
+.tv-komain{padding:1.4vh 1.6vw}
+#tv-bg #kos-bg.tvko{position:static;inset:auto;z-index:auto;flex:1;min-width:0;min-height:0;padding:0;background:transparent}
+#tv-bg #kos-bg.tvko .kos-body{flex:1;min-height:0;height:100%}
+
+.tv-rkg{grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important}
+.tv-rk{justify-content:center}
+.tv-rkg:not(.sm) .tv-rr{font-size:3vh;padding:1.3vh .8vw;grid-template-columns:4vh minmax(0,1fr) 4.5vh 4.5vh 6.5vh}
+.tv-rkg:not(.sm) .tv-rr.h{font-size:1.6vh}
+#tv-bg .tvko .bz.mainonly{--kw:21.5em!important}#tv-bg .tvko .vrow .nm{white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -2790,7 +2814,7 @@ function presentTv(){
     var L=(R.list||[]),nC=Math.max(5,toInt(S.meta.courts,5)),cells='';
     for(var c=1;c<=nC;c++){
       var T='T'+c,on=L.filter(function(m){return S.terrains[m.id]===T}),live=on.filter(function(m){return S.starts[m.id]&&!isDone(m)}).sort(function(a,b){return S.starts[b.id]-S.starts[a.id]})[0];
-      var last=live?null:on.filter(isDone).sort(function(a,b){return (S.ends[b.id]||0)-(S.ends[a.id]||0)})[0];
+      var last=live?null:on.filter(function(m){return isDone(m)&&S.ends[m.id]&&Date.now()-S.ends[m.id]<20*60000}).sort(function(a,b){return (S.ends[b.id]||0)-(S.ends[a.id]||0)})[0];
       var m=live||last,st=live?'<span class="tv-st live">En cours</span>':last?'<span class="tv-st done">Terminé</span>':'<span class="tv-st free">Libre</span>';
       var body='';
       if(m){var sc=scoreOf(m.id),wa=m.res&&m.res.w===m.a,wb=m.res&&m.res.w===m.b;
@@ -2805,17 +2829,41 @@ function presentTv(){
     var by={};L.forEach(function(m){by[m.id]=m});
     var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)}).slice(0,6);
     var nxt=nx.map(function(m){return '<div class="tv-n"><span class="tv-nt">'+esc(m.time||'')+'</span><div><div class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div></div>'}).join('')||'<div class="tv-empty">Plus aucun match à venir</div>';
-    var phase=R.pool&&R.pool.length&&!R.pool.every(function(P){return P.done})?'Phase de poules':'Tableau final';
     var nC2=nC+1,cols=nC2<=6?3:nC2<=8?4:5;
-    return '<div class="tv-top"><img src="'+((document.querySelector('.logo img')||{}).src||'')+'" alt="" class="tv-logo"><div class="tv-tt"><div class="tv-name">'+esc(tName())+'</div><div class="tv-ph">'+phase+'</div></div><span class="tv-live"><i></i>EN DIRECT</span><span class="tv-clock">'+hm(Date.now())+'</span><button type="button" class="tv-x" id="tv-x" aria-label="Fermer">✕</button></div>'+
-      '<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+'</aside></div>';
+    return top('Terrains en direct')+'<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+'</aside></div>';
   }
-  function draw(){bg.innerHTML=build();bg.querySelector('#tv-x').onclick=close}
+  function top(sub){return '<div class="tv-top"><img src="'+((document.querySelector('.logo img')||{}).src||'')+'" alt="" class="tv-logo"><div class="tv-tt"><div class="tv-name">'+esc(tName())+'</div><div class="tv-ph">'+sub+'</div></div>'+(ended()?'<span class="tv-live tv-end">TERMINÉ</span>':'<span class="tv-live"><i></i>EN DIRECT</span>')+'<span class="tv-clock">'+hm(Date.now())+'</span><button type="button" class="tv-x" id="tv-x" aria-label="Fermer">✕</button></div><div class="tv-prog"><i style="animation-duration:'+SEC+'s"></i></div>'}
+  function poolsDone(){return !R.pool||!R.pool.length||R.pool.every(function(P){return P.done})}
+  function ended(){var mr=R.mainRounds;if(!mr||!mr.length)return false;var f=mr[mr.length-1][0];return !!(f&&f.res)}
+  function screens(){if(!poolsDone())return ['courts','rank'];if(!R.mainRounds||!R.mainRounds.length)return ['courts'];if(ended())return ['ko'];return ['courts','ko']}
+  function buildRank(){
+    var n=R.pool.length,cols=n<=3?n:n<=4?2:n<=6?3:4,big=n<=4;
+    var cards=R.pool.map(function(P,gi){
+      var rows=P.rows.map(function(r,kk){var d=r.pf-r.pa,q=P.done&&kk<R.k;return '<div class="tv-rr'+(q?' q':'')+'"><span>'+(kk+1)+'</span><span class="tv-rn">'+esc(nice(pairLabel(r.id)))+'</span><span>'+r.w+'</span><span>'+r.l+'</span><span><b>'+(d>0?'+':'')+d+'</b></span></div>'}).join('');
+      var dn=P.ms.filter(function(m){return m.res||S.ends[m.id]}).length;
+      return '<section class="tv-c tv-rk"><div class="tv-ch"><span class="tv-cn">POULE '+(gi+1)+'</span>'+(P.done?'<span class="tv-st done">Terminée</span>':'<span class="tv-st free">'+dn+'/'+P.ms.length+' matchs</span>')+'</div><div class="tv-rr h"><span>#</span><span>Paire</span><span>V</span><span>D</span><span>Diff</span></div>'+rows+'</section>'}).join('');
+    return top('Classement des poules')+'<div class="tv-main"><div class="tv-grid tv-rkg'+(big?'':' sm')+'" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cards+'</div></div>';
+  }
+  function buildKo(){
+    var rounds=R.mainRounds,nr=rounds.length,c2='',r,kfSave=koFilter,rs=role;koFilter=null;role='view';
+    try{for(r=0;r<nr;r++)c2+='<div class="brw" style="--o:'+(r*10)+'">'+koCol(r,rounds[r],nr)+'</div>'}finally{koFilter=kfSave;role=rs}
+    return top(ended()?'Tableau final · résultats':'Tableau final')+'<div class="tv-main tv-komain"><div id="kos-bg" class="tvko"><div class="kos-body"><div class="bz mainonly"><div class="br">'+c2+'</div></div></div></div></div>';
+  }
+  function fitKo(){
+    var kb=bg.querySelector('.tvko');if(!kb)return;var z=kb.querySelector('.bz'),b=kb.querySelector('.br'),body=kb.querySelector('.kos-body');if(!z||!b)return;
+    function ok(kf){kb.style.setProperty('--kf',kf+'px');return b.scrollHeight<=body.clientHeight+1&&b.scrollWidth<=body.clientWidth+1}
+    var lo=7,hi=64;if(ok(lo)){while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}}ok(lo);
+  }
+
+  var SEC=15,idx=0;
+  function draw(){var L=screens();if(idx>=L.length)idx=0;var k=L[idx];bg.innerHTML=k==='rank'?buildRank():k==='ko'?buildKo():build();bg.querySelector('#tv-x').onclick=close;if(k==='ko'){fitKo();setTimeout(fitKo,60)}}
+  function next(){var L=screens();idx=(idx+1)%L.length;draw()}
   function close(){document.removeEventListener('keydown',onk);window.__tvRefresh=null;clearInterval(timer);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function onk(e){if(e.key==='Escape')close()}
   document.body.appendChild(bg);draw();
   document.addEventListener('keydown',onk);
-  timer=setInterval(function(){if(bg.isConnected)draw()},15000);
+  timer=setInterval(function(){if(bg.isConnected)next()},SEC*1000);
+  window.addEventListener('resize',function(){if(bg.isConnected&&bg.querySelector('.tvko'))fitKo()});
   window.__tvRefresh=function(){if(bg.isConnected)draw()};
   try{bg.requestFullscreen&&bg.requestFullscreen().catch(function(){})}catch(e){}
 }
