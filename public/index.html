@@ -986,6 +986,19 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .match .mh .stl:empty{display:none}
 .bz.mainonly .match .mh .ckb{margin-right:.15em;flex:none}
 .bz.mainonly .match .mh label .ckb{margin-left:.1em}
+
+.tcard.tcv{min-height:0;gap:4px!important}.tcard.tcv>div:last-child{padding-top:10px!important}
+
+/* qualité : cartes de match des poules harmonisées avec le tableau final */
+.pc .match{border:1px solid color-mix(in srgb,var(--ink2) 14%,transparent)!important;border-radius:14px!important;background:var(--surface)!important;overflow:hidden;box-shadow:0 1px 3px rgba(40,20,25,.07),0 6px 18px color-mix(in srgb,var(--court) 13%,transparent)}
+.pc .match .mh,.pc .match.done .mh,.pc .match.todo .mh{background:transparent!important;color:var(--ink)!important;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding-top:.35em!important;padding-bottom:.3em!important}
+.pc .match.live .mh{background:transparent!important;color:var(--good)!important}
+.pc .match.live{box-shadow:0 0 0 2px var(--good),0 6px 18px color-mix(in srgb,var(--good) 25%,transparent)}
+.pc .match .mh .stl{background:var(--win);color:var(--good);border-radius:999px;padding:0 .5em}
+.pc .match .mt.win,.pc .match .vrow.win{background:color-mix(in srgb,var(--court) 5%,var(--surface))!important}
+.pc .match .mt+.mt{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+/* qualité : matchs de classement centrés sur téléphone */
+@media (max-width:700px){.bz.clsonly{--kw:min(22em,calc(100vw - 40px))!important}.bz.clsonly .clsboard,.bz.clsonly .cb,.bz.clsonly .cb4 .c58,.bz.clsonly .c58a,.bz.clsonly .c58b,.bz.clsonly .csg{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;gap:1.1em!important;margin:0!important;padding:0!important}.bz.clsonly .clsboard{margin-top:.8em!important;padding-bottom:1em!important}.bz.clsonly .match{margin:0!important}}
 </style>
 
 <div class="wrap">
@@ -1946,7 +1959,7 @@ function seedB(id){return '<span class="seed" title="Rang / tête de série'+(fl
 function nice(t){return String(t).toLowerCase().replace(/(^|[\s\/\-'’(])([a-zà-ÿ])/g,function(x,p,c){return p+c.toUpperCase()})}
 function TT(t){return String(t).replace(/^(Quart|Demi) (\d+)$/,'$1 N°$2')}
 function matchCard(m,short){
-  var PL=m.kind==='pool'?pairLabel:function(id){return nice(pairLabel(id))};
+  var PL=function(id){return nice(pairLabel(id))};
   if(m.bye){var bid=m.a,bv=veilRef(m,m.ia);
     var prow=bv?'<div class="mt veil" data-ref="'+esc(m.ia)+'">'+veilTxt(m.ia)+'</div>':'<div class="mt win" data-ref="'+esc(m.ia)+'">'+(bid?''+seedB(bid)+'<span class="nm">'+esc(PL(bid))+'</span>':'<span class="nm">'+esc(m.la||'—')+'</span>')+'</div>',erow='<div class="mt ph"><span class="nm">Exempt</span></div>';
     return '<div class="match done bye"><div class="mh"><span>Exempt</span><span class="mhr"><span class="stl">Qualifié d\'office</span></span></div>'+(m.pairTop?prow+erow:erow+prow)+'</div>'}
@@ -1958,7 +1971,7 @@ function matchCard(m,short){
     var nm=id?''+seedB(id)+'<span class="nm">'+esc(PL(id))+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
     if(role==='view'){
       var hs=sc!=null&&sc!=='',lose=m.res&&id&&m.res.w&&m.res.w!==id,pp=id&&R.by[id]&&R.by[id].p;
-      var nmv=id?''+seedB(id)+'<span class="nm"><span class="s">'+esc(PL(id))+'</span>'+(pp?'<span class="l"><span>'+esc(pp.a.prenom)+' <b>'+esc(pp.a.nom)+'</b></span><span>'+esc(pp.b.prenom)+' <b>'+esc(pp.b.nom)+'</b></span></span>':'')+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
+      var nmv=id?''+seedB(id)+'<span class="nm"><span class="s">'+esc(PL(id))+'</span>'+(pp?'<span class="l"><span>'+esc(nice(pp.a.prenom||''))+' <b>'+esc(nice(pp.a.nom||''))+'</b></span><span>'+esc(nice(pp.b.prenom||''))+' <b>'+esc(nice(pp.b.nom||''))+'</b></span></span>':'')+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
       return '<div class="mt vrow'+(win?' win':'')+(lose?' lose':'')+(id?'':' ph')+(pop?' pop':'')+'"'+(ref?' data-ref="'+esc(ref)+'"':'')+'><div class="vl">'+nmv+'</div>'+(hs?'<span class="vsc">'+esc(sc)+'</span>':'')+'</div>';
     }
     var dis=!(m.a&&m.b);
@@ -2331,7 +2344,7 @@ function presentPoules(){
   var bg=document.createElement('div');bg.id='prs-bg';
   var cards=R.pool.map(function(P,gi){
     var rows=P.ids.map(function(id,kk){var p=R.by[id],q=p.p;
-      return '<div class="prs-pair"><span class="prs-n">'+(kk+1)+'</span><span class="prs-names"><span class="prs-fit"><b>'+esc((q.a.prenom||'')+' '+(q.a.nom||'—'))+'</b><small>'+esc(q.a.classement||'')+'</small> <i>/</i> <b>'+esc((q.b.prenom||'')+' '+(q.b.nom||'—'))+'</b><small>'+esc(q.b.classement||'')+'</small></span></span><span class="prs-seed">'+seedTag(id)+'</span></div>'}).join('');
+      return '<div class="prs-pair"><span class="prs-n">'+(kk+1)+'</span><span class="prs-names"><span class="prs-fit"><b>'+esc(nice((q.a.prenom||'')+' '+(q.a.nom||'—')))+'</b><small>'+esc(q.a.classement||'')+'</small> <i>/</i> <b>'+esc(nice((q.b.prenom||'')+' '+(q.b.nom||'—')))+'</b><small>'+esc(q.b.classement||'')+'</small></span></span><span class="prs-seed">'+seedTag(id)+'</span></div>'}).join('');
     return '<section class="prs-card"><h2>Poule '+(gi+1)+'</h2>'+rows+'</section>'}).join('');
   bg.innerHTML='<div class="prs-top"><div class="prs-title">'+esc(tName())+' · Les poules</div><button type="button" class="btn" id="prs-x">✕ Fermer</button></div><div class="prs-grid">'+cards+'</div>';
   document.body.appendChild(bg);
@@ -2397,7 +2410,7 @@ function presentRank(only){
   var old=document.getElementById('rks-bg');if(old)old.remove();
   var bg=document.createElement('div');bg.id='rks-bg';
   var mode=0,auto=true,timer=null,SEC=15;
-  function nmOf(id,side){if(!id)return '—';var sd='<span class="seed">'+seedTag(id)+'</span>',n=(flFav(id)?'<span class="rkst" title="Équipe suivie">★</span>':'')+esc(pairLabel(id));return side==='b'?sd+n:n+sd}
+  function nmOf(id,side){if(!id)return '—';var sd='<span class="seed">'+seedTag(id)+'</span>',n=(flFav(id)?'<span class="rkst" title="Équipe suivie">★</span>':'')+esc(nice(pairLabel(id)));return side==='b'?sd+n:n+sd}
   function timeOf(m){var st=S.starts[m.id];if(st)return '<b>'+hm(st)+'</b>';return m.time?esc(m.time):''}
   function durOf(m){return S.starts[m.id]?durText(m.id):''}
   function screenPoules(){
@@ -2456,7 +2469,7 @@ function presentLive(){
   var old=document.getElementById('rks-bg');if(old)old.remove();
   var bg=document.createElement('div');bg.id='rks-bg';
   var mode=0,auto=true,timer=null,SEC=15;
-  function nmOf(id,side){if(!id)return '—';var sd='<span class="seed">'+seedTag(id)+'</span>',n=(flFav(id)?'<span class="rkst" title="Équipe suivie">★</span>':'')+esc(pairLabel(id));return side==='b'?sd+n:n+sd}
+  function nmOf(id,side){if(!id)return '—';var sd='<span class="seed">'+seedTag(id)+'</span>',n=(flFav(id)?'<span class="rkst" title="Équipe suivie">★</span>':'')+esc(nice(pairLabel(id)));return side==='b'?sd+n:n+sd}
   function timeOf(m){var st=S.starts[m.id];if(st)return '<b>'+hm(st)+'</b>';return m.time?esc(m.time):''}
   function durOf(m){return S.starts[m.id]?durText(m.id):''}
   function liveList(){
@@ -2521,7 +2534,7 @@ function viewPoules(){
   R.pool.forEach(function(P,gi){
     out+='<section class="card pc'+(gi===PG_SEL?' pcsel':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h3>Poule '+(gi+1)+'</h3>'+(role!=='view'?'<span class="pcn">Arrivées '+P.ids.filter(function(i){return S.present&&S.present[presKey(R.by[i].p)]}).length+'/'+P.ids.length+'</span>':'')+(P.done?'<span class="pill ok">Terminée</span>':'<span class="pill">En cours</span>')+'</div><div style="margin:.25em 0">';
     P.ids.forEach(function(id,kk){var p=R.by[id];
-      out+='<div class="pairline">'+(role!=='view'?'<input type="checkbox" class="pres" data-pres="'+esc(presKey(p.p))+'" data-fk="pres-'+esc(id)+'" title="Équipe arrivée"'+(S.present&&S.present[presKey(p.p)]?' checked':'')+' aria-label="Équipe arrivée">':'')+'<span class="pos">'+(kk+1)+'</span><span class="nm"><b>'+esc(p.p.a.nom||'—')+' <span class="rk">('+esc(p.p.a.classement||'—')+')</span> / '+esc(p.p.b.nom||'—')+' <span class="rk">('+esc(p.p.b.classement||'—')+')</span></b></span><span class="pw" title="Poids de paire">'+p.w+'</span><span class="seed">'+seedTag(id)+'</span></div>'});
+      out+='<div class="pairline">'+(role!=='view'?'<input type="checkbox" class="pres" data-pres="'+esc(presKey(p.p))+'" data-fk="pres-'+esc(id)+'" title="Équipe arrivée"'+(S.present&&S.present[presKey(p.p)]?' checked':'')+' aria-label="Équipe arrivée">':'')+'<span class="pos">'+(kk+1)+'</span><span class="nm"><b>'+esc(nice(p.p.a.nom||'—'))+' <span class="rk">('+esc(p.p.a.classement||'—')+')</span> / '+esc(nice(p.p.b.nom||'—'))+' <span class="rk">('+esc(p.p.b.classement||'—')+')</span></b></span><span class="pw" title="Poids de paire">'+p.w+'</span><span class="seed">'+seedTag(id)+'</span></div>'});
     out+='</div>';
     var x=est[gi],estHtml;
     if(P.done){var ends=P.ms.map(function(m){return S.ends[m.id]}).filter(Boolean);estHtml='<div class="est ok">Poule terminée'+(ends.length?' à '+hm(Math.max.apply(null,ends)):'')+'</div>'}
@@ -2531,12 +2544,12 @@ function viewPoules(){
     if(!gh)out+='<div class="stack">'+P.ms.map(function(m){
       if(role==='view')return matchCard(m,true);
       var ttl=(/match\s+(\S+)/i.exec(m.title||'')||[0,''])[1];ttl=ttl?'Match '+ttl:(m.title||'Match');
-      if(HG.m[m.id]){var sc0=m.a&&m.b?scoreOf(m.id):null,dn=!!(S.ends[m.id]||sc0);return '<div class="match mcx'+(dn?' done':'')+'"><div class="mh"><span>'+esc(ttl)+' · '+esc(m.a?pairLabel(m.a):(m.la||'À déterminer'))+' – '+esc(m.b?pairLabel(m.b):(m.lb||'À déterminer'))+'</span><span class="mhr">'+(sc0?'<span class="stl">'+sc0[0]+' – '+sc0[1]+'</span>':'')+'<button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">▾</button></span></div></div>'}
+      if(HG.m[m.id]){var sc0=m.a&&m.b?scoreOf(m.id):null,dn=!!(S.ends[m.id]||sc0);return '<div class="match mcx'+(dn?' done':'')+'"><div class="mh"><span>'+esc(ttl)+' · '+esc(m.a?nice(pairLabel(m.a)):(m.la||'À déterminer'))+' – '+esc(m.b?nice(pairLabel(m.b)):(m.lb||'À déterminer'))+'</span><span class="mhr">'+(sc0?'<span class="stl">'+sc0[0]+' – '+sc0[1]+'</span>':'')+'<button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">▾</button></span></div></div>'}
       return matchCard(m,true).replace('<span class="mhr">','<span class="mhr"><button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Masquer ce match" aria-label="Masquer ce match">▴</button>')}).join('')+'</div>';
     out+='<div class="scroll" style="margin-top:6px"><table class="stand"><thead><tr><th></th><th>Classement</th><th class="num" title="Victoires">V</th><th class="num" title="Défaites">D</th><th class="num" title="Jeux gagnés">JG</th><th class="num" title="Jeux perdus">JP</th><th class="num">Diff</th></tr></thead><tbody>'+
       P.rows.map(function(r,kk){
         var q=kk<R.k,b=R.r>0&&kk===R.k;
-        return '<tr'+(P.done&&q?' class="qg" style="font-weight:600"':'')+'><td class="num">'+(kk+1)+'</td><td>'+esc(pairLabel(r.id))+(P.done&&b?' <span class="pill" title="Qualifié seulement parmi les meilleurs '+tierName(R.k+1)+'">M'+tierName(R.k+1)+'</span>':'')+'</td><td class="num">'+r.w+'</td><td class="num">'+r.l+'</td><td class="num">'+r.pf+'</td><td class="num">'+r.pa+'</td><td class="num"><b>'+(r.pf-r.pa>0?'+':'')+(r.pf-r.pa)+'</b></td></tr>'}).join('')+'</tbody></table></div></section>';
+        return '<tr'+(P.done&&q?' class="qg" style="font-weight:600"':'')+'><td class="num">'+(kk+1)+'</td><td>'+esc(nice(pairLabel(r.id)))+(P.done&&b?' <span class="pill" title="Qualifié seulement parmi les meilleurs '+tierName(R.k+1)+'">M'+tierName(R.k+1)+'</span>':'')+'</td><td class="num">'+r.w+'</td><td class="num">'+r.l+'</td><td class="num">'+r.pf+'</td><td class="num">'+r.pa+'</td><td class="num"><b>'+(r.pf-r.pa>0?'+':'')+(r.pf-r.pa)+'</b></td></tr>'}).join('')+'</tbody></table></div></section>';
   });
   return out+'</div>';
 }
@@ -2989,7 +3002,7 @@ function renderHome(){
     var mineT=!EDIT||isMine(e);
     var jh=((e.ja||(EDIT&&!mineT))?'<span class="sub" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;min-width:0;margin-top:2px"><b class="jachip" style="color:#000;background:'+jaColor(e.ja||e.ownerName||'')+';padding:4px 14px;border-radius:999px;display:inline-block;font-size:14px">'+esc(e.ja||e.ownerName||'')+'</b>'+(EDIT&&whoAmI()&&whoAmI().role==='admin'&&e.owner&&e.owner!=='admin'?'<span class="jaacc">accès : '+esc(e.ownerName||e.owner)+'</span>':'')+'</span>':'');
     var isAdm=EDIT&&whoAmI()&&whoAmI().role==='admin',eye=isAdm?'<button type="button" class="eyeb'+(e.hidden?' off':'')+'" data-act="t-hide" data-id="'+e.id+'" title="'+(e.hidden?'Masqué pour les autres utilisateurs : cliquer pour afficher':'Visible par tous : cliquer pour masquer aux autres utilisateurs')+'" aria-label="'+(e.hidden?'Afficher ce tournoi':'Masquer ce tournoi')+'">'+(e.hidden?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>')+'</button>':'';
-    out+='<div class="card tcard'+(e.hidden?' tmask':'')+'" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><h3 style="margin:0">'+esc(e.name)+'</h3>'+eye+'</div>'+(e.hidden?'<div class="sub"><b>🚫 Masqué aux juges-arbitres et aux spectateurs</b></div>':'')+'<div class="sub">'+esc(fmtDateShort(e.date))+' · '+e.n+' paire'+(e.n>1?'s':'')+(e.drawn?' · tableau tiré':'')+'</div>'+(e.live?(e.ended?'<div><span class="sub"><b>✔ Tournoi terminé</b></span></div>':'<div><span class="tlive"><i></i>EN DIRECT · depuis '+(function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})(new Date(e.live))+'</span></div>'):'');
+    out+='<div class="card tcard'+(EDIT?'':' tcv')+(e.hidden?' tmask':'')+'" style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><h3 style="margin:0">'+esc(e.name)+'</h3>'+eye+'</div>'+(e.hidden?'<div class="sub"><b>🚫 Masqué aux juges-arbitres et aux spectateurs</b></div>':'')+'<div class="sub">'+esc(fmtDateShort(e.date))+' · '+e.n+' paire'+(e.n>1?'s':'')+(e.drawn?' · tableau tiré':'')+'</div>'+(e.live?(e.ended?'<div><span class="sub"><b>✔ Tournoi terminé</b></span></div>':'<div><span class="tlive"><i></i>EN DIRECT · depuis '+(function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)})(new Date(e.live))+'</span></div>'):'');
     if(confirmDel===e.id)out+='<div class="notice bad" style="margin:6px 0 0"><b>Supprimer ce tournoi définitivement ?</b> <button class="btn sm danger" data-act="t-del-yes" data-id="'+e.id+'">Oui, supprimer</button> <button class="btn sm" data-act="t-del-no">Annuler</button></div>';
     else if(!EDIT)out+='<div style="display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px">'+jh.replace('justify-content:flex-end','justify-content:flex-start').replace('margin-top:2px','margin-top:0')+'<button class="btn primary" data-act="t-open" data-id="'+e.id+'" style="min-height:36px;padding:6px 22px;font-size:13px;margin-left:auto;flex:none">Voir</button></div>';
     else out+='<div class="tbtns"><button class="btn primary" data-act="t-open" data-id="'+e.id+'">'+(EDIT&&mineT?'Ouvrir':'Voir')+'</button>'+(EDIT?'<button class="btn" data-act="t-dup" data-id="'+e.id+'">Dupliquer</button>'+(EDIT&&whoAmI()&&whoAmI().role==='admin'?'<button class="btn" data-act="t-assign" data-id="'+e.id+'">Attribuer</button>':'')+(mineT?'<button class="btn danger" data-act="t-del" data-id="'+e.id+'">Supprimer</button>':''):'')+'</div>'+jh;
