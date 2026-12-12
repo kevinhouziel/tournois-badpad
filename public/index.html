@@ -320,7 +320,7 @@ tr.pairsep td{border-top:2px solid var(--ink2)}
 .dur{font-variant-numeric:tabular-nums}
 .mhr{display:inline-flex;gap:6px;align-items:center}
 .mh select.ter,td select.ter{width:auto;min-width:0;padding:0 2px;font:600 12px var(--f-head);background:var(--surface);border:1px solid var(--line);border-radius:4px;color:var(--ink);text-transform:uppercase}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:10px}
 .br{display:flex;gap:28px;padding:4px 0 8px;align-items:stretch}
 .brc{display:flex;flex-direction:column;flex:1 1 0;min-width:210px}
 .brc>h3{color:var(--surface);background:var(--court);font-size:15px;text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:5px 8px;border-radius:4px;margin-bottom:8px}
@@ -384,7 +384,7 @@ body.ro #view .prv label,body.ro #view .prv input.pr{pointer-events:auto}
 .hide-sm{}
 @media (max-width:640px){.brand h1{font-size:24px}.hide-sm{display:none}}
 @media (prefers-reduced-motion:no-preference){.btn{transition:border-color .15s}}
-.pc{padding:.4em .55em;font-size:calc(clamp(11px,.96vw,18px) * var(--pfit,1));display:flex;flex-direction:column}
+.pc{padding:.5em .65em;font-size:calc(clamp(12px,1.04vw,20px) * var(--pfit,1));display:flex;flex-direction:column}
 .pc .est{margin:.25em 0;padding:.2em .5em}
 .pc .stack{gap:.25em}
 .pc .stand{margin-top:.2em}
@@ -2240,9 +2240,9 @@ function qrMini(px){
 var PG_SEL=0;
 function pgChips(n){if(n<2)return '';if(PG_SEL>=n)PG_SEL=0;var h='<div class="pchips">';for(var i=0;i<n;i++)h+='<button type="button" class="btn'+(i===PG_SEL?' primary':'')+'" data-act="pg-sel" data-v="'+i+'">Poule '+(i+1)+'</button>';return h+'</div>'}
 function presKey(p){return ((p.a.nom||'')+'/'+(p.b.nom||'')).toLowerCase().replace(/\s+/g,' ').trim()}
-var PGH=(function(){try{return JSON.parse(localStorage.getItem('padel-pgh')||'{}')||{}}catch(e){return{}}})();
+var PGH={};
 function pghGet(){var o=PGH[cur]=PGH[cur]||{};o.g=o.g||{};o.m=o.m||{};return o}
-function pghSave(){try{localStorage.setItem('padel-pgh',JSON.stringify(PGH))}catch(e){}}
+function pghSave(){}
 function viewPoules(){
   if(!R.ok) return needOk();
   var out='<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><div style="flex:3 1 200px;min-width:0"><h2 style="font-size:18px;display:inline;margin-right:.3em">Poules</h2><span class="npm" style="margin-right:.6em">· '+R.N+' paire'+(R.N>1?'s':'')+'</span><span class="sub" style="font-size:12px">'+(allLast?'<b style="color:var(--cin)">Fin estimée de toutes les poules : '+fmtTime(lastAll)+'.</b> ':'')+(R.manual?'<b>Tirage modifié à la main.</b> ':'')+'</span></div>'+
@@ -2652,7 +2652,7 @@ function fitBracket(zz,cap,floor){
 function fitPoules(){
   var g=document.querySelector('.pgrid');if(!g)return;
   g.style.setProperty('--pfit','1');
-  if(window.innerWidth<900)return;
+  return;
   for(var i=0;i<3;i++){
     var cs=g.querySelectorAll('.pc'),h=0;cs.forEach(function(c){h=Math.max(h,c.getBoundingClientRect().height)});
     var gr=g.getBoundingClientRect(),trail=document.documentElement.scrollHeight-(gr.bottom+window.scrollY);var avail=window.innerHeight-gr.top-trail-6;
