@@ -674,7 +674,7 @@ body.ro #subttl{text-align:center;font-size:1.05em}
 body.ro .tools{justify-content:flex-end}
 body.ro nav.tabs{justify-content:center}
 body.ro .tools .btn:not([data-act=home]),body.ro .tools label,body.ro .tools input{display:none!important}
-body.ro #view [data-act]:not([data-act=home-tab]):not([data-act=t-open]):not([data-act=ko-filter]):not([data-act=pg-sel]):not(.pr):not(.chx),body.ro #view [data-step],body.ro #view .dh,body.ro #view .notice button{display:none!important}
+body.ro #view [data-act]:not([data-act=home-tab]):not([data-act=t-open]):not([data-act=ko-filter]):not([data-act=ko-go]):not([data-act=pg-sel]):not(.pr):not(.chx),body.ro #view [data-step],body.ro #view .dh,body.ro #view .notice button{display:none!important}
 body.ro #view label{pointer-events:none}
 body.ro #view input:not(.eqq),body.ro #view select,body.ro #view textarea,body.ro #view [data-drag],body.ro #view [data-pdrag]{pointer-events:none}
 .podium tr.medal td{font-weight:600}
@@ -953,15 +953,12 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.clsonly .vrow .nm .s{display:inline}.bz.clsonly .vrow .nm .l{display:none}
 
 /* tableau final : boutons de tour (téléphone) */
-.kobtns{display:flex;gap:8px;margin:.2em 0 .8em;flex-wrap:wrap}
-.kob{font:700 .85em var(--f-head,inherit);border:1.5px solid var(--court);background:var(--surface);color:var(--court);border-radius:999px;padding:.45em 1.3em;cursor:pointer}
-.kob.on{background:var(--court);color:#fff}
+.kobtns{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+.bz.mainonly .kobtns .btn{font-size:14px;padding:9px 14px;font-weight:700;flex:0 0 auto;white-space:nowrap}
 @media (max-width:900px){
 .bz.mainonly:not(.clsonly){font-size:15px!important;--kw:min(22em,calc(100vw - 36px))}
-.bz.mainonly:not(.clsonly) .kobtns{display:flex;gap:8px;justify-content:center;margin:.6em 0 .8em;position:sticky;top:0;z-index:5;padding:.4em 0;background:var(--bg,#fffaf3)}
+.bz.mainonly:not(.clsonly) .kobtns .btn{flex:1 0 auto}
 .bz.mainonly:not(.clsonly)>.row>div:last-child{flex:1 1 100%!important;justify-content:flex-start!important;max-width:100%}
-.kob{font:700 1em var(--f-head,inherit);border:1.5px solid var(--court);background:var(--surface);color:var(--court);border-radius:999px;padding:.5em 1.3em;cursor:pointer}
-.kob.on{background:var(--court);color:#fff}
 .bz.mainonly:not(.clsonly) .scroll{width:100vw;max-width:none!important;margin-left:calc(50% - 50vw);margin-right:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:0;overscroll-behavior-x:contain}
 .bz.mainonly:not(.clsonly) .scroll .br{display:flex;flex-direction:row!important;flex-wrap:nowrap!important;min-width:0!important;width:max-content;gap:0!important;padding:0!important;justify-content:flex-start!important;align-items:flex-start!important;min-height:0}
 .bz.mainonly:not(.clsonly) .scroll .br>.brw{flex:0 0 100vw;width:100vw;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;box-sizing:border-box}
@@ -2570,7 +2567,7 @@ function viewTableau(part){
   var hid=function(k){return koFilter!==null&&koFilter!==k&&koFilter<nr?';display:none':''};
   for(r=0;r<nr;r++)cols+='<div class="brw" style="--o:'+(r*10)+hid(nr-1-r)+'">'+koCol(r,rounds[r],nr)+'</div>';
   if(!onlyCls&&R.prelim&&R.prelim.length)out+='<div class="card" style="margin-bottom:10px"><h3>Tour de barrage (qualifiés des poules)</h3><div class="row" style="gap:10px;margin-top:8px">'+R.prelim.map(function(m){return '<div style="flex:1 1 260px">'+matchCard(m)+'</div>'}).join('')+'</div></div>';
-  if(!onlyCls&&nr>1){out+='<div class="kobtns" role="tablist">';for(r=0;r<nr;r++){var kn=rounds[r].length;out+='<button type="button" class="kob'+(koFilter===nr-1-r?' on':'')+'" role="tab" data-act="ko-go" data-r="'+r+'" data-k="'+(nr-1-r)+'">'+(kn===1?'Finale':kn===2?'Demi':kn===4?'Quart':kn===8?'Huitième':'1/'+kn)+'</button>'}out+='</div>'}
+  if(!onlyCls&&nr>1){out+='<div class="pchips kobtns" role="tablist">';for(r=0;r<nr;r++){var kn=rounds[r].length;out+='<button type="button" class="btn kob'+(koFilter===nr-1-r?' primary on':'')+'" role="tab" data-act="ko-go" data-r="'+r+'" data-k="'+(nr-1-r)+'">'+(kn===1?'Finale':kn===2?'Demi':kn===4?'Quart':kn===8?'Huitième':'1/'+kn)+'</button>'}out+='</div>'}
   if(!onlyCls)out+='<div class="scroll"><div class="br'+(koFilter!==null?' kof kof1':'')+'" style="'+(koFilter!==null?'':'min-width:'+(nr*250)+'px')+'">'+cols+'</div></div>';
   var secs=R.sections.filter(function(s){return s.start>1});
   if(secs.length&&onlyCls){
@@ -2912,7 +2909,7 @@ function render(){
 /* tableau final, téléphone : un tour par page, boutons Quart / Demi / Finale, balayage */
 function koPhone(){return window.matchMedia&&window.matchMedia('(max-width:900px)').matches}
 function koScroller(){return document.querySelector('#view .bz.mainonly:not(.clsonly) .scroll')}
-function koMark(){if(!koPhone())return;var b=document.querySelectorAll('#view .kobtns .kob');for(var i=0;i<b.length;i++){var on=i===koPage;b[i].classList.toggle('on',on);b[i].setAttribute('aria-selected',on)}}
+function koMark(){if(!koPhone())return;var b=document.querySelectorAll('#view .kobtns .kob');for(var i=0;i<b.length;i++){var on=i===koPage;b[i].classList.toggle('on',on);b[i].classList.toggle('primary',on);b[i].setAttribute('aria-selected',on)}}
 function koGo(r,smooth){var sc=koScroller();if(!sc)return;koPage=r;koMark();sc.scrollTo({left:r*sc.clientWidth,behavior:smooth?'smooth':'auto'})}
 function koSync(){
   var sc=koScroller();if(!sc||!R.ok||!R.mainRounds)return;
