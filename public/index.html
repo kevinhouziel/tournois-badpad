@@ -970,6 +970,18 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly:not(.clsonly) .scroll .unit{padding:.5em 0}
 .bz.mainonly:not(.clsonly) .scroll .pairbox{display:flex;flex-direction:column;gap:.2em}
 }
+
+/* vainqueurs et scores gagnants en bordeaux (tableau final + consolante) */
+.bz.mainonly .match .mt.win,.bz.mainonly .match .vrow.win{color:var(--cin)}
+.bz.mainonly .match .mt.win .nm,.bz.mainonly .match .vrow.win .nm,.bz.mainonly .match .vrow.win .nm b,.bz.mainonly .match .vrow.win .nm .s{color:var(--cin)!important}
+.bz.mainonly .match .vrow.win .vsc,.bz.mainonly .match .mt.win input.sc{background:var(--court-soft);border-color:transparent;color:var(--cin)}
+.bz.mainonly .match .mt.win .seed,.bz.mainonly .match .vrow.win .seed{background:var(--court-soft);color:var(--cin)}
+@media (max-width:900px){
+.bz.mainonly:not(.clsonly) .scroll .br{align-items:stretch!important}
+.bz.mainonly:not(.clsonly) .scroll .br>.brw{align-items:stretch}
+.bz.mainonly:not(.clsonly) .scroll .br>.brw>.brc{align-self:stretch}
+.bz.mainonly:not(.clsonly) .scroll .brc .body{flex:1 1 auto}
+}
 </style>
 
 <div class="wrap">
