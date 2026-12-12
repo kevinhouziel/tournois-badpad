@@ -1083,6 +1083,10 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .tinfo .jachip{grid-column:2;grid-row:2;justify-self:start}
 .tcard .btn.primary.tvoir[data-act=t-open]{width:52px!important;height:56px!important;min-height:0!important;padding:0!important;border-radius:12px!important;border:0!important;background:color-mix(in srgb,var(--cat,var(--court)) 14%,var(--surface))!important;color:var(--cat,var(--cin))!important;font:800 17px/1 var(--f-head)!important;letter-spacing:.02em;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
 .tvoir:hover{background:color-mix(in srgb,var(--cat,var(--court)) 24%,var(--surface))!important}
+
+/* planning : séparations d'horaire en gris */
+#plantbl.plx tr.slotrow td{background:#6f696b!important}
+@media (max-width:700px){#plantbl.plx tr.slotrow{background:#6f696b!important}}
 </style>
 
 <div class="wrap">
@@ -1445,7 +1449,7 @@ function startSync(){
     }).catch(function(){setSync('off')});
   }catch(e){setSync('off')}
 }
-function setStatus(t){var el=document.getElementById('status'); if(el) el.textContent=t}
+function setStatus(t){var el=document.getElementById('status'); if(el) el.textContent=/^Enregistré/.test(String(t||''))?'':t}
 
 /* ---------- utilitaires ---------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
