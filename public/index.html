@@ -891,8 +891,8 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .unit{padding:.5em 0}
 
 /* taille de carte fixe et uniforme */
-.bz.mainonly{--kw:18.5em}
-.bz.mainonly.kjudge{--kw:22.5em;font-size:clamp(10px,min(1.05vw,calc((100vh - 250px)/29)),20px)}
+.bz.mainonly{--kw:17em}
+.bz.mainonly.kjudge{--kw:20em;font-size:clamp(10px,min(1.05vw,calc((100vh - 250px)/29)),20px)}
 .bz.mainonly.kjudge.kdense{font-size:clamp(9px,min(.9vw,calc((100vh - 250px)/50)),16px)}
 .bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{flex:0 0 var(--kw);width:var(--kw);min-width:var(--kw);max-width:var(--kw)}
 .bz.mainonly .br .brc .match{width:100%;min-width:0;max-width:none}
@@ -927,6 +927,15 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .match .mt{padding:.5em .7em!important;gap:.5em!important}
 .bz.mainonly .match .mh,.bz.mainonly .match.done .mh,.bz.mainonly .match.live .mh,.bz.mainonly .match.todo .mh{padding:.65em .7em .15em}
 .bz.mainonly .match .scg,.bz.mainonly .match .vrow .vsc{margin-left:.6em}
+
+/* encore plus condensé + halo léger derrière chaque carte */
+.bz.mainonly .br{gap:2em}
+.bz.mainonly .unit.sl::before{left:-1em;width:1em}.bz.mainonly .unit.sr::after{right:-1em;width:1em}.bz.mainonly .pairbox.bl::after{right:-1em}
+.bz.mainonly .match .mt{padding:.42em .6em!important;gap:.4em!important}
+.bz.mainonly .match .mh,.bz.mainonly .match.done .mh,.bz.mainonly .match.live .mh,.bz.mainonly .match.todo .mh{padding:.55em .6em .1em;gap:.4em}
+.bz.mainonly .match .scg,.bz.mainonly .match .vrow .vsc{margin-left:.45em}
+.bz.mainonly .br .brc .match{box-shadow:0 2px 5px rgba(40,20,25,.10),0 8px 24px color-mix(in srgb,var(--court) 22%,transparent)}
+.bz.mainonly .match.live{box-shadow:0 0 0 2px var(--good),0 8px 24px color-mix(in srgb,var(--good) 28%,transparent)}
 </style>
 
 <div class="wrap">
