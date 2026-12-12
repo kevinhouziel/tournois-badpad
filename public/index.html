@@ -979,6 +979,13 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly:not(.clsonly) .scroll .br>.brw>.brc{align-self:stretch}
 .bz.mainonly:not(.clsonly) .scroll .brc .body{flex:1 1 auto}
 }
+
+/* tableau final : noms courts « Nom1 / Nom2 » sur une ligne, coche avant le titre */
+.bz.mainonly:not(.clsonly) .vrow .nm .s{display:inline!important}
+.bz.mainonly:not(.clsonly) .vrow .nm .l{display:none!important}
+.bz.mainonly .match .mh .stl:empty{display:none}
+.bz.mainonly .match .mh .ckb{margin-right:.15em;flex:none}
+.bz.mainonly .match .mh label .ckb{margin-left:.1em}
 </style>
 
 <div class="wrap">
@@ -1960,13 +1967,14 @@ function matchCard(m,short){
       'data-sc="'+esc(m.id)+'" data-side="'+key+'" data-fk="sc-'+esc(m.id)+key+'" aria-label="Jeux '+esc(id?PL(id):label||'')+'" value="'+esc(sc==null?'':sc)+'">'+stp(1,'+')+'</span></div>';
   }
   var done=!!m.res,live=!done&&!!S.starts[m.id];
+  var ck=(done&&m.kind!=='pool')?'<span class="stl ckb">✓</span>':'';
   var stc=done?'done':live?'live':'todo';
   if(role==='view'){
     var tv=S.terrains[m.id]||'';
-    return '<div class="match '+stc+' vw"><div class="mh"><span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span><span class="mhr">'+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+'<span class="stl">'+(done?(m.kind==='pool'?'✓ Terminé':'✓'):live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
+    return '<div class="match '+stc+' vw"><div class="mh">'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span><span class="mhr">'+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+'<span class="stl">'+(done?(m.kind==='pool'?'✓ Terminé':''):live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
       side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
   }
-  return '<div class="match '+stc+'"><div class="mh"><label><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+(m.a&&m.b?'':'disabled ')+'aria-label="Match commencé"><span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span></label><span class="mhr">'+terSelect(m.id)+'<span class="stl">'+(done?(m.kind==='pool'?'✓ Terminé':'✓'):live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
+  return '<div class="match '+stc+'"><div class="mh"><label><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+(m.a&&m.b?'':'disabled ')+'aria-label="Match commencé">'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span></label><span class="mhr">'+terSelect(m.id)+'<span class="stl">'+(done?(m.kind==='pool'?'✓ Terminé':''):live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
     side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
 }
 function opt(v,cur,label){return '<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(label==null?v:label)+'</option>'}
