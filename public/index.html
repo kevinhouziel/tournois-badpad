@@ -1140,12 +1140,12 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .match.mcx .mh{text-transform:none;letter-spacing:0}
 
 /* ▶ à la place de la coche */
-.vplay,.mcplay{display:inline-block;flex:none;width:0;height:0;border-style:solid;border-width:.42em 0 .42em .7em;border-color:transparent transparent transparent var(--good);margin-right:.35em;vertical-align:middle;background:none;padding:0}
+.vplay,.mcplay{display:inline-block;flex:none;width:0;height:0;border-style:solid;border-width:.42em 0 .42em .7em;border-color:transparent transparent transparent var(--court);margin-right:.35em;vertical-align:middle;background:none;padding:0}
 .mcplay{cursor:pointer;border-left-color:var(--good);border-top-width:.5em;border-bottom-width:.5em;border-left-width:.85em;margin-right:.45em}
-.vplay:not(.dn){border-left-color:var(--good)}
+.vplay:not(.dn){border-left-color:var(--court)}
 
 .pc .match .mh input[type=checkbox][data-start]{-webkit-appearance:none;appearance:none;width:0!important;height:0!important;min-width:0;padding:0;margin:0 .45em 0 .1em;border-style:solid;border-width:.5em 0 .5em .85em;border-color:transparent transparent transparent color-mix(in srgb,var(--ink2) 55%,transparent);background:none!important;border-radius:0;cursor:pointer;outline:0}
-.pc .match .mh input[type=checkbox][data-start]:checked{border-left-color:var(--good)}
+.pc .match .mh input[type=checkbox][data-start]:checked{border-left-color:var(--court)}
 .pc .match .mh input[type=checkbox][data-start]:disabled{opacity:.35;cursor:default}
 
 /* match terminé : coche à la place du ▶ */
@@ -1321,7 +1321,8 @@ document.addEventListener('click',function(e){if(!d.contains(e.target))d.classLi
 if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
 })();
 </script>
-<script src="shim.js"></script><script>
+<script src="shim.js"></script>
+<script>
 (function(){
 'use strict';
 var KEY='tableaux-padel-v1';
@@ -2812,8 +2813,16 @@ function presentTv(){
   function isDone(m){return !!(m.res||S.ends[m.id])}
   function build(){
     var L=(R.list||[]),nC=Math.max(5,toInt(S.meta.courts,5)),cells='';
-    for(var c=1;c<=nC;c++){
-      var T='T'+c,on=L.filter(function(m){return S.terrains[m.id]===T}),live=on.filter(function(m){return S.starts[m.id]&&!isDone(m)}).sort(function(a,b){return S.starts[b.id]-S.starts[a.id]})[0];
+    var isLive=function(m){return m.a&&m.b&&S.starts[m.id]&&!isDone(m)};
+    var liveAll=L.filter(isLive).sort(function(a,b){return S.starts[a.id]-S.starts[b.id]});
+    var tOf=function(m){var t=S.terrains[m.id];return /^T\d+$/.test(t||'')?+t.slice(1):0};
+    var byC={},loose=[];
+    liveAll.forEach(function(m){var k=tOf(m);if(k&&!byC[k])byC[k]=m;else loose.push(m)});
+    var extra=[];
+    loose.forEach(function(m){var f=0;for(var c2=1;c2<=nC;c2++){if(!byC[c2]){f=c2;break}}if(f)byC[f]=m;else extra.push(m)});
+    var nTot=nC+extra.length;
+    for(var c=1;c<=nTot;c++){
+      var isX=c>nC,T='T'+c,on=isX?[]:L.filter(function(m){return S.terrains[m.id]===T}),live=isX?extra[c-nC-1]:byC[c];
       var last=live?null:on.filter(function(m){return isDone(m)&&S.ends[m.id]&&Date.now()-S.ends[m.id]<20*60000}).sort(function(a,b){return (S.ends[b.id]||0)-(S.ends[a.id]||0)})[0];
       var m=live||last,st=live?'<span class="tv-st live">En cours</span>':last?'<span class="tv-st done">Terminé</span>':'<span class="tv-st free">Libre</span>';
       var body='';
@@ -2822,14 +2831,14 @@ function presentTv(){
           '<div class="tv-t'+(wa?' w':wb?' l':'')+'"><span>'+nm(m.a,m.la)+'</span><b>'+(sc?sc[0]:'')+'</b></div>'+
           '<div class="tv-t'+(wb?' w':wa?' l':'')+'"><span>'+nm(m.b,m.lb)+'</span><b>'+(sc?sc[1]:'')+'</b></div>'}
       else body='<div class="tv-empty">Aucun match sur ce terrain</div>';
-      cells+='<section class="tv-c'+(live?' live':'')+'"><div class="tv-ch"><span class="tv-cn">TERRAIN '+c+'</span>'+st+'</div>'+body+'</section>';
+      cells+='<section class="tv-c'+(live?' live':'')+'"><div class="tv-ch"><span class="tv-cn">'+(live&&!tOf(live)?'TERRAIN ?':'TERRAIN '+(isX?'?':c))+'</span>'+st+'</div>'+body+'</section>';
     }
     var qr=qrMini(150);
     cells+='<section class="tv-c tv-qr">'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
     var by={};L.forEach(function(m){by[m.id]=m});
     var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)}).slice(0,6);
     var nxt=nx.map(function(m){return '<div class="tv-n"><span class="tv-nt">'+esc(m.time||'')+'</span><div><div class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div></div>'}).join('')||'<div class="tv-empty">Plus aucun match à venir</div>';
-    var nC2=nC+1,cols=nC2<=6?3:nC2<=8?4:5;
+    var nC2=nTot+1,cols=nC2<=6?3:nC2<=8?4:5;
     return top('Terrains en direct')+'<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+'</aside></div>';
   }
   function top(sub){return '<div class="tv-top"><img src="'+((document.querySelector('.logo img')||{}).src||'')+'" alt="" class="tv-logo"><div class="tv-tt"><div class="tv-name">'+esc(tName())+'</div><div class="tv-ph">'+sub+'</div></div>'+(ended()?'<span class="tv-live tv-end">TERMINÉ</span>':'<span class="tv-live"><i></i>EN DIRECT</span>')+'<span class="tv-clock">'+hm(Date.now())+'</span><button type="button" class="tv-x" id="tv-x" aria-label="Fermer">✕</button></div><div class="tv-prog"><i style="animation-duration:'+SEC+'s"></i></div>'}
