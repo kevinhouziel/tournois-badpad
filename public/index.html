@@ -762,7 +762,7 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 #kos-bg .bz.mainonly .match .vrow .vsc{width:1.9em;height:1.9em;font-size:1em}
 
 /* compact : tous les quarts visibles d'un coup */
-.bz.mainonly:not(.kdense){font-size:clamp(12px,min(1.3vw,calc((100vh - 250px)/33)),24px)}
+.bz.mainonly:not(.kdense){font-size:clamp(12px,min(1.45vw,calc((100vh - 250px)/29)),24px)}
 .bz.mainonly.kdense{font-size:clamp(10px,min(1.3vw,calc((100vh - 250px)/50)),18px)}
 .bz.mainonly .br{gap:30px;min-height:0!important}
 .bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{min-width:210px;max-width:none}
@@ -825,6 +825,35 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .match .vrow .vl{flex:1 1 auto}
 .bz.mainonly .match .vrow .vsc,.bz.mainonly .match input.sc{margin-left:0}
 .bz.mainonly .match .mt.ph .nm{font-weight:500}
+
+/* score collé aux noms + finition HD */
+.bz.mainonly{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{flex:0 0 auto;min-width:15em}
+.bz.mainonly .br .brc .match{width:max-content;min-width:15em;max-width:100%;border:1px solid color-mix(in srgb,var(--ink2) 14%,transparent)!important;box-shadow:0 1px 2px rgba(40,20,25,.06),0 6px 16px rgba(40,20,25,.08)}
+.bz.mainonly .match .mt .nm,.bz.mainonly .match .vrow .nm{flex:0 1 auto;margin-right:0;font-weight:600;letter-spacing:.005em}
+.bz.mainonly .match .mt,.bz.mainonly .match .vrow .vl{justify-content:flex-start}
+.bz.mainonly .match .mt.win .nm,.bz.mainonly .match .vrow.win .nm{font-weight:800}
+.bz.mainonly .match .vrow .vl{flex:1 1 auto;gap:.5em}
+.bz.mainonly .match .scg,.bz.mainonly .match .vrow .vsc{margin-left:.7em}
+.bz.mainonly .match .mt{gap:.5em!important}
+.bz.mainonly .match .seed{background:var(--court-soft);color:var(--cin);border-radius:.5em;padding:.05em .45em;font-size:.72em;font-weight:800;letter-spacing:.02em;min-width:2.3em;text-align:center}
+.bz.mainonly .match .mt.win .seed,.bz.mainonly .match .vrow.win .seed{background:var(--win);color:var(--good)}
+.bz.mainonly .match .mh{font-weight:700;letter-spacing:.01em}
+.bz.mainonly .match .mh .stl{font-weight:700;letter-spacing:.02em}
+.bz.mainonly .match .vrow .vsc{border:1.5px solid color-mix(in srgb,var(--ink2) 55%,transparent);min-width:1.7em;width:1.7em;height:1.7em;border-radius:.55em;font-variant-numeric:tabular-nums}
+.bz.mainonly .match .vrow.win .vsc{border-color:transparent}
+.bz.mainonly .match input.sc{border:1.5px solid color-mix(in srgb,var(--ink2) 55%,transparent);border-radius:.55em}
+.bz.mainonly .match .mt.win input.sc{border-color:transparent}
+.bz.mainonly .brc>h3{font-weight:800;letter-spacing:.09em;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--court) 18%,transparent)}
+.bz.mainonly .unit.sl::before,.bz.mainonly .unit.sr::after{border-top-width:1.5px!important;transform:translateY(-.75px)}
+.bz.mainonly .pairbox.bl::after{border-left-width:1.5px!important}
+
+.bz.mainonly .br{justify-content:safe center;min-width:max-content!important}
+.bz.mainonly .match:not(.vw) .scg{margin-left:auto}
+.bz.mainonly .match:not(.vw) .mt .nm{margin-right:0}
+.bz.mainonly .scroll{padding:2px 4px 6px}
+.bz.mainonly .br{padding-left:1vw;padding-right:1vw;gap:2.8em}
+.bz.mainonly .unit.sl::before{left:-1.4em;width:1.4em}.bz.mainonly .unit.sr::after{right:-1.4em;width:1.4em}.bz.mainonly .pairbox.bl::after{right:-1.4em}
 </style>
 
 <div class="wrap">
