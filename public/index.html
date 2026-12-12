@@ -2812,7 +2812,7 @@ function presentTv(){
   function nm(id,l){return id?esc(nice(pairLabel(id))):'<i>'+esc(nice(l||'À déterminer'))+'</i>'}
   function isDone(m){return !!(m.res||S.ends[m.id])}
   function build(){
-    var L=(R.list||[]),nC=Math.max(5,toInt(S.meta.courts,5)),cells='';
+    var L=(R.list||[]),nC=(poolsDone()&&R.mainRounds&&R.mainRounds.length)?4:Math.max(5,toInt(S.meta.courts,5)),cells='';
     var isLive=function(m){return m.a&&m.b&&S.starts[m.id]&&!isDone(m)};
     var liveAll=L.filter(isLive).sort(function(a,b){return S.starts[a.id]-S.starts[b.id]});
     var tOf=function(m){var t=S.terrains[m.id];return /^T\d+$/.test(t||'')?+t.slice(1):0};
@@ -2834,7 +2834,7 @@ function presentTv(){
       cells+='<section class="tv-c'+(live?' live':'')+'"><div class="tv-ch"><span class="tv-cn">'+(live&&!tOf(live)?'TERRAIN ?':'TERRAIN '+(isX?'?':c))+'</span>'+st+'</div>'+body+'</section>';
     }
     var qr=qrMini(150);
-    cells+='<section class="tv-c tv-qr">'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
+    cells+='<section class="tv-c tv-qr"'+(nTot===4?' style="grid-column:span 2"':'')+'>'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
     var by={};L.forEach(function(m){by[m.id]=m});
     var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)});if(nx.length){var sl=nx[0].slot;nx=nx.filter(function(m){return m.slot===sl}).slice(0,8)}
     var nxt=nx.map(function(m){return '<div class="tv-n"><span class="tv-nt">'+esc(m.time||'')+'</span><div><div class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div></div>'}).join('')||'<div class="tv-empty">Plus aucun match à venir</div>';
