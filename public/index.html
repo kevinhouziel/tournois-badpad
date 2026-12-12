@@ -762,10 +762,10 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 #kos-bg .bz.mainonly .match .vrow .vsc{width:1.9em;height:1.9em;font-size:1em}
 
 /* compact : tous les quarts visibles d'un coup */
-.bz.mainonly:not(.kdense){font-size:13px}
-.bz.mainonly.kdense{font-size:10px}
+.bz.mainonly:not(.kdense){font-size:clamp(12px,min(1.5vw,calc((100vh - 250px)/27)),24px)}
+.bz.mainonly.kdense{font-size:clamp(10px,min(1.3vw,calc((100vh - 250px)/50)),18px)}
 .bz.mainonly .br{gap:30px;min-height:0!important}
-.bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{min-width:200px;max-width:340px}
+.bz.mainonly .br>.brw>.brc,.bz.mainonly .br:not(.kof)>.brw:nth-child(n)>.brc{min-width:210px;max-width:none}
 .bz.mainonly .brc>h3{font-size:.75em;padding:.25em .9em;margin:0 auto .5em}
 .bz.mainonly .unit{padding:3px 0}
 .bz.mainonly .unit.sl::before{left:-15px;width:15px}.bz.mainonly .unit.sr::after{right:-15px;width:15px}
