@@ -674,7 +674,7 @@ body.ro #subttl{text-align:center;font-size:1.05em}
 body.ro .tools{justify-content:flex-end}
 body.ro nav.tabs{justify-content:center}
 body.ro .tools .btn:not([data-act=home]),body.ro .tools label,body.ro .tools input{display:none!important}
-body.ro #view [data-act]:not([data-act=home-tab]):not([data-act=t-open]):not([data-act=ko-filter]):not([data-act=ko-go]):not([data-act=pg-sel]):not(.pr):not(.chx),body.ro #view [data-step],body.ro #view .dh,body.ro #view .notice button{display:none!important}
+body.ro #view [data-act]:not([data-act=home-tab]):not([data-act=t-open]):not([data-act=ko-filter]):not([data-act=ko-go]):not([data-act=pg-sel]):not([data-act=m-hide]):not(.pr):not(.chx),body.ro #view [data-step],body.ro #view .dh,body.ro #view .notice button{display:none!important}
 body.ro #view label{pointer-events:none}
 body.ro #view input:not(.eqq),body.ro #view select,body.ro #view textarea,body.ro #view [data-drag],body.ro #view [data-pdrag]{pointer-events:none}
 .podium tr.medal td{font-weight:600}
@@ -1132,6 +1132,12 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .slotrow .slinfo{flex:none!important;width:100%;box-sizing:border-box}
 }
 @media (max-width:700px){.plcard{padding:6px!important}#plantbl.plx td[data-l="Durée"]{padding-left:6px!important}}
+
+/* poules : match terminé replié, vainqueur en vert */
+.match.mcx .mh .mcw{color:var(--good);font-weight:800}
+.match.mcx .mh .mcl{opacity:.8}
+.match.mcx .mh>span:first-child{display:flex;align-items:center;gap:.35em;flex-wrap:wrap;min-width:0}
+.match.mcx .mh{text-transform:none;letter-spacing:0}
 </style>
 
 <div class="wrap">
@@ -2675,9 +2681,8 @@ function viewPoules(){
     var HG=pghGet(),gh=!!HG.g[gi+1];
     out+=estHtml+'<button type="button" class="pgtg chx" data-act="pg-hide" data-g="'+(gi+1)+'" aria-expanded="'+(!gh)+'">'+(gh?'▸ Afficher les matchs':'▾ Masquer les matchs')+' <span>('+P.ms.length+')</span></button>';
     if(!gh)out+='<div class="stack">'+P.ms.map(function(m){
-      if(role==='view')return matchCard(m,true);
       var ttl=(/match\s+(\S+)/i.exec(m.title||'')||[0,''])[1];ttl=ttl?'Match '+ttl:(m.title||'Match');
-      if(HG.m[m.id]){var sc0=m.a&&m.b?scoreOf(m.id):null,dn=!!(S.ends[m.id]||sc0);return '<div class="match mcx'+(dn?' done':'')+'"><div class="mh"><span>'+esc(ttl)+' · '+esc(m.a?nice(pairLabel(m.a)):(m.la||'À déterminer'))+' – '+esc(m.b?nice(pairLabel(m.b)):(m.lb||'À déterminer'))+'</span><span class="mhr">'+(sc0?'<span class="stl">'+sc0[0]+' – '+sc0[1]+'</span>':'')+'<button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">▾</button></span></div></div>'}
+      var hidM=HG.m[m.id]===1||(!!m.res&&HG.m[m.id]!==-1);if(hidM){var sc0=m.a&&m.b?scoreOf(m.id):null,dn=!!(S.ends[m.id]||sc0),wA=m.res&&m.res.w===m.a,wB=m.res&&m.res.w===m.b;return '<div class="match mcx'+(dn?' done':'')+'"><div class="mh"><span>'+(m.res?'<span class="stl ckb">✓</span>':'')+esc(ttl)+' · <span class="'+(wA?'mcw':'mcl')+'">'+esc(m.a?nice(pairLabel(m.a)):(m.la||'À déterminer'))+'</span> – <span class="'+(wB?'mcw':'mcl')+'">'+esc(m.b?nice(pairLabel(m.b)):(m.lb||'À déterminer'))+'</span></span><span class="mhr">'+(sc0?'<span class="stl">'+sc0[0]+' – '+sc0[1]+'</span>':'')+'<button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">▾</button></span></div></div>'}
       return matchCard(m,true).replace('<span class="mhr">','<span class="mhr"><button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Masquer ce match" aria-label="Masquer ce match">▴</button>')}).join('')+'</div>';
     out+='<div class="scroll" style="margin-top:6px"><table class="stand"><thead><tr><th></th><th>Classement</th><th class="num" title="Victoires">V</th><th class="num" title="Défaites">D</th><th class="num" title="Jeux gagnés">JG</th><th class="num" title="Jeux perdus">JP</th><th class="num">Diff</th></tr></thead><tbody>'+
       P.rows.map(function(r,kk){
@@ -3312,7 +3317,7 @@ function adjustTeams(n){
 /* ---------- événements ---------- */
 document.addEventListener('click',function(e){
   if(role!=='edit'&&e.target.closest('label,input[type=checkbox]')){e.preventDefault()}
-  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-matches','present-ko','present-rank','pg-sel','t-open','home-tab','ko-filter','ko-go','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','qr-open','mo-toggle','fl-toggle','fl-go','pg-hide','photo-view','ch-start','ch-pick','ch-cancel','ch-submit','ch-sort'].indexOf(tt.dataset.act)>=0))return}
+  if(role!=='edit'){var tt=e.target.closest('[data-tab],[data-act]');if(!tt||!(tt.dataset.tab||['home','present-poules','present-matches','present-ko','present-rank','pg-sel','m-hide','t-open','home-tab','ko-filter','ko-go','pr-pick','pr-win','pr-pseudo','pr-sub','pr-del','qr-open','mo-toggle','fl-toggle','fl-go','pg-hide','photo-view','ch-start','ch-pick','ch-cancel','ch-submit','ch-sort'].indexOf(tt.dataset.act)>=0))return}
   var st=e.target.closest('[data-step]');
   if(st&&!st.disabled){var sid=st.dataset.step,sd=st.dataset.side,cv0=S.scores[sid]&&S.scores[sid][sd],d=+st.dataset.d,n0=cv0===''||cv0==null?(d>0?0:1):parseInt(cv0,10);
     setScore(sid,sd,String(Math.max(0,Math.min(9,n0+d))));change();return}
@@ -3380,7 +3385,7 @@ document.addEventListener('click',function(e){
   else if(a==='t-hide'){var he=entryById(t.dataset.id);if(he&&window.padelHide){var nh=!he.hidden;window.padelHide(he.id,nh).then(function(){he.hidden=nh;saveIndex();renderHome()},function(){setStatus('Impossible de modifier la visibilité (connexion ?).')})}}
   else if(a==='pg-hide'){var H=pghGet(),gg=t.dataset.g;if(H.g[gg])delete H.g[gg];else H.g[gg]=1;pghSave();render()}
   else if(a==='pg-hide-all'){var H2=pghGet(),anyV=R.pool.some(function(P,i){return !H2.g[i+1]});H2.g={};if(anyV)R.pool.forEach(function(P,i){H2.g[i+1]=1});else H2.m={};pghSave();render()}
-  else if(a==='m-hide'){var H3=pghGet(),mi=t.dataset.id;if(H3.m[mi])delete H3.m[mi];else H3.m[mi]=1;pghSave();render()}
+  else if(a==='m-hide'){var H3=pghGet(),mi=t.dataset.id,mm=null;R.pool.forEach(function(P){P.ms.forEach(function(x){if(x.id===mi)mm=x})});var isHid=H3.m[mi]===1||(mm&&mm.res&&H3.m[mi]!==-1);if(isHid){if(mm&&mm.res)H3.m[mi]=-1;else delete H3.m[mi]}else H3.m[mi]=1;pghSave();render()}
   else if(a==='photo-view'){var pv=photoSrc(t.dataset.k);if(pv){var po=document.createElement('div');po.id='phov';po.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(10,8,12,.92);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out';po.innerHTML='<img src="'+esc(pv)+'" style="max-width:100%;max-height:100%;border-radius:8px"><button type="button" style="position:absolute;top:12px;right:12px;font:700 15px sans-serif;padding:8px 14px;border-radius:999px;border:0">✕ Fermer</button>';po.onclick=function(){po.remove()};document.body.appendChild(po)}}
   else if(a==='photo-del'){var pk2=t.dataset.k;if(confirm('Supprimer cette photo ?')){var fin=function(){if(S.photos)delete S.photos[pk2];if(S.photoData)delete S.photoData[pk2];change()};if(window.padelApi&&cur)window.padelApi('photo/'+encodeURIComponent(cur)+'/'+pk2,{method:'DELETE'}).then(fin,function(){PHERR='Suppression impossible.';render()});else fin()}}
   else if(a==='fl-toggle'){flToggle(t.dataset.pk);render()}
