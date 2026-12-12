@@ -936,6 +936,21 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .match .scg,.bz.mainonly .match .vrow .vsc{margin-left:.45em}
 .bz.mainonly .br .brc .match{box-shadow:0 2px 5px rgba(40,20,25,.10),0 8px 24px color-mix(in srgb,var(--court) 22%,transparent)}
 .bz.mainonly .match.live{box-shadow:0 0 0 2px var(--good),0 8px 24px color-mix(in srgb,var(--good) 28%,transparent)}
+
+/* matchs de classement : mêmes cartes que le tableau final, sans titres */
+.bz.clsonly .cbh,.bz.clsonly .cbs,.bz.clsonly .c58x{display:none!important}
+.bz.clsonly .clsboard{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2.2em 3em;margin-top:1em;padding:.4em .4em 1em}
+.bz.clsonly .cb{flex:none}
+.bz.clsonly .cb4 .c58{display:flex;gap:3em;align-items:center}
+.bz.clsonly .c58a,.bz.clsonly .c58b{display:flex;flex-direction:column;gap:1.4em}
+.bz.clsonly .csg{display:flex!important;flex-wrap:wrap;gap:1.4em 2em}
+.bz.clsonly .match,.bz.clsonly .match.vw{width:var(--kw);max-width:100%;border:1px solid color-mix(in srgb,var(--ink2) 14%,transparent)!important;border-radius:1.3em;background:var(--surface);overflow:visible;box-shadow:0 2px 5px rgba(40,20,25,.10),0 8px 24px color-mix(in srgb,var(--court) 22%,transparent)}
+.bz.clsonly .match.live{box-shadow:0 0 0 2px var(--good),0 8px 24px color-mix(in srgb,var(--good) 28%,transparent)}
+.bz.clsonly .match.vw .vrow.lose .vsc{background:transparent}
+.bz.clsonly .match .mh{font-size:1.02em}
+@media (max-width:900px){.bz.clsonly .cb4 .c58{flex-direction:column;align-items:stretch}.bz.clsonly .clsboard{flex-direction:column}}
+
+.bz.clsonly .vrow .nm .s{display:inline}.bz.clsonly .vrow .nm .l{display:none}
 </style>
 
 <div class="wrap">
@@ -2519,7 +2534,7 @@ function viewTableau(part){
     var lr=drawAnim.last,lp=lr&&R.slotPair(lr);
     bar='<div class="drawbar"><div class="dcount">TIRAGE AU SORT · '+drawAnim.n+' / '+drawAnim.seq.length+'</div><div class="dname">'+(lr?esc(lp?pairLabel(lp):R.slotLabel(lr)):'Les paires sont mélangées…')+'</div>'+(lr&&lp?'<div class="dsub">'+esc(R.slotLabel(lr).replace(/ \(prov\.\)/,''))+'</div>':'')+'<button class="btn sm" data-act="draw-skip">Passer</button></div>';
   }
-  var out='<div class="bz'+(onlyCls?' clsonly':' mainonly')+(role==='view'?'':' kjudge')+((R.mainRounds&&R.mainRounds[0]&&R.mainRounds[0].length>4)?' kdense':'')+'"><div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2 style="font-size:1.5em">'+(onlyCls?'Matchs de classement':'Tableau final')+'</h2>'+(koFilter!==null&&!onlyCls?'<button class="btn sm" data-act="ko-filter" data-k="'+koFilter+'" style="margin-left:12px;vertical-align:middle">← Tableau complet</button>':'')+'</div>'+(onlyCls?'':'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+((!onlyCls&&(whoAmI()||!window.padelApi))?'<button class="btn" data-act="present-ko">🖥 Plein écran</button>':'')+(R.seedTab&&R.Sn>=4?'<button class="btn" data-act="ts-draw"'+(hasKoScores()?' disabled':'')+'>'+(S.tsDrawn?'Refaire le placement TS':'Placement TS')+'</button>':'')+(confirmKo?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Tout remettre à 0 (scores, matchs lancés et tirage au sort) ?</b> <button class="btn sm danger" data-act="reset-ko-yes">Oui</button> <button class="btn sm" data-act="reset-ko-no">Annuler</button></span>':'<button class="btn" data-act="reset-ko">Remettre le tableau à 0</button>')+'<button class="btn primary" data-act="draw"'+(drawAnim?' disabled':'')+'>'+(drawnOK()?'Refaire le tirage au sort':'Lancer le tirage au sort')+'</button></div>')+'</div>'+bar+(!viewer&&!drawAnim&&!drawnOK()?'<div class="notice">Le tirage au sort du tableau final n\'a pas encore été effectué.'+(R.seedTab&&R.Sn>=4&&!S.tsDrawn?' Le placement des TS3 et TS4 (« Placement TS ») se fait séparément.':'')+(onlyCls?'':' Appuie sur « Lancer le tirage au sort ».')+'</div>':'');
+  var out='<div class="bz mainonly'+(onlyCls?' clsonly':'')+(role==='view'?'':' kjudge')+((R.mainRounds&&R.mainRounds[0]&&R.mainRounds[0].length>4)?' kdense':'')+'"><div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2 style="font-size:1.5em">'+(onlyCls?'Matchs de classement':'Tableau final')+'</h2>'+(koFilter!==null&&!onlyCls?'<button class="btn sm" data-act="ko-filter" data-k="'+koFilter+'" style="margin-left:12px;vertical-align:middle">← Tableau complet</button>':'')+'</div>'+(onlyCls?'':'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+((!onlyCls&&(whoAmI()||!window.padelApi))?'<button class="btn" data-act="present-ko">🖥 Plein écran</button>':'')+(R.seedTab&&R.Sn>=4?'<button class="btn" data-act="ts-draw"'+(hasKoScores()?' disabled':'')+'>'+(S.tsDrawn?'Refaire le placement TS':'Placement TS')+'</button>':'')+(confirmKo?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Tout remettre à 0 (scores, matchs lancés et tirage au sort) ?</b> <button class="btn sm danger" data-act="reset-ko-yes">Oui</button> <button class="btn sm" data-act="reset-ko-no">Annuler</button></span>':'<button class="btn" data-act="reset-ko">Remettre le tableau à 0</button>')+'<button class="btn primary" data-act="draw"'+(drawAnim?' disabled':'')+'>'+(drawnOK()?'Refaire le tirage au sort':'Lancer le tirage au sort')+'</button></div>')+'</div>'+bar+(!viewer&&!drawAnim&&!drawnOK()?'<div class="notice">Le tirage au sort du tableau final n\'a pas encore été effectué.'+(R.seedTab&&R.Sn>=4&&!S.tsDrawn?' Le placement des TS3 et TS4 (« Placement TS ») se fait séparément.':'')+(onlyCls?'':' Appuie sur « Lancer le tirage au sort ».')+'</div>':'');
   var rounds=R.mainRounds,nr=rounds.length,cols='',r;
   var hid=function(k){return koFilter!==null&&koFilter!==k&&koFilter<nr?';display:none':''};
   for(r=0;r<nr;r++)cols+='<div class="brw" style="--o:'+(r*10)+hid(nr-1-r)+'">'+koCol(r,rounds[r],nr)+'</div>';
