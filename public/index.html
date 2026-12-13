@@ -4161,10 +4161,16 @@ function legalOpen(){
   '<h3>Hébergement</h3><p>Le site est hébergé par <b>Cloudflare, Inc.</b>, 101 Townsend Street, San Francisco, CA 94107, États-Unis (cloudflare.com).</p>'+
   '<h3>Données personnelles</h3><p>Les données des joueurs (nom, prénom, classement, adresse e-mail) proviennent des inscriptions aux tournois. Elles servent uniquement à organiser le tournoi : poules, tableaux, planning, résultats et envoi des convocations. Les adresses e-mail ne sont jamais affichées publiquement ni cédées à des tiers.</p>'+
   '<p>Pour la fonction « Supporter », un pseudo et un identifiant d\'appareil sont conservés dans votre navigateur (stockage local et cookie d\'un an) afin de limiter à un vote par appareil. Vos équipes suivies, votre thème d\'affichage et vos masquages restent uniquement sur votre appareil. Les photos du tournoi sont publiées par l\'organisateur.</p>'+
+  '<p>Mesure d\'audience : ce site mesure sa fréquentation de façon anonyme, sans cookie et sans suivi d\'un site à l\'autre, via Cloudflare Web Analytics (nombre de visiteurs, pages vues, pays et type d\'appareil).</p>'+
   '<p>Conservation : les données d\'un tournoi sont conservées le temps nécessaire à son organisation et à son suivi, puis supprimées sur demande. Conformément au RGPD, vous disposez d\'un droit d\'accès, de rectification, d\'effacement et d\'opposition : écrivez à l\'organisateur'+(L.email?' ('+esc(L.email)+')':'')+' ou demandez-le directement au juge-arbitre le jour du tournoi. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>'+
   '<h3>Propriété intellectuelle</h3><p>Le logo et le nom Bad Pad Padel Club appartiennent à leurs propriétaires. Les contenus du site (mise en page, textes, résultats) ne peuvent être reproduits sans accord de l\'éditeur.</p></div>';
   o.onclick=function(e){if(e.target===o||e.target.id==='legalx')o.remove()};document.body.appendChild(o)}
 (function(){var d=document.createElement('div');d.id='legalfoot';d.style.cssText='text-align:center;padding:14px 8px 70px;font-size:12px';d.innerHTML='<a href="#" id="legallnk" style="color:var(--ink2);text-decoration:underline">Mentions légales</a>';document.body.appendChild(d);document.getElementById('legallnk').onclick=function(e){e.preventDefault();legalOpen()}})();
+(function(){var v=document.getElementById('view'),f=document.getElementById('legalfoot'),q=0;
+function fit(){q=0;if(!v||!f)return;v.style.minHeight='0';var top=v.getBoundingClientRect().top+window.pageYOffset;v.style.minHeight=Math.max(0,window.innerHeight-top-f.offsetHeight)+'px';var ov=document.documentElement.scrollHeight-window.innerHeight,mh=parseFloat(v.style.minHeight)||0;if(ov>0&&mh>0)v.style.minHeight=Math.max(0,mh-ov)+'px'}
+function sched(){if(!q){q=1;requestAnimationFrame(fit)}}
+if(v&&window.MutationObserver)new MutationObserver(sched).observe(v,{childList:true});
+window.addEventListener('resize',sched);sched()})();
 load(); render(); startSync();
 setInterval(function(){document.querySelectorAll('[data-dur]').forEach(function(e){e.textContent=durText(e.getAttribute('data-dur'))})},15000);
 })();
