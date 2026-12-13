@@ -1328,6 +1328,7 @@ select.cvs{width:78px;flex:none}
 .match .mh label.mst.on{background:var(--court)!important;border-color:var(--court)!important;color:#fff!important;animation:mstblink 1.1s ease-in-out infinite}
 @keyframes mstblink{0%,100%{opacity:1}50%{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.match .mh label.mst.on{animation:none}}
+.match .mh label.mst.dis{opacity:.45;cursor:default;box-shadow:none}.match .mh label.mst.dis:hover{background:var(--surface)}
 </style>
 
 <div class="wrap">
@@ -2328,7 +2329,7 @@ function matchCard(m,short){
     return '<div class="match '+stc+' vw"><div class="mh">'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span><span class="mhr">'+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+'<span class="stl">'+(done?'':live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
       side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
   }
-  return '<div class="match '+stc+'"><div class="mh">'+((m.a&&m.b&&!done)?'<label class="stb mst'+(live?' on':'')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+'aria-label="Match commencé"><span class="stt">'+(live?'● En cours':'▶ Démarrer')+'</span></label>':'')+'<label>'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span></label><span class="mhr">'+terSelect(m.id)+(live?'':'<span class="stl">'+(done?'':'À venir')+'</span>')+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
+  return '<div class="match '+stc+'"><div class="mh">'+(!done?'<label class="stb mst'+(live?' on':'')+((m.a&&m.b)?'':' dis')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+((m.a&&m.b)?'':'disabled ')+'aria-label="Match commencé"><span class="stt">'+(live?'● En cours':'▶ Démarrer')+'</span></label>':'')+'<label>'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span></label><span class="mhr">'+terSelect(m.id)+(live?'':'<span class="stl">'+(done?'':'À venir')+'</span>')+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
     side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
 }
 function opt(v,cur,label){return '<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(label==null?v:label)+'</option>'}
@@ -2864,7 +2865,7 @@ function presentTv(){
   function nm(id,l){return id?esc(nice(pairLabel(id))):'<i>'+esc(nice(l||'À déterminer'))+'</i>'}
   function isDone(m){return !!(m.res||S.ends[m.id])}
   function build(){
-    var L=(R.list||[]),nC=(poolsDone()&&R.mainRounds&&R.mainRounds.length)?Math.max(1,R.cKo||4):Math.max(5,toInt(S.meta.courts,5)),cells='';
+    var L=(R.list||[]),nC=(poolsDone()&&R.mainRounds&&R.mainRounds.length)?Math.max(1,R.cKo||4):Math.max(1,toInt(S.meta.courts,5)),cells='';
     var isLive=function(m){return m.a&&m.b&&S.starts[m.id]&&!isDone(m)};
     var liveAll=L.filter(isLive).sort(function(a,b){return S.starts[a.id]-S.starts[b.id]});
     var tOf=function(m){var t=S.terrains[m.id];return /^T\d+$/.test(t||'')?+t.slice(1):0};
@@ -2880,17 +2881,18 @@ function presentTv(){
       var body='';
       if(m){var sc=scoreOf(m.id),wa=m.res&&m.res.w===m.a,wb=m.res&&m.res.w===m.b;
         body='<div class="tv-r">'+lab(m)+(live?' · '+hm(S.starts[m.id]):'')+'</div>'+
-          '<div class="tv-t'+(wa?' w':wb?' l':'')+'"><span>'+nm(m.a,m.la)+'</span><b>'+(sc?sc[0]:'')+'</b></div>'+
-          '<div class="tv-t'+(wb?' w':wa?' l':'')+'"><span>'+nm(m.b,m.lb)+'</span><b>'+(sc?sc[1]:'')+'</b></div>'}
+          '<div class="tv-t'+(wa?' w':wb?' l':'')+'"><span>'+nm(m.a,m.la)+'</span><b>'+(sc?sc[0]:'&nbsp;')+'</b></div>'+
+          '<div class="tv-t'+(wb?' w':wa?' l':'')+'"><span>'+nm(m.b,m.lb)+'</span><b>'+(sc?sc[1]:'&nbsp;')+'</b></div>'}
       else body='<div class="tv-empty">Aucun match sur ce terrain</div>';
       cells+='<section class="tv-c'+(live?' live':'')+'"><div class="tv-ch"><span class="tv-cn">'+(live&&!tOf(live)?'TERRAIN ?':'TERRAIN '+(isX?'?':c))+'</span>'+st+'</div>'+body+'</section>';
     }
     var qr=qrMini(150);
-    cells+='<section class="tv-c tv-qr"'+(nTot===4?' style="grid-column:span 2"':'')+'>'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
+    var cols0=(nTot+1)<=4?2:(nTot+1)<=6?3:(nTot+1)<=8?4:5,rem0=(nTot+1)%cols0;
+    cells+='<section class="tv-c tv-qr"'+(rem0?' style="grid-column:span '+(1+cols0-rem0)+'"':'')+'>'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
     var by={};L.forEach(function(m){by[m.id]=m});
     var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)});if(nx.length){var sl=nx[0].slot;nx=nx.filter(function(m){return m.slot===sl}).slice(0,8)}
     var nxt=nx.map(function(m){return '<div class="tv-n"><span class="tv-nt">'+esc(m.time||'')+'</span><div><div class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div></div>'}).join('')||'<div class="tv-empty">Plus aucun match à venir</div>';
-    var nC2=nTot+1,cols=nC2<=6?3:nC2<=8?4:5;
+    var cols=cols0;
     return top('Terrains en direct')+'<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+'</aside></div>';
   }
   function top(sub){return '<div class="tv-top"><img src="'+((document.querySelector('.logo img')||{}).src||'')+'" alt="" class="tv-logo"><div class="tv-tt"><div class="tv-name">'+esc(tName())+'</div><div class="tv-ph">'+sub+'</div></div>'+(ended()?'<span class="tv-live tv-end">TERMINÉ</span>':'<span class="tv-live"><i></i>EN DIRECT</span>')+'<span class="tv-clock">'+hm(Date.now())+'</span><button type="button" class="tv-x" id="tv-x" aria-label="Fermer">✕</button></div><div class="tv-prog"><i style="animation-duration:'+SEC+'s"></i></div>'}
