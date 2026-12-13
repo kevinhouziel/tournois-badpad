@@ -3698,7 +3698,7 @@ function pnImport(){
     (r.tournaments||[]).forEach(function(t){
       if(have['pn:'+t.pn]||have[t.date+'|'+t.level+'|'+t.gender]){skip++;return}
       var st=emptyState(t.teams>0?t.teams:16),M=st.meta;st._tab='accueil';
-      M.ja=defaultJA();M.level=t.level;M.gender=t.gender;M.date=t.date;M.pnId=t.pn;M.pnUrl=t.url;
+      M.ja='';M.level=t.level;M.gender=t.gender;M.date=t.date;M.pnId=t.pn;M.pnUrl=t.url;
       if(t.start)M.start=t.start;if(t.courts>0)M.courts=t.courts;if(t.price)M.prix=t.price;
       addT(st);made++;have['pn:'+t.pn]=1;have[t.date+'|'+t.level+'|'+t.gender]=1});
     pnBusy=false;
