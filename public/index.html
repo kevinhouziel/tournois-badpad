@@ -1319,16 +1319,20 @@ select.cvs{width:78px;flex:none}
 .cf-adv summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}.cf-adv summary::-webkit-details-marker{display:none}.cf-adv summary::before{content:"▸";display:inline-block;margin-right:8px;color:var(--court);transition:transform .15s}.cf-adv[open] summary::before{transform:rotate(90deg)}
 .cf-f{align-content:start}
 
-.match .mh label.mst{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:0;margin:0 .6em 0 0;padding:.28em .85em;border:1.5px solid var(--court);border-radius:999px;background:var(--surface);color:var(--court);font:800 .92em var(--f-head);line-height:1.3;white-space:nowrap;gap:0;cursor:pointer;box-shadow:0 1px 3px rgba(60,20,30,.12)}
-.match .mh label.mst .stt{font:inherit!important;color:inherit!important;letter-spacing:0!important;padding:0!important;line-height:inherit!important;text-transform:none!important}
-.match .mh label.mst input,.match .mh label.mst input[type=checkbox][data-start]{display:none!important}
-.match .mh label.mst:hover{background:var(--court-soft)}
-.match .mh label.mst.on{background:#e8a21b;border-color:#e8a21b;color:#2a1b00}
+.match .mh .mst{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:0;margin:0 .6em 0 0;padding:.28em .85em;border:1.5px solid var(--court);border-radius:999px;background:var(--surface);color:var(--court);font:800 .92em var(--f-head);line-height:1.3;white-space:nowrap;gap:0;cursor:pointer;box-shadow:0 1px 3px rgba(60,20,30,.12)}
+.match .mh .mst .stt{font:inherit!important;color:inherit!important;letter-spacing:0!important;padding:0!important;line-height:inherit!important;text-transform:none!important}
+.match .mh .mst input,.match .mh .mst input[type=checkbox][data-start]{display:none!important}
+.match .mh .mst:hover{background:var(--court-soft)}
+.match .mh .mst.on{background:#e8a21b;border-color:#e8a21b;color:#2a1b00}
 
-.match .mh label.mst.on{background:var(--court)!important;border-color:var(--court)!important;color:#fff!important;animation:mstblink 1.1s ease-in-out infinite}
-@keyframes mstblink{0%,100%{opacity:1}50%{opacity:.4}}
-@media (prefers-reduced-motion:reduce){.match .mh label.mst.on{animation:none}}
-.match .mh label.mst.dis{opacity:.45;cursor:default;box-shadow:none}.match .mh label.mst.dis:hover{background:var(--surface)}
+.match .mh .mst.on{background:var(--court)!important;border-color:var(--court)!important;color:#fff!important;animation:mstblink 2.4s ease-in-out infinite}
+@keyframes mstblink{0%,100%{opacity:1}50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.match .mh .mst.on{animation:none}}
+.match .mh .mst.dis{opacity:.45;cursor:default;box-shadow:none}.match .mh .mst.dis:hover{background:var(--surface)}
+.match.live{--good:var(--court);--win:var(--court-soft)}
+.match.live .mh,.pc .match.live .mh{color:var(--court)!important}
+.match.live .mh label,.match.live .mh>span:first-child,.match.live .mh label>span{color:var(--court)!important}
+.match.live .mh .mst,.match.live .mh .mst .stt{color:#fff!important}
 </style>
 
 <div class="wrap">
@@ -2322,11 +2326,11 @@ function matchCard(m,short){
       'data-sc="'+esc(m.id)+'" data-side="'+key+'" data-fk="sc-'+esc(m.id)+key+'" aria-label="Jeux '+esc(id?PL(id):label||'')+'" value="'+esc(sc==null?'':sc)+'">'+stp(1,'+')+'</span></div>';
   }
   var done=!!m.res,live=!done&&!!S.starts[m.id];
-  var ck=done?'<span class="mck" aria-label="Match terminé">✓</span>':(role==='view'&&live)?'<span class="vplay" aria-hidden="true"></span>':'';
+  var ck=done?'<span class="mck" aria-label="Match terminé">✓</span>':(role==='view'&&live)?'<span class="stb mst on" aria-label="Match en cours" style="pointer-events:none"><span class="stt">● En cours</span></span>':'';
   var stc=done?'done':live?'live':'todo';
   if(role==='view'){
     var tv=S.terrains[m.id]||'';
-    return '<div class="match '+stc+' vw"><div class="mh">'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span><span class="mhr">'+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+'<span class="stl">'+(done?'':live?'● En cours':'À venir')+'</span>'+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
+    return '<div class="match '+stc+' vw"><div class="mh">'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span><span class="mhr">'+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+(live?'':'<span class="stl">'+(done?'':'À venir')+'</span>')+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
       side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
   }
   return '<div class="match '+stc+'"><div class="mh">'+(!done?'<label class="stb mst'+(live?' on':'')+((m.a&&m.b)?'':' dis')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+((m.a&&m.b)?'':'disabled ')+'aria-label="Match commencé"><span class="stt">'+(live?'● En cours':'▶ Démarrer')+'</span></label>':'')+'<label>'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span></label><span class="mhr">'+terSelect(m.id)+(live?'':'<span class="stl">'+(done?'':'À venir')+'</span>')+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
