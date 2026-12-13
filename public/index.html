@@ -1382,7 +1382,7 @@ select.cvs{width:78px;flex:none}
 .tv-ml>span.w{color:#8B1E33;font-weight:800}.tv-ml>span.l{color:#6B5157}
 .tv-ml b{font:800 1.1em var(--f-head);background:#F6E6EA;color:#8B1E33;border-radius:.5em;padding:.1em .6em;white-space:nowrap}
 .tv-ml b.e{background:#F4ECE4;color:#8B6A70;font-size:.75em;font-weight:700}
-.tv-mr.live{background:#F6E6EA;border-radius:.5em;padding-left:.5em;padding-right:.5em;margin:.1em 0}.tv-mr.live b.e{background:#8B1E33;color:#fff}
+.tv-mr.live{background:#F6E6EA;border-radius:.5em;padding-left:.5em;padding-right:.5em;margin:.1em 0}
 @media (max-width:760px),(max-aspect-ratio:4/5){
 .tv-mwrap{flex-direction:column;padding:12px;gap:12px;overflow-y:auto}
 .tv-mcol{flex:none;padding:12px 14px;border-radius:12px}.tv-mcol h2{font-size:18px}
@@ -2980,7 +2980,7 @@ function presentTv(){
       var sc=scoreOf(m.id),wa=sc&&sc[0]>sc[1],wb=sc&&sc[1]>sc[0];
       var ter=S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'';
       var meta='<div class="tv-mm"><span class="tv-mtm">'+esc(m.time||'')+'</span><span>'+lab(m)+ter+'</span>'+(kind==='live'?'<span class="tv-st live">En cours</span>':'')+'</div>';
-      var mid=kind==='done'&&sc?'<b>'+sc[0]+' – '+sc[1]+'</b>':'<b class="e">'+(kind==='live'?'EN JEU':'vs')+'</b>';
+      var mid=kind==='done'&&sc?'<b>'+sc[0]+' – '+sc[1]+'</b>':'<b class="e">vs</b>';
       return '<div class="tv-mr '+kind+'">'+meta+'<div class="tv-ml"><span class="'+(wa?'w':wb?'l':'')+'">'+nm(m.a,m.la)+'</span>'+mid+'<span class="'+(wb?'w':wa?'l':'')+'">'+nm(m.b,m.lb)+'</span></div></div>'}
     var left=played.map(function(m){return row(m,'done')}).join('')||'<div class="tv-empty">Aucun match joué pour le moment</div>';
     var right=live.map(function(m){return row(m,'live')}).join('')+todo.map(function(m){return row(m,'todo')}).join('');if(!right)right='<div class="tv-empty">Plus aucun match à venir</div>';
