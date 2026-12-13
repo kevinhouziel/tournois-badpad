@@ -1392,6 +1392,8 @@ select.cvs{width:78px;flex:none}
 .match .mt.ph,.match .mt.ph .nm,.match .vrow.ph .nm{font-style:normal!important}
 .match .mt.ph .nm,.match .vrow.ph .nm{font-weight:600}
 .bz .match .mt.ph .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-side .tv-qrs{margin-top:auto;flex:none;padding:1.4vh 1vw;gap:.8vh}.tv-side .tv-qrs .qrmini svg{width:11vh!important;height:11vh!important}.tv-side .tv-qrs .tv-qt{font-size:2vh}.tv-side .tv-qrs .tv-qu{font-size:1.6vh}
+.tv-mr{padding:.3em 0}
 </style>
 
 <div class="wrap">
@@ -2959,13 +2961,14 @@ function presentTv(){
     if(!shown)cells+='<section class="tv-c"><div class="tv-empty" style="font-size:3vh;text-align:center">Aucun match en cours pour le moment</div></section>';
     var nS=Math.max(1,shown);
     var qr=qrMini(150);
-    var cols0=(nS+1)<=4?2:(nS+1)<=6?3:(nS+1)<=8?4:5,rem0=(nS+1)%cols0;
-    cells+='<section class="tv-c tv-qr"'+(rem0?' style="grid-column:span '+(1+cols0-rem0)+'"':'')+'>'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
+    var cols0=nS<=4?2:nS<=6?3:nS<=8?4:5,free0=(cols0-nS%cols0)%cols0;
+    var qrBox='<section class="tv-c tv-qr"'+(free0>1?' style="grid-column:span '+free0+'"':'')+'>'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
+    if(free0>0)cells+=qrBox;
     var by={};L.forEach(function(m){by[m.id]=m});
     var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)});if(nx.length){var sl=nx[0].slot;nx=nx.filter(function(m){return m.slot===sl}).slice(0,8)}
     var nxt=nx.map(function(m){return '<div class="tv-n"><div class="tv-nh"><span class="tv-nt">'+esc(m.time||'')+'</span><span class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</span></div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div>'}).join('')||'<div class="tv-empty">Plus aucun match à venir</div>';
     var cols=cols0;
-    return top('Terrains en direct')+'<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+'</aside></div>';
+    return top('Terrains en direct')+'<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+(free0===0?qrBox.replace('tv-c tv-qr','tv-c tv-qr tv-qrs'):'')+'</aside></div>';
   }
   function top(sub){return '<div class="tv-top"><img src="'+((document.querySelector('.logo img')||{}).src||'')+'" alt="" class="tv-logo"><div class="tv-tt"><div class="tv-name">'+esc(tName())+'</div><div class="tv-ph">'+sub+'</div></div>'+(ended()?'<span class="tv-live tv-end">TERMINÉ</span>':'<span class="tv-live"><i></i>EN DIRECT</span>')+'<span class="tv-clock">'+hm(Date.now())+'</span><button type="button" class="tv-x" id="tv-x" aria-label="Fermer">✕</button></div><div class="tv-prog"><i style="animation-duration:'+SEC+'s"></i></div>'}
   function poolsDone(){return !R.pool||!R.pool.length||R.pool.every(function(P){return P.done})}
@@ -2991,7 +2994,7 @@ function presentTv(){
     if(narrow){w.style.removeProperty('--mf');return}
     var ls=[].slice.call(w.querySelectorAll('.tv-mlist'));
     function ok(px){w.style.setProperty('--mf',px+'px');return ls.every(function(l){if(l.scrollHeight>l.clientHeight+1)return false;return [].slice.call(l.querySelectorAll('.tv-ml>span')).every(function(e){return e.scrollWidth<=e.clientWidth+1})})}
-    var lo=9,hi=Math.round(innerHeight*.036);if(ok(lo)){while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}}ok(lo);
+    var lo=9,hi=Math.round(innerHeight*.03);if(ok(lo)){while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}}ok(lo);
   }
   function fitCt(){
     var ss=[].slice.call(bg.querySelectorAll('.tv-grid:not(.tv-rkg) .tv-t span'));if(!ss.length)return;
