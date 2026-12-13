@@ -1418,6 +1418,12 @@ select.cvs{width:78px;flex:none}
 .seed.ll{background:#2F7D4F;color:#fff}
 #kos-bg .bz .match .mt .nm,#kos-bg .bz .match .mt>.nm{flex:1 1 auto;min-width:0}
 #kos-bg .bz.mainonly .match .scg,#kos-bg .bz.mainonly .match .vrow .vsc{margin-left:auto!important}
+#kos-bg .bz .match .mt.win{background:var(--court)!important;color:#fff!important}
+#kos-bg .bz .match .mt.win .nm,#kos-bg .bz .match .mt.win .nm *{color:#fff!important;font-weight:800!important}
+#kos-bg .bz .match .mt.win .seed{background:#fff!important;color:var(--court)!important}
+#kos-bg .bz .match .mt.win input.sc{background:#fff!important;color:var(--court)!important;border-color:#fff!important;font-weight:800!important}
+#kos-bg .bz .match:has(.mt.win) .mt:not(.win) .nm{opacity:.6;font-weight:500!important}
+#kos-bg .mh .stb.mst:not(.on){display:none}
 </style>
 
 <div class="wrap">
@@ -2809,7 +2815,7 @@ function viewConvoc(){
     rows+='<tr><td data-l="Paire"><b>'+esc(p.a.prenom+' '+p.a.nom)+'</b><br><b>'+esc(p.b.prenom+' '+p.b.nom)+'</b> <span class="sub">('+b.w+')</span></td>'+
       '<td data-l="Emails">'+(em.length?em.map(esc).join('<br>'):'<span class="sub">Aucun e-mail</span>')+'</td>'+
       '<td data-l="Tête de série" style="text-align:center"><input type="checkbox" data-cvts="'+esc(p.id)+'" aria-label="Tête de série"'+(convIsSeed(p.id)?' checked':'')+'></td>'+'<td data-l="Entrée"><b>'+esc(convEntry(p).short)+'</b></td>'+'<td data-l="Convocation">'+convSel('pair',p.id,convTime(p))+'</td>'+
-      '<td data-l="1er match">'+(f?'<b>'+esc(f.time)+'</b> '+esc(S.terrains&&S.terrains[f.id]?'T'+S.terrains[f.id]:''):'<span class="sub">—</span>')+'</td>'+
+      '<td data-l="1er match">'+(f?'<b>'+esc(f.time)+'</b> '+esc(S.terrains&&S.terrains[f.id]?(/^T/i.test(S.terrains[f.id])?'':'T')+S.terrains[f.id]:''):'<span class="sub">—</span>')+'</td>'+
       '<td data-l="Mail">'+(L?'<a class="btn sm primary" href="#" data-act="conv-go" data-k="g" data-pid="'+esc(p.id)+'">Gmail</a> <a class="btn sm" href="#" data-act="conv-go" data-k="m" data-pid="'+esc(p.id)+'">Autre messagerie</a>':'<span class="sub">—</span>')+'</td></tr>';
   });
   function grpCard(t,sub,g){
@@ -2890,7 +2896,7 @@ function presentKo(){
     var pre=(R.prelim&&R.prelim.length)?'<div class="kos-pre"><b>Tour de barrage</b>'+R.prelim.map(function(m){return '<div>'+matchCard(m)+'</div>'}).join('')+'</div>':'';
     return '<div class="kos-top"><div class="kos-title">'+esc(tName())+' · Tableau final</div><button type="button" class="btn" id="kos-x">✕ Fermer</button></div>'+pre+'<div class="kos-body"><div class="bz mainonly"><div class="br">'+cols+'</div></div></div>';
   }
-  function tidy(){bg.querySelectorAll('.mh select').forEach(function(sel){var v=sel.value;if(v&&v!==''){var sp=document.createElement('span');sp.className='kt';sp.textContent='T'+v;sel.parentNode.insertBefore(sp,sel)}})}
+  function tidy(){bg.querySelectorAll('.mh select').forEach(function(sel){var v=sel.value;if(v&&v!==''){var sp=document.createElement('span');sp.className='kt';sp.textContent=/^T/i.test(v)?v:'T'+v;sel.parentNode.insertBefore(sp,sel)}})}
   bg.innerHTML=build();tidy();
   document.body.appendChild(bg);
   function close(){document.removeEventListener('keydown',onk);window.removeEventListener('resize',onr);window.__kosRefresh=null;bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
