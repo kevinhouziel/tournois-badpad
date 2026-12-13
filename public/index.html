@@ -2906,6 +2906,7 @@ function presentTv(){
     var isLive=function(m){return m.a&&m.b&&S.starts[m.id]&&!isDone(m)};
     var liveAll=L.filter(isLive).sort(function(a,b){return S.starts[a.id]-S.starts[b.id]});
     var tOf=function(m){var t=S.terrains[m.id];return /^T\d+$/.test(t||'')?+t.slice(1):0};
+    L.forEach(function(m){var k=tOf(m);if(k>nC&&(isLive(m)||(isDone(m)&&S.ends[m.id]&&Date.now()-S.ends[m.id]<20*60000)))nC=k});
     var byC={},loose=[];
     liveAll.forEach(function(m){var k=tOf(m);if(k&&!byC[k])byC[k]=m;else loose.push(m)});
     var extra=[];
