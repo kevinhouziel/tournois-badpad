@@ -1307,6 +1307,8 @@ body.ro .homebar nav.tabs{justify-content:flex-start!important}
 .cv-h h3{white-space:nowrap}
 select.cvs{width:78px;flex:none}
 #plantbl td[data-l="Convocation"]{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:4px}#plantbl td[data-l="Convocation"]::before{flex:0 0 100%}
+.cv-sr{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}.cv-sl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cv-sl b{font-size:18px;color:var(--court)}.cv-sl span{font-size:12.5px;color:var(--ink2)}
+.cv-mail{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
 </style>
 
 <div class="wrap">
@@ -2571,9 +2573,10 @@ function convFill(tpl,p){
 }
 function convGrpPairs(g){return S.pairs.filter(function(p){var b=R.by[p.id];return b&&b.act&&convGrp(p,g)&&convEmails(p).length})}
 /* message commun à un groupe : l'heure, le tour… sont ceux de la paire quand ils sont identiques pour tout le groupe */
-function convFillGen(tpl,g){
+function convCk(p){return convTime(p)+'|'+convEntry(p).long}
+function convFillGen(tpl,ps){
   var jg=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin',dt=S.meta.date?S.meta.date.split('-').reverse().join('/'):'';
-  var ps=convGrpPairs(g||'');
+  ps=ps||convGrpPairs('');
   function uniq(fn){var v=null;for(var i=0;i<ps.length;i++){var x=fn(ps[i]);if(!x||(v!==null&&v!==x))return null;v=x}return v}
   var gen="l'horaire indiqué sur le planning du site";
   var h=uniq(function(p){return convTime(p)})||S.meta.convG||gen;
@@ -2602,7 +2605,7 @@ function convGo(el){
   if(si)S.meta.convSubject=si.value;if(bo)S.meta.convBody=bo.value;save();
   var subj=S.meta.convSubject!=null?S.meta.convSubject:CONV_SUBJ,body=S.meta.convBody!=null?S.meta.convBody:CONV_BODY,L;
   if(el.dataset.pid){var p=S.pairs.filter(function(q){return q.id===el.dataset.pid})[0];if(!p)return;var T=convTpl(p);L=convLinks(convEmails(p),convFill(T.s,p),convFill(T.b,p))}
-  else{var g=el.dataset.g||'',list=[];convGrpPairs(g).forEach(function(p){convEmails(p).forEach(function(x){if(list.indexOf(x)<0)list.push(x)})});L=convLinks([],convFillGen(subj,g),convFillGen(body,g),list)}
+  else{var g=el.dataset.g||'',list=[],ck=el.dataset.ck,ps=convGrpPairs(g).filter(function(p){return ck==null||convCk(p)===ck});ps.forEach(function(p){convEmails(p).forEach(function(x){if(list.indexOf(x)<0)list.push(x)})});L=convLinks([],convFillGen(subj,ps),convFillGen(body,ps),list)}
   if(el.dataset.k==='g')window.open(L.g,'_blank','noopener');else location.href=L.m}
 function viewConvoc(){
   if(!R.ok)return needOk();
@@ -2618,10 +2621,15 @@ function viewConvoc(){
       '<td data-l="1er match">'+(f?'<b>'+esc(f.time)+'</b> '+esc(S.terrains&&S.terrains[f.id]?'T'+S.terrains[f.id]:''):'<span class="sub">—</span>')+'</td>'+
       '<td data-l="Mail">'+(L?'<a class="btn sm primary" href="#" data-act="conv-go" data-k="g" data-pid="'+esc(p.id)+'">Gmail</a> <a class="btn sm" href="#" data-act="conv-go" data-k="m" data-pid="'+esc(p.id)+'">Autre messagerie</a>':'<span class="sub">—</span>')+'</td></tr>';
   });
-  function grpCard(t,sub,g,list){
-    if(!list.length)return '';
-    return '<div class="cv-g"><div><div class="cv-gt">'+t+'</div><div class="cv-gn">'+sub+' · '+list.length+' adresse'+(list.length>1?'s':'')+'</div></div><div class="cv-bt"><a class="btn primary" href="#" data-act="conv-go" data-k="g" data-g="'+g+'">Gmail</a><a class="btn" href="#" data-act="conv-go" data-k="m" data-g="'+g+'">Autre messagerie</a></div></div>'}
-  var mailG=all.length?grpCard('Tout le monde','Un seul mail, copie cachée','',all)+(allTs.length&&allRest.length?grpCard('Poule','Mail commun, copie cachée','rest',allRest)+grpCard('Têtes de série','Mail commun, copie cachée','ts',allTs):''):'<div class="notice warn">Aucune adresse e-mail dans les inscriptions.</div>';
+  function grpCard(t,sub,g){
+    var ps=convGrpPairs(g);if(!ps.length)return '';
+    var by={},keys=[];ps.forEach(function(p){var k=convCk(p);if(!by[k]){by[k]=[];keys.push(k)}by[k].push(p)});
+    keys.sort();
+    var nAd=0;ps.forEach(function(p){nAd+=convEmails(p).length});
+    var rows2=keys.map(function(k){var l=by[k],h=k.split('|')[0],ad=0;l.forEach(function(p){ad+=convEmails(p).length});
+      return '<div class="cv-sr"><div class="cv-sl"><b>'+(h?esc(h):'Heure du match')+'</b><span>'+esc(convEntry(l[0]).short||'')+' · '+l.length+' paire'+(l.length>1?'s':'')+'</span></div><div class="cv-bt"><a class="btn primary" href="#" data-act="conv-go" data-k="g" data-g="'+g+'" data-ck="'+esc(k)+'">Gmail</a><a class="btn" href="#" data-act="conv-go" data-k="m" data-g="'+g+'" data-ck="'+esc(k)+'">Autre messagerie</a></div></div>'}).join('');
+    return '<div class="cv-g"><div><div class="cv-gt">'+t+'</div><div class="cv-gn">'+sub+' · '+nAd+' adresse'+(nAd>1?'s':'')+(keys.length>1?' · '+keys.length+' mails (une heure chacun)':'')+'</div></div>'+rows2+'</div>'}
+  var mailG=all.length?grpCard('Tout le monde','Copie cachée','')+(allTs.length&&allRest.length?grpCard('Poule','Copie cachée','rest')+grpCard('Têtes de série','Copie cachée','ts'):''):'<div class="notice warn">Aucune adresse e-mail dans les inscriptions.</div>';
   var vars=['salutation','date','heure','heure match','format de jeu','juge','tournoi','prenoms','poule','terrain','tour'];
   var prev='';
   if(first){var T0=convTpl(first);prev='<div class="cv-prev"><div class="cv-ps">Aperçu · '+esc(first.a.prenom+' / '+first.b.prenom)+'</div><b>'+esc(convFill(T0.s,first))+'</b>\n\n'+esc(convFill(T0.b,first))+'</div>'}
