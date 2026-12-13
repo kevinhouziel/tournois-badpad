@@ -1415,6 +1415,7 @@ select.cvs{width:78px;flex:none}
 .tv-mm .tv-mset{color:#1E1416;font-size:1.15em;letter-spacing:.04em;margin-left:auto;padding-left:.8em}
 .bz .scg.sets,.bz.mainonly .match .scg.sets{flex-direction:row!important;margin-left:auto!important;gap:3px}
 .bz .scg.sets input.ss{width:2.1em!important;padding:.25em 0!important;font-size:.95em}.bz .scg.sets input.ss.sj{width:2.6em!important}
+.seed.ll{background:#2F7D4F;color:#fff}
 </style>
 
 <div class="wrap">
@@ -1493,7 +1494,7 @@ function pointsTable(level,gender,n){
 }
 
 /* ---------- état ---------- */
-var confirmKo=false;
+var confirmKo=false,llOpen=false;
 var DEFTIMES={'P2.6':'20:15'};
 var koPage=null,koFilter=null,homeQr='',homeTabUser=null;
 var QR=(function(){
@@ -2084,8 +2085,9 @@ function compute(){
     });
     return out;
   }
-  function slotPair(ref){
+  function slotPair(ref,raw){
     var m;
+    if(!raw&&S.lucky&&S.lucky[ref]&&(/^[TB]/.test(ref)))return S.lucky[ref];
     if((m=/^T(\d+):(\d+)$/.exec(ref))){
       var P=R.pool[+m[2]-1];
       if(P.done)return P.rows[+m[1]-1]?P.rows[+m[1]-1].id:null;
@@ -2098,7 +2100,7 @@ function compute(){
     return null;
   }
   R.drawKey=QL.map(function(q){return q.ref}).join(',');
-  R.slotPair=function(ref){return slotPair(ref)};
+  R.slotPair=function(ref){return slotPair(ref)};R.qRefs=QL.map(function(q){return q.ref});R.slotRaw=function(ref){return slotPair(ref,true)};
   R.slotLabel=function(ref){return slotLabel(ref)};
   function slotLabel(ref){
     var m;
@@ -2406,7 +2408,30 @@ function terSelect(id){
 }
 var FLC={raw:null,set:{}};
 function flFav(id){var p=id&&R.by&&R.by[id]&&R.by[id].p;if(!p||!cur)return false;var raw='';try{raw=localStorage.getItem(flKey())||''}catch(e){}if(raw!==FLC.raw){FLC.raw=raw;FLC.set={};try{(JSON.parse(raw||'[]')||[]).forEach(function(k){FLC.set[k]=1})}catch(e){}}return !!FLC.set[presKey(p)]}
-function qOf(ref){var mm=/^T(\d+):(\d+)$/.exec(ref||'');return mm&&R.G&&!R.direct?'Q'+((+mm[1]-1)*R.G+(+mm[2])):null}
+function qRaw(r){var l=S.lucky;S.lucky=null;var q=qOf(r)||r;S.lucky=l;return q}
+function llPanel(){
+  var refs=R.qRefs||[],used={},qual={},opts='',cand='',lk=S.lucky||{},rows='';
+  refs.forEach(function(r){var id=R.slotPair(r);if(id)qual[id]=1});
+  Object.keys(lk).forEach(function(r){used[lk[r]]=1});
+  refs.forEach(function(r){
+    if(lk[r])return;
+    var id=R.slotPair(r),lab=qRaw(r)+' · '+(id?R.names(id):R.slotLabel(r));
+    opts+='<option value="'+esc(r)+'">'+esc(lab)+'</option>';
+  });
+  var gone={};Object.keys(lk).forEach(function(r){var o=R.slotRaw(r);if(o)gone[o]=1});
+  (R.pool||[]).forEach(function(P){(P.rows||[]).forEach(function(row,i){
+    var id=row.id;if(qual[id]||used[id]||gone[id])return;
+    cand+='<option value="'+esc(id)+'">'+esc(R.names(id)+' — '+(i+1)+(i===0?'er':'e')+' poule '+(R.pool.indexOf(P)+1))+'</option>';
+  })});
+  Object.keys(lk).forEach(function(r){
+    var o=R.slotRaw(r);
+    rows+='<div class="row" style="align-items:center;gap:8px;margin:4px 0"><span class="seed" style="flex:none;width:auto">'+esc(qRaw(r))+'</span><span style="flex:1 1 220px"><s style="opacity:.6">'+esc(o?R.names(o):R.slotLabel(r))+'</s> → <b>'+esc(R.names(lk[r]))+'</b> <span class="seed" style="flex:none;width:auto">LL</span></span><button class="btn sm" style="flex:none;width:auto" data-act="ll-undo" data-ref="'+esc(r)+'">Annuler</button></div>';
+  });
+  return '<div class="card" id="llpanel" style="margin:10px 0"><h3 style="margin:0 0 6px">🍀 Lucky loser</h3><div class="muted" style="margin-bottom:8px">Remplace une paire qualifiée (blessure, forfait…) par une paire non qualifiée des poules. Le remplaçant prend exactement sa place dans le tableau.</div>'+
+   (rows?'<div style="margin-bottom:8px">'+rows+'</div>':'')+
+   (opts&&cand?'<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="f" style="flex:1 1 240px">Paire qualifiée à remplacer<select id="llOut">'+opts+'</select></label><label class="f" style="flex:1 1 280px">Lucky loser (non qualifiée)<select id="llIn">'+cand+'</select></label><button class="btn primary" data-act="ll-apply">Remplacer</button><button class="btn" data-act="ll-close">Fermer</button></div>':'<div class="notice">'+(opts?'Aucune paire non qualifiée disponible.':'Aucune paire qualifiée à remplacer.')+' <button class="btn sm" data-act="ll-close">Fermer</button></div>')+'</div>';
+}
+function qOf(ref){if(S.lucky&&S.lucky[ref])return 'LL';var mm=/^T(\d+):(\d+)$/.exec(ref||'');return mm&&R.G&&!R.direct?'Q'+((+mm[1]-1)*R.G+(+mm[2])):null}
 function seedB(id,lab){return '<span class="seed" title="Rang / tête de série'+(flFav(id)?' · équipe suivie':'')+'">'+(lab||seedTag(id))+(flFav(id)?'<i class="fst" aria-label="Équipe suivie">★</i>':'')+'</span>'}
 function nice(t){return String(t).toLowerCase().replace(/(^|[\s\/\-'’(])([a-zà-ÿ])/g,function(x,p,c){return p+c.toUpperCase()})}
 function TT(t){return String(t).replace(/^(Quart|Demi) (\d+)$/,'$1 N°$2')}
@@ -3181,7 +3206,7 @@ function viewTableau(part){
     var lr=drawAnim.last,lp=lr&&R.slotPair(lr);
     bar='<div class="drawbar"><div class="dcount">TIRAGE AU SORT · '+drawAnim.n+' / '+drawAnim.seq.length+'</div><div class="dname">'+(lr?esc(lp?pairLabel(lp):R.slotLabel(lr)):'Les paires sont mélangées…')+'</div>'+(lr&&lp?'<div class="dsub">'+esc(R.slotLabel(lr).replace(/ \(prov\.\)/,''))+'</div>':'')+'<button class="btn sm" data-act="draw-skip">Passer</button></div>';
   }
-  var out='<div class="bz mainonly'+(onlyCls?' clsonly':'')+(role==='view'?'':' kjudge')+((R.mainRounds&&R.mainRounds[0]&&R.mainRounds[0].length>4)?' kdense':'')+'"><div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2 style="font-size:1.5em">'+(onlyCls?'Matchs de classement':'Tableau final')+'</h2>'+(koFilter!==null&&!onlyCls?'<button class="btn sm" data-act="ko-filter" data-k="'+koFilter+'" style="margin-left:12px;vertical-align:middle">← Tableau complet</button>':'')+'</div>'+(onlyCls?'':'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+((!onlyCls&&(whoAmI()||!window.padelApi))?'<button class="btn" data-act="present-ko">🖥 Plein écran</button><button type="button" class="btn sm hide-sm" data-act="present-tv">📺 Écran TV</button>':'')+(R.seedTab&&R.Sn>=4?'<button class="btn" data-act="ts-draw"'+(hasKoScores()?' disabled':'')+'>'+(S.tsDrawn?'Refaire le placement TS':'Placement TS')+'</button>':'')+(confirmKo?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Tout remettre à 0 (scores, matchs lancés et tirage au sort) ?</b> <button class="btn sm danger" data-act="reset-ko-yes">Oui</button> <button class="btn sm" data-act="reset-ko-no">Annuler</button></span>':'<button class="btn" data-act="reset-ko">Remettre le tableau à 0</button>')+'<button class="btn primary" data-act="draw"'+(drawAnim?' disabled':'')+'>'+(drawnOK()?'Refaire le tirage au sort':'Lancer le tirage au sort')+'</button></div>')+'</div>'+bar+(!viewer&&!drawAnim&&!drawnOK()?'<div class="notice">Le tirage au sort du tableau final n\'a pas encore été effectué.'+(R.seedTab&&R.Sn>=4&&!S.tsDrawn?' Le placement des TS3 et TS4 (« Placement TS ») se fait séparément.':'')+(onlyCls?'':' Appuie sur « Lancer le tirage au sort ».')+'</div>':'');
+  var out='<div class="bz mainonly'+(onlyCls?' clsonly':'')+(role==='view'?'':' kjudge')+((R.mainRounds&&R.mainRounds[0]&&R.mainRounds[0].length>4)?' kdense':'')+'"><div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2 style="font-size:1.5em">'+(onlyCls?'Matchs de classement':'Tableau final')+'</h2>'+(koFilter!==null&&!onlyCls?'<button class="btn sm" data-act="ko-filter" data-k="'+koFilter+'" style="margin-left:12px;vertical-align:middle">← Tableau complet</button>':'')+'</div>'+(onlyCls?'':'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+((!onlyCls&&(whoAmI()||!window.padelApi))?'<button class="btn" data-act="present-ko">🖥 Plein écran</button><button type="button" class="btn sm hide-sm" data-act="present-tv">📺 Écran TV</button>':'')+(!onlyCls&&role!=='view'&&!R.direct&&R.qRefs&&R.qRefs.length?'<button class="btn'+(llOpen||Object.keys(S.lucky||{}).length?' primary':'')+'" data-act="ll-open">🍀 Lucky loser'+(Object.keys(S.lucky||{}).length?' ('+Object.keys(S.lucky).length+')':'')+'</button>':'')+(R.seedTab&&R.Sn>=4?'<button class="btn" data-act="ts-draw"'+(hasKoScores()?' disabled':'')+'>'+(S.tsDrawn?'Refaire le placement TS':'Placement TS')+'</button>':'')+(confirmKo?'<span class="notice bad" style="padding:4px 10px;margin:0"><b>Tout remettre à 0 (scores, matchs lancés et tirage au sort) ?</b> <button class="btn sm danger" data-act="reset-ko-yes">Oui</button> <button class="btn sm" data-act="reset-ko-no">Annuler</button></span>':'<button class="btn" data-act="reset-ko">Remettre le tableau à 0</button>')+'<button class="btn primary" data-act="draw"'+(drawAnim?' disabled':'')+'>'+(drawnOK()?'Refaire le tirage au sort':'Lancer le tirage au sort')+'</button></div>')+'</div>'+bar+(llOpen&&role!=='view'&&!onlyCls?llPanel():'')+(!viewer&&!drawAnim&&!drawnOK()?'<div class="notice">Le tirage au sort du tableau final n\'a pas encore été effectué.'+(R.seedTab&&R.Sn>=4&&!S.tsDrawn?' Le placement des TS3 et TS4 (« Placement TS ») se fait séparément.':'')+(onlyCls?'':' Appuie sur « Lancer le tirage au sort ».')+'</div>':'');
   var rounds=R.mainRounds,nr=rounds.length,cols='',r;
   var hid=function(k){return koFilter!==null&&koFilter!==k&&koFilter<nr?';display:none':''};
   for(r=0;r<nr;r++)cols+='<div class="brw" style="--o:'+(r*10)+hid(nr-1-r)+'">'+koCol(r,rounds[r],nr)+'</div>';
@@ -3894,6 +3919,10 @@ document.addEventListener('click',function(e){
   else if(a==='pr-fake'){prFake()}
   else if(a==='pr-clear'){prLocSet(cur,{});PR.picks={};PR.dirty=true;PR.pushT=null;prLoad()}
   else if(a==='pr-del'){if(role==='edit'){prApi('vote/'+encodeURIComponent(cur)+'/'+t.dataset.h,{method:'DELETE'}).then(function(){prLoad()},function(){})}}
+  else if(a==='ll-open'){llOpen=!llOpen;render()}
+  else if(a==='ll-close'){llOpen=false;render()}
+  else if(a==='ll-apply'){var o=document.getElementById('llOut'),n=document.getElementById('llIn');if(o&&n&&o.value&&n.value){S.lucky=S.lucky||{};S.lucky[o.value]=n.value;save();render()}}
+  else if(a==='ll-undo'){var rf=t.dataset.ref;if(S.lucky){delete S.lucky[rf];save();render()}}
   else if(a==='ts-draw'){S.tsSeed=(S.tsSeed||1)+1+Math.floor(Math.random()*1000);S.tsDrawn=true;change()}
   else if(a==='reset-ko-no'){confirmKo=false;render()}
   else if(a==='reset-ko-yes'){
