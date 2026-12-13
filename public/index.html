@@ -1398,6 +1398,8 @@ select.cvs{width:78px;flex:none}
 .tv-sdn{font:800 6vh/1 var(--f-head);color:#fff;background:#8B1E33;border-radius:1.6vh;padding:1.2vh 1.6vw;flex:none}
 .tv-sdt{font:700 3.6vh/1.15 var(--f-head);color:#1E1416;min-width:0;overflow-wrap:anywhere}.tv-sdt i{font-weight:600;color:#8B6A70;font-style:normal}
 @media (max-width:760px),(max-aspect-ratio:4/5){.tv-sdg{grid-template-columns:1fr!important}.tv-sd{padding:12px 14px;gap:12px}.tv-sdn{font-size:22px;padding:6px 12px;border-radius:8px}.tv-sdt{font-size:17px}}
+.tv-nk{border-top:1px solid #F2E7DA;padding-top:1.4vh}.tv-nkt{font:800 2.8vh/1.1 var(--f-head);color:#8B1E33}.tv-nks{font-size:2vh;font-weight:600;color:#8B6A70;margin-top:.6vh}
+@media (max-width:760px),(max-aspect-ratio:4/5){.tv-nkt{font-size:18px}.tv-nks{font-size:14px}}
 </style>
 
 <div class="wrap">
@@ -2970,7 +2972,7 @@ function presentTv(){
     if(free0>0)cells+=qrBox;
     var by={};L.forEach(function(m){by[m.id]=m});
     var koOk=R.direct||(poolsDone()&&drawnOK());var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)&&(koOk||m.kind!=='ko')});if(nx.length){var sl=nx[0].slot;nx=nx.filter(function(m){return m.slot===sl}).slice(0,8)}
-    var nxt=nx.map(function(m){return '<div class="tv-n"><div class="tv-nh"><span class="tv-nt">'+esc(m.time||'')+'</span><span class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</span></div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div>'}).join('')||'<div class="tv-empty">Plus aucun match à venir</div>';
+    var nxt=nx.map(function(m){return '<div class="tv-n"><div class="tv-nh"><span class="tv-nt">'+esc(m.time||'')+'</span><span class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</span></div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div>'}).join('')||(!koOk&&R.mainRounds&&R.mainRounds.length?'<div class="tv-nk"><div class="tv-nkt">'+(R.mainRounds[0].length>1?'1/'+R.mainRounds[0].length+' de finale':'Finale')+' à venir</div><div class="tv-nks">Tirage au sort</div></div>':'<div class="tv-empty">Plus aucun match à venir</div>');
     var cols=cols0;
     return top('Terrains en direct')+'<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+(free0===0?qrBox.replace('tv-c tv-qr','tv-c tv-qr tv-qrs'):'')+'</aside></div>';
   }
@@ -2994,7 +2996,7 @@ function presentTv(){
     return top('Matchs des poules · '+played.length+'/'+L.length+' joués')+'<div class="tv-mwrap"><section class="tv-mcol"><h2>Matchs joués <i>'+played.length+'</i></h2><div class="tv-mlist">'+left+'</div></section><section class="tv-mcol"><h2>En cours et à suivre <i>'+(live.length+todo.length)+'</i></h2><div class="tv-mlist">'+right+'</div></section></div>';
   }
   function buildSeeds(){
-    var ts=(R.all||[]).filter(function(a){return a.act&&a.seed&&a.seed<=R.nSeeds}).sort(function(x,y){return x.seed-y.seed}),veilFrom=(!S.tsDrawn&&!hasKoScores())?3:99;
+    var ts=(R.all||[]).filter(function(a){return a.act&&a.seed&&a.seed<=R.nSeeds}).sort(function(x,y){return x.seed-y.seed}),veilFrom=99;
     var cards=ts.map(function(a,i){var n=i+1,v=n>=veilFrom;
       return '<section class="tv-c tv-sd"><span class="tv-sdn">TS'+n+'</span><div class="tv-sdt">'+(v?'<i>Tirage au sort à venir</i>':esc(nice(pairLabel(a.id))))+'</div></section>'}).join('');
     var c=ts.length<=2?ts.length:2;
