@@ -774,7 +774,7 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 .bz.mainonly .match .mt .nm{font-size:calc(var(--bfit,1em)*.95)!important}
 .bz.mainonly .match .vrow .vl{padding:.2em .6em;gap:.4em}
 .bz.mainonly .match .vrow .vsc{width:1.9em;height:1.9em;margin-right:.5em;font-size:.95em}
-.bz.mainonly .match .scg{flex-direction:row-reverse;gap:2px}
+.bz.mainonly .match .scg{flex-direction:row;gap:2px}
 .bz.mainonly .match input.sc{width:2.2em;font-size:1em;padding:0}
 .bz.mainonly .match .stp{width:1.7em;height:1.7em;font-size:.9em;padding:0;line-height:1}
 .bz.mainonly .match .seed{font-size:.8em;padding:0 .2em;min-width:0}
@@ -1128,7 +1128,7 @@ html[data-theme=dark] .seed .fst,html[data-theme=bordeaux] .seed .fst{text-shado
 @media (max-width:700px){.plcard{padding:6px!important}#plantbl.plx td[data-l="Durée"]{padding-left:6px!important}}
 
 /* poules : match terminé replié, vainqueur en vert */
-.match.mcx .mh .mcw{color:var(--good);font-weight:800}
+.match.mcx .mh .mcw{color:var(--court);font-weight:800}
 .match.mcx .mh .mcl{opacity:.8}
 .match.mcx .mh>span:first-child{display:flex;align-items:center;gap:.35em;flex-wrap:wrap;min-width:0}
 .match.mcx .mh{text-transform:none;letter-spacing:0}
@@ -1416,6 +1416,8 @@ select.cvs{width:78px;flex:none}
 .bz .scg.sets,.bz.mainonly .match .scg.sets{flex-direction:row!important;margin-left:auto!important;gap:3px}
 .bz .scg.sets input.ss{width:2.1em!important;padding:.25em 0!important;font-size:.95em}.bz .scg.sets input.ss.sj{width:2.6em!important}
 .seed.ll{background:#2F7D4F;color:#fff}
+#kos-bg .bz .match .mt .nm,#kos-bg .bz .match .mt>.nm{flex:1 1 auto;min-width:0}
+#kos-bg .bz.mainonly .match .scg,#kos-bg .bz.mainonly .match .vrow .vsc{margin-left:auto!important}
 </style>
 
 <div class="wrap">
