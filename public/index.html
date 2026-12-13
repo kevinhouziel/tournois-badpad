@@ -2363,23 +2363,24 @@ function terSelect(id){
 }
 var FLC={raw:null,set:{}};
 function flFav(id){var p=id&&R.by&&R.by[id]&&R.by[id].p;if(!p||!cur)return false;var raw='';try{raw=localStorage.getItem(flKey())||''}catch(e){}if(raw!==FLC.raw){FLC.raw=raw;FLC.set={};try{(JSON.parse(raw||'[]')||[]).forEach(function(k){FLC.set[k]=1})}catch(e){}}return !!FLC.set[presKey(p)]}
-function seedB(id){return '<span class="seed" title="Rang / tête de série'+(flFav(id)?' · équipe suivie':'')+'">'+seedTag(id)+(flFav(id)?'<i class="fst" aria-label="Équipe suivie">★</i>':'')+'</span>'}
+function qOf(ref){var mm=/^T(\d+):(\d+)$/.exec(ref||'');return mm&&R.G&&!R.direct?'Q'+((+mm[1]-1)*R.G+(+mm[2])):null}
+function seedB(id,lab){return '<span class="seed" title="Rang / tête de série'+(flFav(id)?' · équipe suivie':'')+'">'+(lab||seedTag(id))+(flFav(id)?'<i class="fst" aria-label="Équipe suivie">★</i>':'')+'</span>'}
 function nice(t){return String(t).toLowerCase().replace(/(^|[\s\/\-'’(])([a-zà-ÿ])/g,function(x,p,c){return p+c.toUpperCase()})}
 function TT(t){return String(t).replace(/^(Quart|Demi) (\d+)$/,'$1 N°$2')}
 function matchCard(m,short){
   var PL=function(id){return nice(pairLabel(id))};
   if(m.bye){var bid=m.a,bv=veilRef(m,m.ia);
-    var prow=bv?'<div class="mt veil" data-ref="'+esc(m.ia)+'">'+veilTxt(m.ia)+'</div>':'<div class="mt win" data-ref="'+esc(m.ia)+'">'+(bid?''+seedB(bid)+'<span class="nm">'+esc(PL(bid))+'</span>':'<span class="nm">'+esc(m.la||'—')+'</span>')+'</div>',erow='<div class="mt ph"><span class="nm">Exempt</span></div>';
+    var prow=bv?'<div class="mt veil" data-ref="'+esc(m.ia)+'">'+veilTxt(m.ia)+'</div>':'<div class="mt win" data-ref="'+esc(m.ia)+'">'+(bid?''+seedB(bid,qOf(m.ia))+'<span class="nm">'+esc(PL(bid))+'</span>':'<span class="nm">'+esc(m.la||'—')+'</span>')+'</div>',erow='<div class="mt ph"><span class="nm">Exempt</span></div>';
     return '<div class="match done bye"><div class="mh"><span>Exempt</span><span class="mhr"><span class="stl">Qualifié d\'office</span></span></div>'+(m.pairTop?prow+erow:erow+prow)+'</div>'}
   function side(id,label,sc,key,ref){
     var win=m.res&&m.res.w===id&&id;
     var veil=veilRef(m,ref);
     var pop=!!(drawAnim&&drawAnim.last===ref&&ref);
     if(veil)return '<div class="mt veil" data-ref="'+esc(ref)+'">'+veilTxt(ref)+'</div>';
-    var nm=id?''+seedB(id)+'<span class="nm">'+esc(PL(id))+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
+    var nm=id?''+seedB(id,qOf(ref))+'<span class="nm">'+esc(PL(id))+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
     if(role==='view'){
       var hs=sc!=null&&sc!=='',lose=m.res&&id&&m.res.w&&m.res.w!==id,pp=id&&R.by[id]&&R.by[id].p;
-      var nmv=id?''+seedB(id)+'<span class="nm"><span class="s">'+esc(PL(id))+'</span>'+(pp?'<span class="l"><span>'+esc(nice(pp.a.prenom||''))+' <b>'+esc(nice(pp.a.nom||''))+'</b></span><span>'+esc(nice(pp.b.prenom||''))+' <b>'+esc(nice(pp.b.nom||''))+'</b></span></span>':'')+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
+      var nmv=id?''+seedB(id,qOf(ref))+'<span class="nm"><span class="s">'+esc(PL(id))+'</span>'+(pp?'<span class="l"><span>'+esc(nice(pp.a.prenom||''))+' <b>'+esc(nice(pp.a.nom||''))+'</b></span><span>'+esc(nice(pp.b.prenom||''))+' <b>'+esc(nice(pp.b.nom||''))+'</b></span></span>':'')+'</span>':'<span class="nm">'+esc(label||'À déterminer')+'</span>';
       return '<div class="mt vrow'+(win?' win':'')+(lose?' lose':'')+(id?'':' ph')+(pop?' pop':'')+'"'+(ref?' data-ref="'+esc(ref)+'"':'')+'><div class="vl">'+nmv+'</div>'+(hs?'<span class="vsc">'+esc(sc)+'</span>':'')+'</div>';
     }
     var dis=!(m.a&&m.b);
@@ -3060,7 +3061,7 @@ function viewPoules(){
     out+='</div>';
     var x=est[gi],estHtml;
     if(P.done){var ends=P.ms.map(function(m){return S.ends[m.id]}).filter(Boolean);estHtml='<div class="est ok">Poule terminée'+(ends.length?' à '+hm(Math.max.apply(null,ends)):'')+'</div>'}
-    else estHtml='<div class="est'+(x.d>0?' late':'')+(gi===worst?' worst':'')+'">Fin estimée <b>'+fmtTime(Math.round(x.e))+'</b>'+(x.d>0?' <span>+'+x.d+' min</span>':'')+(gi===worst?' <span class="tag">la plus en retard</span>':'')+'</div>';
+    else estHtml='<div class="est">Fin estimée <b>'+fmtTime(Math.round(x.e))+'</b></div>';
     var HG=pghGet(),gh=!!HG.g[gi+1];
     out+=estHtml+'<button type="button" class="pgtg chx" data-act="pg-hide" data-g="'+(gi+1)+'" aria-expanded="'+(!gh)+'">'+(gh?'▸ Afficher les matchs':'▾ Masquer les matchs')+' <span>('+P.ms.length+')</span></button>';
     if(!gh)out+='<div class="stack">'+P.ms.map(function(m){
