@@ -253,6 +253,10 @@ async function handle(req, store, pw, env) {
       const a = await auth(req, store, pw);
       return a ? json(a) : json({ error: 'unauthorized' }, 401);
     }
+    if (req.method === 'GET' && parts[0] === 'pn-import') {
+      if (!(await isAdmin(req, store, pw))) return json({ error: 'unauthorized' }, 401);
+      try { return json(await pnImport()); } catch (e) { return json({ error: 'padel-now', detail: String(e && e.message || e) }, 502); }
+    }
     /* gestion des juges : administrateur seulement */
     if (parts[0] === 'users') {
       if (!(await isAdmin(req, store, pw))) return json({ error: 'unauthorized' }, 401);
@@ -432,6 +436,57 @@ async function handle(req, store, pw, env) {
   }
 }
 
+
+
+/* ---- Import des tournois visibles sur Padel Now (administrateur) ---- */
+const PN_LIST = 'https://padel-now.co/tournois/club/morangis/badpad';
+const PN_MOIS = { janvier: 1, 'février': 2, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, 'août': 8, aout: 8, septembre: 9, octobre: 10, novembre: 11, 'décembre': 12, decembre: 12 };
+const pnText = (h) => h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&euro;/g, '€').replace(/\s+/g, ' ');
+const pnMeta = (h, p) => { const m = h.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + p + '["\'][^>]*>', 'i')); if (!m) return ''; const c = m[0].match(/content=["']([^"']*)["']/i); return c ? c[1].replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'") : ''; };
+/* Liens des tournois présents sur la page liste du club */
+function pnLinks(html) {
+  const out = [], seen = new Set();
+  const re = /\/tournoi\/([a-z0-9-]+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;
+  let m;
+  while ((m = re.exec(html))) { const id = m[2].toLowerCase(); if (!seen.has(id)) { seen.add(id); out.push({ id, url: 'https://padel-now.co/tournoi/' + m[1] + '/' + id }); } }
+  return out;
+}
+/* Lit une page de tournoi : catégorie, genre, date (og:description), puis heure, prix, paires, terrains (texte visible) */
+function pnParse(html, link) {
+  const og = pnMeta(html, 'og:description') || pnMeta(html, 'description');
+  const title = pnMeta(html, 'og:title');
+  const src = og + ' | ' + title;
+  const lv = src.match(/\bP\s?(\d{2,3})\b/i);
+  const gd = src.match(/\b(Hommes|Messieurs|Dames|Femmes|Mixte)\b/i);
+  const dt = src.match(/le\s+(\d{1,2})(?:er)?\s+([a-zéûè]+)\s+(\d{4})/i);
+  if (!lv || !dt || !PN_MOIS[dt[2].toLowerCase()]) return null;
+  const g = gd ? gd[1].toLowerCase() : 'hommes';
+  const t = pnText(html);
+  const date = dt[3] + '-' + String(PN_MOIS[dt[2].toLowerCase()]).padStart(2, '0') + '-' + String(+dt[1]).padStart(2, '0');
+  const hm = t.match(/(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+\d{1,2}(?:er)?\s+[a-zéûè]+[^0-9]{0,25}?(\d{1,2})\s?h\s?(\d{2})?/i);
+  const pr = t.match(/(\d{1,3}(?:[.,]\d{1,2})?)\s?€/);
+  const pa = t.match(/(\d{1,3})\s+paires?/i);
+  const te = t.match(/(\d{1,2})\s+terrains?/i) || t.match(/terrains?\s*:?\s*(\d{1,2})\b/i);
+  return {
+    pn: link.id, url: link.url, level: 'P' + lv[1],
+    gender: /dames|femmes/.test(g) ? 'Dames' : /mixte/.test(g) ? 'Mixte' : 'Hommes',
+    date,
+    start: hm ? String(+hm[1]).padStart(2, '0') + ':' + (hm[2] || '00') : '',
+    price: pr ? pr[1].replace(',', '.') : '',
+    teams: pa ? +pa[1] : 0,
+    courts: te ? +te[1] : 0
+  };
+}
+async function pnFetch(url) {
+  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; TournoisBadPad/1.0)', 'accept-language': 'fr-FR,fr;q=0.9' }, cf: { cacheTtl: 60 } });
+  if (!r.ok) throw new Error('padel-now ' + r.status);
+  return r.text();
+}
+async function pnImport() {
+  const links = pnLinks(await pnFetch(PN_LIST)).slice(0, 40);
+  const res = await Promise.all(links.map(async (l) => { try { return pnParse(await pnFetch(l.url), l); } catch (e) { return null; } }));
+  return { found: links.length, tournaments: res.filter(Boolean).sort((a, b) => a.date.localeCompare(b.date)) };
+}
 
 export default {
   async fetch(request, env) {

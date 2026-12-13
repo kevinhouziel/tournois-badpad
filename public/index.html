@@ -1502,7 +1502,7 @@ function pointsTable(level,gender,n){
 }
 
 /* ---------- état ---------- */
-var confirmKo=false,llOpen=false,koUnlocked=false;
+var confirmKo=false,llOpen=false,koUnlocked=false,pnBusy=false;
 var DEFTIMES={'P2.6':'20:15'};
 var koPage=null,koFilter=null,homeQr='',homeTabUser=null;
 var QR=(function(){
@@ -1666,7 +1666,7 @@ function tryRestore(){
 }
 var IDX='tableaux-padel-index',TK='tableaux-padel-t-',index={list:[]},cur=null,home=true,confirmDel=null,homeTab='avenir';
 function saveIndex(){try{localStorage.setItem(IDX,JSON.stringify(index))}catch(e){}}
-function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.title&&String(M.title).trim())||((M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):'')),date:M.date||'',n:(st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,teams:M.teams||0,level:M.level||'',gender:M.gender||'',drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
+function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.title&&String(M.title).trim())||((M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):'')),date:M.date||'',n:(st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,teams:M.teams||0,level:M.level||'',gender:M.gender||'',drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,pn:M.pnId||'',ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
 function whoAmI(){return window.padelWho||null}
 function isMine(e){var w=whoAmI();if(!w||w.role==='admin')return true;return !e||!e.owner||e.owner===w.login}
 function putT(id,st,up,own){var e=entryOf(id,st),k=-1;if(up)e.up=up;index.list.forEach(function(x,ix){if(x.id===id){k=ix;if(x.owner){e.owner=x.owner;e.ownerName=x.ownerName}if(x.hidden)e.hidden=true}});if(own&&own.owner){e.owner=own.owner;e.ownerName=own.ownerName}if(own&&own.hidden)e.hidden=true;if(k>=0)index.list[k]=e;else index.list.push(e);
@@ -3625,7 +3625,7 @@ function renderHome(){
   homeTab=homeTabUser||(CNT.today?'today':'avenir');
   var ALL=L;L=L.filter(function(e){return catOf(e)===homeTab});
   var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-  var out='<div class="bz"><div class="row" style="align-items:center"><div style="flex:3 1 260px">'+((syncState==='ok'&&!snapMode)||!SM[syncState]?'':'<div class="sub">'+SM[syncState]+'</div>')+'</div></div>';
+  var out='<div class="bz">'+(flash?'<div class="notice warn" style="margin-bottom:8px">'+esc(flash)+' <button class="btn sm" data-act="flash-ok">OK</button></div>':'')+'<div class="row" style="align-items:center"><div style="flex:3 1 260px">'+((syncState==='ok'&&!snapMode)||!SM[syncState]?'':'<div class="sub">'+SM[syncState]+'</div>')+'</div></div>';
   var QRI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>';
   out+='<div class="hpro"><p class="hpro-sub">Calendrier, tableaux et résultats en direct.</p>'+(siteUrl()?'<button type="button" class="hpro-qr" data-act="qr-open" title="Afficher le QR code">'+QRI+'<span>QR code</span></button>':'')+'</div>';
   var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -3635,7 +3635,7 @@ function renderHome(){
   var LIVE=ALL.filter(function(e){return e.live&&!e.ended&&!e.hidden});
   var hm=function(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
   LIVE.forEach(function(e){var TI=tInfo(e);out+='<div class="hl2"><div class="hl2-h"><span class="hl2-b"><i></i>EN DIRECT</span><span>depuis '+hm(e.live)+'</span></div><div class="hl2-c"><div class="hl2-t"><div class="hl2-n">'+esc(TI.title+(/^P\d+$/.test(TI.title)&&TI.gender?' '+TI.gender:''))+'</div><div class="hl2-m">'+esc([longDate(e.date),jaFirst(e)?'JAP '+jaFirst(e):''].filter(Boolean).join(' · '))+'</div></div><button type="button" class="hl2-go" data-act="t-open" data-id="'+e.id+'">Suivre le tournoi <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>'});
-  out+='<div class="homebar"><nav class="tabs" style="margin-top:0;position:static;box-shadow:none;flex:1 1 auto;min-width:0">'+[['today','Aujourd\'hui'],['avenir','À venir'],['passes','Passés']].map(function(c){return '<button role="tab" aria-selected="'+(c[0]===homeTab)+'" data-act="home-tab" data-id="'+c[0]+'">'+c[1]+' <span class="hcnt">'+CNT[c[0]]+'</span></button>'}).join('')+'</nav>'+(EDIT?'<div class="homeact"><button class="btn primary" data-act="t-new">+ Nouveau tournoi</button><label class="btn" for="homeimport" style="cursor:pointer">Importer une sauvegarde</label>'+(window.padelApi||siteUrl()?'':'<button class="btn" data-act="qr">QR code du site</button>')+'<input type="file" id="homeimport" accept=".json,application/json" hidden></div>':'')+'</div>';
+  out+='<div class="homebar"><nav class="tabs" style="margin-top:0;position:static;box-shadow:none;flex:1 1 auto;min-width:0">'+[['today','Aujourd\'hui'],['avenir','À venir'],['passes','Passés']].map(function(c){return '<button role="tab" aria-selected="'+(c[0]===homeTab)+'" data-act="home-tab" data-id="'+c[0]+'">'+c[1]+' <span class="hcnt">'+CNT[c[0]]+'</span></button>'}).join('')+'</nav>'+(EDIT?'<div class="homeact"><button class="btn primary" data-act="t-new">+ Nouveau tournoi</button>'+(window.padelApi&&whoAmI()&&whoAmI().role==='admin'?'<button class="btn" data-act="pn-import"'+(pnBusy?' disabled':'')+'>'+(pnBusy?'Import en cours…':'⬇ Importer via PN')+'</button>':'')+'<label class="btn" for="homeimport" style="cursor:pointer">Importer une sauvegarde</label>'+(window.padelApi||siteUrl()?'':'<button class="btn" data-act="qr">QR code du site</button>')+'<input type="file" id="homeimport" accept=".json,application/json" hidden></div>':'')+'</div>';
   if(!L.length)out+='<div class="notice" style="margin-top:14px">'+(homeTab==='avenir'?(EDIT?'Aucun tournoi à venir. Appuie sur « + Nouveau tournoi ».':'Aucun tournoi à venir.'):homeTab==='today'?'Aucun tournoi aujourd\'hui.':'Aucun tournoi passé.')+'</div>';
   var qrU=siteUrl();
   if(/^https?:\/\//.test(qrU)){try{var qm=QR.make(qrU),qn=qm.length,qp='';for(var qy=0;qy<qn;qy++)for(var qx=0;qx<qn;qx++)if(qm[qy][qx])qp+='M'+(qx+2)+' '+(qy+2)+'h1v1h-1z';
@@ -3690,6 +3690,22 @@ function judgeNames(cur){
   return out;
 }
 function defaultJA(){var w=whoAmI();return w&&w.role==='judge'&&w.name?w.name:'Kevin HOUZIEL'}
+function pnImport(){
+  if(pnBusy||!window.padelApi)return;pnBusy=true;render();
+  window.padelApi('pn-import').then(function(r){
+    var have={},made=0,skip=0,bad=(r.found||0)-(r.tournaments||[]).length;
+    index.list.forEach(function(e){if(e.pn)have['pn:'+e.pn]=1;if(e.date&&e.level)have[e.date+'|'+e.level+'|'+(e.gender||'Hommes')]=1});
+    (r.tournaments||[]).forEach(function(t){
+      if(have['pn:'+t.pn]||have[t.date+'|'+t.level+'|'+t.gender]){skip++;return}
+      var st=emptyState(t.teams>0?t.teams:16),M=st.meta;st._tab='accueil';
+      M.ja=defaultJA();M.level=t.level;M.gender=t.gender;M.date=t.date;M.pnId=t.pn;M.pnUrl=t.url;
+      if(t.start)M.start=t.start;if(t.courts>0)M.courts=t.courts;if(t.price)M.prix=t.price;
+      addT(st);made++;have['pn:'+t.pn]=1;have[t.date+'|'+t.level+'|'+t.gender]=1});
+    pnBusy=false;
+    flash=made+' tournoi'+(made>1?'s':'')+' créé'+(made>1?'s':'')+' via PN'+(skip?' · '+skip+' déjà présent'+(skip>1?'s':''):'')+(bad>0?' · '+bad+' non lu'+(bad>1?'s':'')+' (page illisible)':'')+'.';
+    render();
+  },function(e){pnBusy=false;flash=e&&e.status===401?'Importer via PN : accès réservé à l\'administrateur.':'Importer via PN : Padel Now est injoignable ou sa page a changé. Rien n\'a été créé.';render()});
+}
 function newTournament(){var st=emptyState(16);st._tab='accueil';st.meta.ja=defaultJA();var id=addT(st);openT(id)}
 function dupTournament(id){
   var st=null;try{st=JSON.parse(localStorage.getItem(TK+id)||'null')}catch(e){}if(!st)return;
@@ -3900,6 +3916,7 @@ document.addEventListener('click',function(e){
   else if(a==='home-tab'){homeTab=homeTabUser=t.dataset.id;confirmDel=null;render()}
   else if(a==='t-open')openT(t.dataset.id);
   else if(a==='t-new')newTournament();
+  else if(a==='pn-import')pnImport();
   else if(a==='t-dup')dupTournament(t.dataset.id);
   else if(a==='t-hide'){var he=entryById(t.dataset.id);if(he&&window.padelHide){var nh=!he.hidden;window.padelHide(he.id,nh).then(function(){he.hidden=nh;saveIndex();renderHome()},function(){setStatus('Impossible de modifier la visibilité (connexion ?).')})}}
   else if(a==='pg-hide'){var H=pghGet(),gg=t.dataset.g;if(H.g[gg])delete H.g[gg];else H.g[gg]=1;pghSave();render()}
