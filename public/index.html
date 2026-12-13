@@ -1373,6 +1373,28 @@ select.cvs{width:78px;flex:none}
 @media (max-width:760px){#plantbl.plx tr.st-live{border-left-color:var(--court)}}
 @media (prefers-reduced-motion:reduce){#plantbl tr.st-live .stb.on,.slotrow .slst em.lv{animation:none}}
 #plantbl.plx tr.slotrow .slst em.lv{background:var(--court);color:#fff;animation:mstblink 2.4s ease-in-out infinite}
+#tv-bg .tv-grid:not(.tv-rkg) .tv-t span{display:block;-webkit-line-clamp:unset;white-space:nowrap;font-size:var(--tn,1em)}
+.tv-mwrap{flex:1;min-height:0;display:flex;gap:1.6vw;padding:2.2vh 2.4vw}
+.tv-mcol{flex:1;min-width:0;background:#fff;border:1px solid #EADBC8;border-radius:2vh;padding:1.6vh 1.2vw;display:flex;flex-direction:column;min-height:0}
+.tv-mcol h2{margin:0 0 1vh;font:800 3vh/1 var(--f-head);color:#8B1E33;display:flex;align-items:center;gap:.8vw}
+.tv-mcol h2 i{font-style:normal;font-size:.62em;background:#F6E6EA;border-radius:999px;padding:.35em .8em}
+.tv-mlist{flex:1;min-height:0;overflow:hidden;font-size:var(--mf,18px)}
+.tv-mr{padding:.38em 0;border-top:1px solid #F2E7DA}.tv-mr:first-child{border-top:0}
+.tv-mm{display:flex;align-items:center;gap:.7em;font-size:.62em;font-weight:700;letter-spacing:.06em;color:#8B6A70;white-space:nowrap}
+.tv-mm .tv-mtm{color:#8B1E33;font:800 1.15em var(--f-head)}
+.tv-mm .tv-st{font-size:.95em;padding:.15em .8em}
+.tv-ml{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.7em;align-items:center;font-weight:600}
+.tv-ml>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tv-ml>span:last-child{text-align:right}
+.tv-ml>span.w{color:#8B1E33;font-weight:800}.tv-ml>span.l{color:#6B5157}
+.tv-ml b{font:800 1.1em var(--f-head);background:#F6E6EA;color:#8B1E33;border-radius:.5em;padding:.1em .6em;white-space:nowrap}
+.tv-ml b.e{background:#F4ECE4;color:#8B6A70;font-size:.75em;font-weight:700}
+.tv-mr.live{background:#F6E6EA;border-radius:.5em;padding-left:.5em;padding-right:.5em;margin:.1em 0}.tv-mr.live b.e{background:#8B1E33;color:#fff}
+@media (max-width:760px),(max-aspect-ratio:4/5){
+.tv-mwrap{flex-direction:column;padding:12px;gap:12px;overflow-y:auto}
+.tv-mcol{flex:none;padding:12px 14px;border-radius:12px}.tv-mcol h2{font-size:18px}
+.tv-mlist{overflow:visible;font-size:14px!important}
+.tv-ml{grid-template-columns:1fr auto;gap:2px 8px}.tv-ml>span:first-child{grid-column:1/-1}.tv-ml>span:last-child{text-align:left;grid-column:1}.tv-ml b{grid-row:2;grid-column:2}
+}
 </style>
 
 <div class="wrap">
@@ -2947,7 +2969,36 @@ function presentTv(){
   function top(sub){return '<div class="tv-top"><img src="'+((document.querySelector('.logo img')||{}).src||'')+'" alt="" class="tv-logo"><div class="tv-tt"><div class="tv-name">'+esc(tName())+'</div><div class="tv-ph">'+sub+'</div></div>'+(ended()?'<span class="tv-live tv-end">TERMINÉ</span>':'<span class="tv-live"><i></i>EN DIRECT</span>')+'<span class="tv-clock">'+hm(Date.now())+'</span><button type="button" class="tv-x" id="tv-x" aria-label="Fermer">✕</button></div><div class="tv-prog"><i style="animation-duration:'+SEC+'s"></i></div>'}
   function poolsDone(){return !R.pool||!R.pool.length||R.pool.every(function(P){return P.done})}
   function ended(){var mr=R.mainRounds;if(!mr||!mr.length)return false;var f=mr[mr.length-1][0];return !!(f&&f.res)}
-  function screens(){if(!poolsDone())return ['courts','rank'];if(!R.mainRounds||!R.mainRounds.length)return ['courts'];if(ended())return ['ko'];return ['courts','ko']}
+  function buildMatches(){
+    var L=(R.list||[]).filter(function(m){return m.kind==='pool'}),by={};L.forEach(function(m){by[m.id]=m});
+    var ord=(R.order||[]).map(function(id){return by[id]}).filter(Boolean);
+    var played=ord.filter(function(m){return m.a&&m.b&&isDone(m)}).sort(function(a,b){return (S.ends[b.id]||S.starts[b.id]||0)-(S.ends[a.id]||S.starts[a.id]||0)});
+    var live=ord.filter(function(m){return m.a&&m.b&&S.starts[m.id]&&!isDone(m)}).sort(function(a,b){return S.starts[a.id]-S.starts[b.id]});
+    var todo=ord.filter(function(m){return !(S.starts[m.id])&&!isDone(m)});
+    function row(m,kind){
+      var sc=scoreOf(m.id),wa=sc&&sc[0]>sc[1],wb=sc&&sc[1]>sc[0];
+      var ter=S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'';
+      var meta='<div class="tv-mm"><span class="tv-mtm">'+esc(m.time||'')+'</span><span>'+lab(m)+ter+'</span>'+(kind==='live'?'<span class="tv-st live">En cours</span>':'')+'</div>';
+      var mid=kind==='done'&&sc?'<b>'+sc[0]+' – '+sc[1]+'</b>':'<b class="e">'+(kind==='live'?'EN JEU':'vs')+'</b>';
+      return '<div class="tv-mr '+kind+'">'+meta+'<div class="tv-ml"><span class="'+(wa?'w':wb?'l':'')+'">'+nm(m.a,m.la)+'</span>'+mid+'<span class="'+(wb?'w':wa?'l':'')+'">'+nm(m.b,m.lb)+'</span></div></div>'}
+    var left=played.map(function(m){return row(m,'done')}).join('')||'<div class="tv-empty">Aucun match joué pour le moment</div>';
+    var right=live.map(function(m){return row(m,'live')}).join('')+todo.map(function(m){return row(m,'todo')}).join('');if(!right)right='<div class="tv-empty">Plus aucun match à venir</div>';
+    return top('Matchs des poules · '+played.length+'/'+L.length+' joués')+'<div class="tv-mwrap"><section class="tv-mcol"><h2>Matchs joués <i>'+played.length+'</i></h2><div class="tv-mlist">'+left+'</div></section><section class="tv-mcol"><h2>En cours et à suivre <i>'+(live.length+todo.length)+'</i></h2><div class="tv-mlist">'+right+'</div></section></div>';
+  }
+  function fitMt(){
+    var narrow=window.matchMedia&&window.matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').matches,w=bg.querySelector('.tv-mwrap');if(!w)return;
+    if(narrow){w.style.removeProperty('--mf');return}
+    var ls=[].slice.call(w.querySelectorAll('.tv-mlist'));
+    function ok(px){w.style.setProperty('--mf',px+'px');return ls.every(function(l){if(l.scrollHeight>l.clientHeight+1)return false;return [].slice.call(l.querySelectorAll('.tv-ml>span')).every(function(e){return e.scrollWidth<=e.clientWidth+1})})}
+    var lo=9,hi=Math.round(innerHeight*.036);if(ok(lo)){while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}}ok(lo);
+  }
+  function fitCt(){
+    var ss=[].slice.call(bg.querySelectorAll('.tv-grid:not(.tv-rkg) .tv-t span'));if(!ss.length)return;
+    var narrow=window.matchMedia&&window.matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').matches;
+    function ok(px){bg.style.setProperty('--tn',px+'px');return ss.every(function(e){return e.scrollWidth<=e.clientWidth+1})}
+    var lo=10,hi=narrow?17:Math.round(innerHeight*.034);if(ok(lo)){while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}}ok(lo);
+  }
+  function screens(){if(!poolsDone())return ['courts','matches','rank'];if(!R.mainRounds||!R.mainRounds.length)return ['courts'];if(ended())return ['ko'];return ['courts','ko']}
   function buildRank(){
     var n=R.pool.length,cols=n<=3?n:n<=4?2:n<=6?3:4,big=n<=4;
     var cards=R.pool.map(function(P,gi){
@@ -2970,14 +3021,14 @@ function presentTv(){
   }
 
   var SEC=15,idx=0;
-  function draw(){var L=screens();if(idx>=L.length)idx=0;var k=L[idx];bg.innerHTML=k==='rank'?buildRank():k==='ko'?buildKo():build();bg.querySelector('#tv-x').onclick=close;if(k==='ko'){fitKo();setTimeout(fitKo,60)}else if(k==='courts'){fitNx();setTimeout(fitNx,80)}}
+  function draw(){var L=screens();if(idx>=L.length)idx=0;var k=L[idx];bg.innerHTML=k==='rank'?buildRank():k==='ko'?buildKo():k==='matches'?buildMatches():build();bg.querySelector('#tv-x').onclick=close;if(k==='ko'){fitKo();setTimeout(fitKo,60)}else if(k==='matches'){fitMt();setTimeout(fitMt,80)}else if(k==='courts'){fitNx();fitCt();setTimeout(function(){fitNx();fitCt()},80)}}
   function next(){var L=screens();idx=(idx+1)%L.length;draw()}
   function close(){document.removeEventListener('keydown',onk);window.__tvRefresh=null;clearInterval(timer);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function onk(e){if(e.key==='Escape')close()}
   document.body.appendChild(bg);draw();
   document.addEventListener('keydown',onk);
   timer=setInterval(function(){if(bg.isConnected)next()},SEC*1000);
-  window.addEventListener('resize',function(){if(bg.isConnected&&bg.querySelector('.tvko'))fitKo()});
+  window.addEventListener('resize',function(){if(!bg.isConnected)return;if(bg.querySelector('.tvko'))fitKo();else if(bg.querySelector('.tv-mwrap'))fitMt();else{fitNx();fitCt()}});
   window.__tvRefresh=function(){if(bg.isConnected)draw()};
   try{bg.requestFullscreen&&bg.requestFullscreen().catch(function(){})}catch(e){}
 }
