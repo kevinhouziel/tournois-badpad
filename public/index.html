@@ -1366,6 +1366,13 @@ select.cvs{width:78px;flex:none}
 .tv-rkg .tv-rr.h,.tv-rkg:not(.sm) .tv-rr.h{font-size:10px}
 .tv-komain{padding:6px;overflow:hidden}
 }
+#plantbl.plx tr.st-live td:first-child{border-left-color:var(--court)}
+#plantbl.plx tr.st-live td{background:var(--court-soft)}
+#plantbl tr.st-live .stb.on{background:var(--court);border-color:var(--court);color:#fff;animation:mstblink 2.4s ease-in-out infinite}
+.slotrow .slst em.lv{background:var(--court);color:#fff;animation:mstblink 2.4s ease-in-out infinite}
+@media (max-width:760px){#plantbl.plx tr.st-live{border-left-color:var(--court)}}
+@media (prefers-reduced-motion:reduce){#plantbl tr.st-live .stb.on,.slotrow .slst em.lv{animation:none}}
+#plantbl.plx tr.slotrow .slst em.lv{background:var(--court);color:#fff;animation:mstblink 2.4s ease-in-out infinite}
 </style>
 
 <div class="wrap">
@@ -2912,6 +2919,7 @@ function presentTv(){
     var extra=[];
     loose.forEach(function(m){var f=0;for(var c2=1;c2<=nC;c2++){if(!byC[c2]){f=c2;break}}if(f)byC[f]=m;else extra.push(m)});
     var nTot=nC+extra.length;
+    var shown=0;
     for(var c=1;c<=nTot;c++){
       var isX=c>nC,T='T'+c,on=isX?[]:L.filter(function(m){return S.terrains[m.id]===T}),live=isX?extra[c-nC-1]:byC[c];
       var last=live?null:on.filter(function(m){return isDone(m)&&S.ends[m.id]&&Date.now()-S.ends[m.id]<20*60000}).sort(function(a,b){return (S.ends[b.id]||0)-(S.ends[a.id]||0)})[0];
@@ -2922,10 +2930,13 @@ function presentTv(){
           '<div class="tv-t'+(wa?' w':wb?' l':'')+'"><span>'+nm(m.a,m.la)+'</span><b>'+(sc?sc[0]:'&nbsp;')+'</b></div>'+
           '<div class="tv-t'+(wb?' w':wa?' l':'')+'"><span>'+nm(m.b,m.lb)+'</span><b>'+(sc?sc[1]:'&nbsp;')+'</b></div>'}
       else body='<div class="tv-empty">Aucun match sur ce terrain</div>';
+      if(!m)continue;shown++;
       cells+='<section class="tv-c'+(live?' live':'')+'"><div class="tv-ch"><span class="tv-cn">'+(live&&!tOf(live)?'TERRAIN ?':'TERRAIN '+(isX?'?':c))+'</span>'+st+'</div>'+body+'</section>';
     }
+    if(!shown)cells+='<section class="tv-c"><div class="tv-empty" style="font-size:3vh;text-align:center">Aucun match en cours pour le moment</div></section>';
+    var nS=Math.max(1,shown);
     var qr=qrMini(150);
-    var cols0=(nTot+1)<=4?2:(nTot+1)<=6?3:(nTot+1)<=8?4:5,rem0=(nTot+1)%cols0;
+    var cols0=(nS+1)<=4?2:(nS+1)<=6?3:(nS+1)<=8?4:5,rem0=(nS+1)%cols0;
     cells+='<section class="tv-c tv-qr"'+(rem0?' style="grid-column:span '+(1+cols0-rem0)+'"':'')+'>'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
     var by={};L.forEach(function(m){by[m.id]=m});
     var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)});if(nx.length){var sl=nx[0].slot;nx=nx.filter(function(m){return m.slot===sl}).slice(0,8)}
