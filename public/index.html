@@ -1289,6 +1289,24 @@ body.ro .homebar nav.tabs{justify-content:flex-start!important}
 .tv-rkg:not(.sm) .tv-rr{font-size:3vh;padding:1.3vh .8vw;grid-template-columns:4vh minmax(0,1fr) 4.5vh 4.5vh 6.5vh}
 .tv-rkg:not(.sm) .tv-rr.h{font-size:1.6vh}
 #tv-bg .tvko .bz.mainonly{--kw:21.5em!important}#tv-bg .tvko .vrow .nm{white-space:nowrap}
+
+.cv-top{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px}.cv-chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;color:var(--ink2)}.cv-chip b{color:var(--court);font-size:15px}.cv-chip.warn{border-color:var(--warn)}.cv-chip.warn b{color:var(--warn)}
+.cv-card{padding:18px 20px;margin-bottom:14px}.cv-h{display:flex;align-items:center;gap:10px}.cv-n{width:26px;height:26px;flex:none;border-radius:50%;background:var(--court);color:#fff;display:inline-grid;place-items:center;font:800 13px var(--f-body,inherit)}.cv-ml{margin-left:auto;font-size:13px;font-weight:600;color:var(--court);text-decoration:none}.cv-ml:hover{text-decoration:underline}
+.cv-vars{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.cv-v{border:1px solid var(--line);background:var(--surface);color:var(--court);border-radius:999px;padding:4px 11px;font:600 12.5px var(--f-body,inherit);cursor:pointer}.cv-v:hover{background:var(--court-soft);border-color:var(--court)}
+.cv-edit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.cv-edit{grid-template-columns:1fr}}
+.cv-prev{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}.cv-ps{font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.cv-groups,.cv-mail{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.cv-g{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:12px;justify-content:space-between}.cv-groups .cv-g{flex-direction:column;align-items:stretch}.cv-gt{font-weight:800;font-size:15px}.cv-gn{font-size:12.5px;color:var(--ink2)}
+.cv-groups .cv-g{justify-content:flex-start;min-height:0}.cv-groups .cv-g>*{flex:none!important;width:auto}
+.cv-tm{display:flex;align-items:center;gap:6px}.cv-tm select{font-size:22px!important;font-weight:700;height:auto;padding:6px 4px}
+.cv-bt{display:flex;gap:8px;flex-wrap:wrap}.cv-bt .btn{flex:1 1 auto;text-align:center}
+.cv-auto{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px}.cv-auto select{font-weight:700}
+
+.cv-auto select{width:100px!important}
+#plantbl td[data-l="Convocation"]{white-space:nowrap}#plantbl td[data-l="Convocation"] select.cvs{width:62px!important;display:inline-block;padding-left:6px;padding-right:2px}
+.cv-h h3{white-space:nowrap}
+select.cvs{width:78px;flex:none}
+#plantbl td[data-l="Convocation"]{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:4px}#plantbl td[data-l="Convocation"]::before{flex:0 0 100%}
 </style>
 
 <div class="wrap">
@@ -2540,8 +2558,8 @@ function convHM(t){var m=/(\d{1,2})\s*[:hH]\s*(\d{2})?/.exec(String(t||''));retu
 function p2(n){return (n<10?'0':'')+n}
 function convTime(p){var M=S.meta,pr=M.convPair&&M.convPair[p.id];if(pr)return pr;if(M.convG)return M.convG;var f=convFirst(p.id),h=f&&convHM(f.time);return h?p2(h[0])+':'+p2(h[1]):''}
 function convSel(cls,id,val){var hm=convHM(val),H=hm?hm[0]:-1,Mi=hm?hm[1]:-1,mins=[0,15,30,40,45];if(hm&&mins.indexOf(Mi)<0){mins.push(Mi);mins.sort(function(a,b){return a-b})}
-  var o='<select data-ct="'+cls+'" data-ctid="'+esc(id)+'" data-part="h" style="width:78px!important;flex:none"><option value="">--</option>';for(var h=1;h<=23;h++)o+='<option value="'+p2(h)+'"'+(h===H?' selected':'')+'>'+p2(h)+'</option>';
-  o+='</select> : <select data-ct="'+cls+'" data-ctid="'+esc(id)+'" data-part="m" style="width:78px!important;flex:none">';mins.forEach(function(m){o+='<option value="'+p2(m)+'"'+(m===Mi?' selected':'')+'>'+p2(m)+'</option>'});return o+'</select>'}
+  var o='<select data-ct="'+cls+'" data-ctid="'+esc(id)+'" data-part="h" class="cvs"><option value="">--</option>';for(var h=1;h<=23;h++)o+='<option value="'+p2(h)+'"'+(h===H?' selected':'')+'>'+p2(h)+'</option>';
+  o+='</select> : <select data-ct="'+cls+'" data-ctid="'+esc(id)+'" data-part="m" class="cvs">';mins.forEach(function(m){o+='<option value="'+p2(m)+'"'+(m===Mi?' selected':'')+'>'+p2(m)+'</option>'});return o+'</select>'}
 function grpTime(g){var v='';S.pairs.forEach(function(p){var b=R.by[p.id];if(!v&&b&&b.act&&convGrp(p,g))v=convTime(p)});return v}
 function convSalut(){return new Date().getHours()>=18?'Bonsoir':'Bonjour'}
 function convSalutFix(t){var g=convSalut();return String(t).replace(/^(\s*)(Bonjour|Bonsoir)\b/,'$1'+g)}
@@ -2551,11 +2569,18 @@ function convFill(tpl,p){
   var dt=S.meta.date?S.meta.date.split('-').reverse().join('/'):'';var jg=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin';var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',prenoms:p.a.prenom+' et '+p.b.prenom,tournoi:tName(),poule:g>=0?'Poule '+(g+1):(f?f.title:'tableau final'),tour:convEntry(p).long,heure:convTime(p)||'(horaire à venir)','heure match':f?f.time:'(horaire à venir)',terrain:ter};
   map.salutation=convSalut();return convSalutFix(tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x}));
 }
-function convFillGen(tpl){
+function convGrpPairs(g){return S.pairs.filter(function(p){var b=R.by[p.id];return b&&b.act&&convGrp(p,g)&&convEmails(p).length})}
+/* message commun à un groupe : l'heure, le tour… sont ceux de la paire quand ils sont identiques pour tout le groupe */
+function convFillGen(tpl,g){
   var jg=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin',dt=S.meta.date?S.meta.date.split('-').reverse().join('/'):'';
-  var h=S.meta.convG||"l'horaire indiqué sur le planning du site";
-  var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',tournoi:tName(),heure:h,'heure match':h,prenoms:'à tous',tour:'votre premier tour',poule:'votre poule',terrain:'',salutation:convSalut()};
-  return convSalutFix(tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x}));
+  var ps=convGrpPairs(g||'');
+  function uniq(fn){var v=null;for(var i=0;i<ps.length;i++){var x=fn(ps[i]);if(!x||(v!==null&&v!==x))return null;v=x}return v}
+  var gen="l'horaire indiqué sur le planning du site";
+  var h=uniq(function(p){return convTime(p)})||S.meta.convG||gen;
+  var hm=uniq(function(p){var f=convFirst(p.id);return f&&f.time})||h;
+  var tour=uniq(function(p){return convEntry(p).long})||'votre premier tour';
+  var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',tournoi:tName(),heure:h,'heure match':hm,prenoms:'à tous',tour:tour,poule:'votre poule',terrain:'',salutation:convSalut()};
+  return convSalutFix(tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x}))
 }
 function convLinks(to,su,body,bcc){
   var q='subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
@@ -2571,66 +2596,43 @@ function convAutoSeed(id){var b=R.by[id];return !!(b&&b.seed&&b.seed<=R.nSeeds)}
 function convTpl(p){var M=S.meta;return {s:M.convSubject!=null?M.convSubject:CONV_SUBJ,b:M.convBody!=null?M.convBody:CONV_BODY}}
 function convEntry(p){var id=p.id;if(R.seedTab&&convAutoSeed(id))return {long:'les '+roundName(R.E).toLowerCase(),short:roundName(R.E)};var inPool=false;(R.pool||[]).forEach(function(P){if(P.ids.indexOf(id)>=0)inPool=true});if(inPool)return {long:'les matchs de poule',short:'Poule'};var f=convFirst(id);return f?{long:'le tour : '+String(f.title||'').toLowerCase(),short:String(f.title||'')}:{long:'les matchs',short:'—'}}
 function convGrp(p,g){return !g||(g==='ts'?convIsSeed(p.id):!convIsSeed(p.id))}
-function convPreview(g){
-  var inp=document.getElementById('convcopy'),copy=(inp&&inp.value||'').trim();
-  try{localStorage.setItem('tableaux-padel-copy',copy)}catch(e){}
-  var M=S.meta,subj=M.convSubject!=null?M.convSubject:CONV_SUBJ,body=M.convBody!=null?M.convBody:CONV_BODY,items=[];
-  S.pairs.forEach(function(p){var b=R.by[p.id];if(!b||!b.act||!convGrp(p,g))return;var em=convEmails(p);if(!em.length)return;
-    var T=convTpl(p);items.push({name:p.a.prenom+' '+p.a.nom+' / '+p.b.prenom+' '+p.b.nom,to:em,subject:convFill(T.s,p),text:convFill(T.b,p)})});
-  var who=(whoAmI()&&whoAmI().role==='judge'&&whoAmI().name)||'Kevin';
-  var bg=document.createElement('div');bg.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px';
-  var okCopy=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(copy);
-  bg.innerHTML='<div class="card" style="max-width:640px;width:100%;max-height:92vh;overflow:auto;background:var(--card,#fff)"><h3>Aperçu avant envoi</h3>'+
-    '<p class="sub">De : <b>Bad Pad – Convocations &lt;convocations@tournois-badpad.fr&gt;</b><br>Signature : <b>'+esc(who)+'</b><br>Copie récapitulative à : <b>'+(okCopy?esc(copy):'— (aucune)')+'</b><br>'+(g?'<b>Groupe : '+(g==='ts'?'têtes de série':'autres équipes')+'</b><br>':'')+'<b>'+items.length+' mail(s)</b> (un par paire, '+items.reduce(function(n,x){return n+x.to.length},0)+' destinataires)</p>'+
-    (items.length?'<label class="f">Voir le message de la paire<select id="cpsel">'+items.map(function(x,i){return '<option value="'+i+'">'+esc(x.name)+'</option>'}).join('')+'</select></label><div id="cpbox" style="border:1px solid #ccc;border-radius:8px;padding:10px;margin:8px 0;font-size:14px"></div>':'<div class="notice warn">Aucune paire avec une adresse e-mail.</div>')+
-    '<div id="cpres" class="sub"></div><div class="row" style="gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn" id="cpno" style="flex:none">Annuler</button>'+(items.length?'<button class="btn primary" id="cpyes" style="flex:none">Envoyer '+items.length+' mail(s)</button>':'')+'</div></div>';
-  document.body.appendChild(bg);
-  function show(){var x=items[+bg.querySelector('#cpsel').value];if(!x)return;bg.querySelector('#cpbox').innerHTML='<div class="sub">À : '+x.to.map(esc).join(', ')+'</div><div><b>'+esc(x.subject)+'</b></div><div style="white-space:pre-wrap;margin-top:6px">'+esc(x.text)+'</div>'}
-  if(items.length){bg.querySelector('#cpsel').onchange=show;show()}
-  bg.querySelector('#cpno').onclick=function(){bg.remove()};
-  var yes=bg.querySelector('#cpyes');
-  if(yes)yes.onclick=function(){
-    yes.disabled=true;var res=bg.querySelector('#cpres');res.textContent='Envoi en cours…';
-    var recap='Convocations envoyées ('+items.length+' mails) – signature '+who+'\n\n'+items.map(function(x){return '• '+x.name+' → '+x.to.join(', ')}).join('\n')+'\n\n----- Exemple de message -----\n'+items[0].subject+'\n\n'+items[0].text;
-    var chunks=[];for(var i=0;i<items.length;i+=20)chunks.push(items.slice(i,i+20));
-    var sent=0,failed=[],cs=false;
-    chunks.reduce(function(pr,ch,ci){return pr.then(function(){
-      var last=ci===chunks.length-1;
-      return window.padelSendMail({messages:ch.map(function(x){return {to:x.to,subject:x.subject,text:x.text}}),copy:okCopy?copy:'',recap:last?recap:'',recapSubject:'[Copie] '+(items[0].subject.replace(/\s*[–-]\s*$/,''))}).then(function(r){
-        if(r.status===401)throw new Error('Session expirée : reconnecte-toi.');
-        if(r.error==='email_not_configured')throw new Error("L'envoi n'est pas encore activé sur le serveur.");
-        if(r.error)throw new Error('Erreur '+r.status);
-        sent+=r.sent||0;failed=failed.concat(r.failed||[]);if(r.copySent)cs=true})})},Promise.resolve())
-    .then(function(){
-      var m=sent+' mail(s) envoyé(s).'+(okCopy?(cs?' Copie envoyée à '+copy+'.':' ⚠ copie non envoyée.'):'');
-      if(failed.length){m+=' ⚠ Échecs : '+failed.map(function(f){return (f.to||[]).join(',')+' ('+f.code+')'}).join(' ; ')}
-      res.innerHTML='<b>'+esc(m)+'</b>';bg.querySelector('#cpno').textContent='Fermer'})
-    .catch(function(e){res.innerHTML='<span style="color:#b00"><b>'+esc(e.message||'Erreur')+'</b></span>'+(sent?' ('+sent+' déjà envoyé(s))':'');yes.disabled=false})};
-}
 function viewConvoc(){
   if(!R.ok)return needOk();
   var M=S.meta,subj=M.convSubject!=null?M.convSubject:CONV_SUBJ,body=M.convBody!=null?M.convBody:CONV_BODY;
-  var rows='',all=[],miss=0,allTs=[],allRest=[];
+  var rows='',all=[],miss=0,allTs=[],allRest=[],nAct=0,nTs=0,first=null;
   S.pairs.forEach(function(p){
-    var b=R.by[p.id];if(!b||!b.act)return;
+    var b=R.by[p.id];if(!b||!b.act)return;nAct++;if(convIsSeed(p.id))nTs++;
     var em=convEmails(p),f=convFirst(p.id);em.forEach(function(x){if(all.indexOf(x)<0)all.push(x);var gl=convIsSeed(p.id)?allTs:allRest;if(gl.indexOf(x)<0)gl.push(x)});
-    var T=convTpl(p),L=em.length?convLinks(em,convFill(T.s,p),convFill(T.b,p)):null;if(!em.length)miss++;
+    var T=convTpl(p),L=em.length?convLinks(em,convFill(T.s,p),convFill(T.b,p)):null;if(!em.length)miss++;else if(!first)first=p;
     rows+='<tr><td data-l="Paire"><b>'+esc(p.a.prenom+' '+p.a.nom)+'</b><br><b>'+esc(p.b.prenom+' '+p.b.nom)+'</b> <span class="sub">('+b.w+')</span></td>'+
       '<td data-l="Emails">'+(em.length?em.map(esc).join('<br>'):'<span class="sub">Aucun e-mail</span>')+'</td>'+
       '<td data-l="Tête de série" style="text-align:center"><input type="checkbox" data-cvts="'+esc(p.id)+'" aria-label="Tête de série"'+(convIsSeed(p.id)?' checked':'')+'></td>'+'<td data-l="Entrée"><b>'+esc(convEntry(p).short)+'</b></td>'+'<td data-l="Convocation">'+convSel('pair',p.id,convTime(p))+'</td>'+
       '<td data-l="1er match">'+(f?'<b>'+esc(f.time)+'</b> '+esc(S.terrains&&S.terrains[f.id]?'T'+S.terrains[f.id]:''):'<span class="sub">—</span>')+'</td>'+
       '<td data-l="Mail">'+(L?'<a class="btn sm primary" target="_blank" rel="noopener" href="'+esc(L.g)+'">Gmail</a> <a class="btn sm" href="'+esc(L.m)+'">Autre messagerie</a>':'<span class="sub">—</span>')+'</td></tr>';
   });
-  var gen=convLinks([],convFillGen(subj),convFillGen(body),all);var gTs=convLinks([],convFillGen(subj),convFillGen(body),allTs),gRest=convLinks([],convFillGen(subj),convFillGen(body),allRest);
-  var gm=all.length?'<a class="btn primary" target="_blank" rel="noopener" href="'+esc(gen.g)+'">Un seul mail à tous (copie cachée) – Gmail</a> <a class="btn" href="'+esc(gen.m)+'">Autre messagerie</a> <a class="btn" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/">Voir ma boîte Gmail (quel compte ?)</a>'+(allTs.length&&allRest.length?'<div style="width:100%;margin-top:6px"><a class="btn" target="_blank" rel="noopener" href="'+esc(gTs.g)+'">Têtes de série seulement – Gmail</a> <a class="btn" target="_blank" rel="noopener" href="'+esc(gRest.g)+'">Autres équipes seulement – Gmail</a></div>':''):'';
-  return '<h2>Convocations</h2><p class="sub" style="margin:2px 0 10px">Le bouton ouvre un mail déjà rédigé dans ta messagerie (envoyé depuis ton adresse) : tu vérifies puis tu cliques sur Envoyer.</p>'+
-    '<section class="card"><h3>Modèle du message</h3><p class="sub">Mots remplacés automatiquement : {salutation} (Bonjour / Bonsoir selon l\'heure d\'envoi, dès 18 h ; un « Bonjour » ou « Bonsoir » écrit en début de message s\'adapte aussi) {date} {heure} (heure de convocation) {heure match} {format de jeu} {juge} {tournoi} {prenoms} {poule} {terrain} {tour} (« les matchs de poule », « les quarts de finale »… selon la paire)</p>'+
-    '<label class="f">Objet<input data-meta="convSubject" value="'+esc(subj)+'"></label>'+
-    '<label class="f">Message<textarea data-meta="convBody" rows="9" style="width:100%;font:inherit">'+esc(body)+'</textarea></label></section>'+
-    '<section class="card"><h3>Heure de convocation</h3><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>Têtes de série :</b> '+convSel('ts','',grpTime('ts'))+' <b style="margin-left:14px">Autres équipes :</b> '+convSel('rest','',grpTime('rest'))+'</div><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><b>Toutes les paires :</b> '+convSel('glob','',S.meta.convG||'')+
-    ' <button class="btn sm" style="flex:none" data-act="conv-clear">Heure du match</button><span class="sub" style="margin:0 6px 0 14px">ou</span><select id="convoff" style="width:78px!important;flex:none">'+[10,15,20,30].map(function(n){return '<option value="'+n+'"'+((S.meta.convOff||20)===n?' selected':'')+'>'+n+'</option>'}).join('')+'</select> min avant chaque match <button class="btn sm" style="flex:none" data-act="conv-off">Appliquer</button></div><p class="sub" style="margin:6px 0 0">Tu peux ensuite changer l\'heure d\'une paire dans le tableau (équipe qui arrive plus tard).</p></section>'+
-    (window.padelSendMail?'<section class="card"><h3>Envoi depuis le site</h3><p class="sub">Un mail par paire, envoyé depuis l\'adresse globale <b>convocations@tournois-badpad.fr</b>, signé du juge-arbitre connecté. Tu vois un aperçu avant l\'envoi.</p><div class="row" style="gap:8px;align-items:end;flex-wrap:wrap"><label class="f" style="flex:1;min-width:220px">Ma copie (et adresse de réponse des joueurs)<input id="convcopy" type="email" placeholder="ton.adresse@gmail.com" value="'+esc(convCopyGet())+'"></label><button class="btn primary" style="flex:none" data-act="conv-preview" data-g="ts">Envoyer aux têtes de série</button><button class="btn primary" style="flex:none" data-act="conv-preview" data-g="rest">Envoyer aux autres équipes</button><button class="btn" style="flex:none" data-act="conv-preview">Tout le monde</button></div></section>':'')+
-    '<section class="card"><div class="row" style="align-items:center;gap:8px"><h3 style="margin:0;flex:1">Convoquer les paires</h3>'+gm+'</div>'+(miss?'<div class="notice warn" style="margin-top:8px">'+miss+' paire(s) sans adresse e-mail.</div>':'')+
+  function grpCard(t,sub,g,list){
+    if(!list.length)return '';
+    var L=convLinks([],convFillGen(subj,g),convFillGen(body,g),list);
+    return '<div class="cv-g"><div><div class="cv-gt">'+t+'</div><div class="cv-gn">'+sub+' · '+list.length+' adresse'+(list.length>1?'s':'')+'</div></div><div class="cv-bt"><a class="btn primary" target="_blank" rel="noopener" href="'+esc(L.g)+'">Gmail</a><a class="btn" href="'+esc(L.m)+'">Autre messagerie</a></div></div>'}
+  var mailG=all.length?grpCard('Tout le monde','Un seul mail, copie cachée','',all)+(allTs.length&&allRest.length?grpCard('Têtes de série','Mail commun, copie cachée','ts',allTs)+grpCard('Autres équipes','Mail commun, copie cachée','rest',allRest):''):'<div class="notice warn">Aucune adresse e-mail dans les inscriptions.</div>';
+  var vars=['salutation','date','heure','heure match','format de jeu','juge','tournoi','prenoms','poule','terrain','tour'];
+  var prev='';
+  if(first){var T0=convTpl(first);prev='<div class="cv-prev"><div class="cv-ps">Aperçu · '+esc(first.a.prenom+' / '+first.b.prenom)+'</div><b>'+esc(convFill(T0.s,first))+'</b>\n\n'+esc(convFill(T0.b,first))+'</div>'}
+  else prev='<div class="cv-prev"><div class="cv-ps">Aperçu</div>Ajoute au moins une adresse e-mail pour voir le message tel qu\'il sera envoyé.</div>';
+  var nTsT=nTs,nRest=nAct-nTs;
+  return '<h2>Convocations</h2>'+
+    '<div class="cv-top"><span class="cv-chip"><b>'+nAct+'</b> paires</span><span class="cv-chip"><b>'+all.length+'</b> adresses e-mail</span>'+(nTsT?'<span class="cv-chip"><b>'+nTsT+'</b> têtes de série</span>':'')+(miss?'<span class="cv-chip warn"><b>'+miss+'</b> sans e-mail</span>':'')+'</div>'+
+    '<section class="card cv-card"><div class="cv-h"><span class="cv-n">1</span><h3 style="margin:0">Modèle du message</h3></div><p class="sub" style="margin:4px 0 8px">Clique sur un mot pour l\'insérer à l\'endroit du curseur : il sera remplacé automatiquement pour chaque paire. « Bonjour » devient « Bonsoir » dès 18 h.</p>'+
+    '<div class="cv-vars">'+vars.map(function(v){return '<button type="button" class="cv-v" data-act="conv-ins" data-v="{'+v+'}">{'+v+'}</button>'}).join('')+'</div>'+
+    '<div class="cv-edit"><div><label class="f">Objet<input data-meta="convSubject" value="'+esc(subj)+'"></label><label class="f" style="margin-top:10px">Message<textarea id="convbody" data-meta="convBody" rows="11" style="width:100%;font:inherit">'+esc(body)+'</textarea></label></div><div>'+prev+'</div></div></section>'+
+    '<section class="card cv-card"><div class="cv-h"><span class="cv-n">2</span><h3 style="margin:0">Heure de convocation</h3></div><p class="sub" style="margin:4px 0 12px">Choisis une heure par groupe, ou laisse le site la calculer à partir du premier match de chaque paire.</p>'+
+    '<div class="cv-groups">'+
+      (nTsT&&nRest?'<div class="row cv-g"><div><div class="cv-gt">Têtes de série</div><div class="cv-gn">'+nTsT+' paire'+(nTsT>1?'s':'')+'</div></div><div class="cv-tm">'+convSel('ts','',grpTime('ts'))+'</div></div><div class="row cv-g"><div><div class="cv-gt">Autres équipes</div><div class="cv-gn">'+nRest+' paire'+(nRest>1?'s':'')+'</div></div><div class="cv-tm">'+convSel('rest','',grpTime('rest'))+'</div></div>':'')+
+      '<div class="row cv-g"><div><div class="cv-gt">Toutes les paires</div><div class="cv-gn">Même heure pour tout le monde</div></div><div class="cv-tm">'+convSel('glob','',M.convG||'')+'</div></div></div>'+
+    '<div class="cv-auto"><b>Ou automatiquement :</b><select id="convoff" style="width:84px!important;flex:none">'+[10,15,20,30].map(function(n){return '<option value="'+n+'"'+((M.convOff||20)===n?' selected':'')+'>'+n+' min</option>'}).join('')+'</select><span>avant le premier match de chaque paire</span><button class="btn sm primary" style="flex:none" data-act="conv-off">Appliquer</button><button class="btn sm" style="flex:none" data-act="conv-clear" title="Efface les heures choisies : la convocation reprend l\'heure du match">Réinitialiser</button></div>'+
+    '<p class="sub" style="margin:10px 0 0">Tu peux ensuite ajuster l\'heure d\'une paire dans le tableau ci-dessous (équipe qui arrive plus tard).</p></section>'+
+    '<section class="card cv-card"><div class="cv-h"><span class="cv-n">3</span><h3 style="margin:0">Convoquer les paires</h3><a class="cv-ml" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/">Ma boîte Gmail</a></div><p class="sub" style="margin:4px 0 10px">Le bouton ouvre un mail déjà rédigé dans ta messagerie (envoyé depuis ton adresse) : tu vérifies puis tu cliques sur Envoyer.</p>'+
+    '<div class="cv-mail">'+mailG+'</div>'+(miss?'<div class="notice warn" style="margin-bottom:10px">'+miss+' paire(s) sans adresse e-mail.</div>':'')+
     '<div class="scroll"><table id="plantbl"><thead><tr><th>Paire</th><th>E-mails</th><th title="Tête de série : sert à régler l\'heure par groupe et à envoyer les mails par groupe">TS</th><th>Entrée</th><th>Convocation</th><th>1er match</th><th>Mail</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 
@@ -3684,11 +3686,11 @@ document.addEventListener('click',function(e){
     if(tx.trim()){applyImport(parseRows(splitText(tx)))}else importMsg='Colle d\'abord des lignes.';change()}
   else if(a==='export-xlsx')exportXlsx();
   else if(a==='export-pairs')exportPairs();
-  else if(a==='conv-preview')convPreview(t.dataset.g||'');
   else if(a==='tour-start'){S.meta.started=Date.now();S.meta.ended=0;S.meta.autoEnd=0;change()}
   else if(a==='tour-end'){S.meta.ended=Date.now();change()}
   else if(a==='tour-reset'){S.meta.started=0;S.meta.ended=0;S.meta.autoEnd=0;change()}
   else if(a==='tour-reopen'){S.meta.ended=0;change()}
+  else if(a==='conv-ins'){var ta=document.getElementById('convbody');if(ta){var v=t.dataset.v,a0=ta.selectionStart==null?ta.value.length:ta.selectionStart,b0=ta.selectionEnd==null?a0:ta.selectionEnd;S.meta.convBody=ta.value.slice(0,a0)+v+ta.value.slice(b0);change()}}
   else if(a==='conv-clear'){S.meta.convG='';S.meta.convPair={};change()}
   else if(a==='conv-off'){var n=+document.getElementById('convoff').value||20;S.meta.convOff=n;S.meta.convG='';S.meta.convPair={};S.pairs.forEach(function(q){var f=convFirst(q.id),h=f&&convHM(f.time);if(h){var tt=((h[0]*60+h[1]-n)%1440+1440)%1440;S.meta.convPair[q.id]=p2(Math.floor(tt/60))+':'+p2(tt%60)}});change()}
   else if(a==='export-json')exportJson();
