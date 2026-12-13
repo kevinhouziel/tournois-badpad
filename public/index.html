@@ -1394,6 +1394,10 @@ select.cvs{width:78px;flex:none}
 .bz .match .mt.ph .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv-side .tv-qrs{margin-top:auto;flex:none;padding:1.4vh 1vw;gap:.8vh}.tv-side .tv-qrs .qrmini svg{width:11vh!important;height:11vh!important}.tv-side .tv-qrs .tv-qt{font-size:2vh}.tv-side .tv-qrs .tv-qu{font-size:1.6vh}
 .tv-mr{padding:.3em 0}
+.tv-sd{flex-direction:row;align-items:center;gap:2vw;padding:2vh 2vw}
+.tv-sdn{font:800 6vh/1 var(--f-head);color:#fff;background:#8B1E33;border-radius:1.6vh;padding:1.2vh 1.6vw;flex:none}
+.tv-sdt{font:700 3.6vh/1.15 var(--f-head);color:#1E1416;min-width:0;overflow-wrap:anywhere}.tv-sdt i{font-weight:600;color:#8B6A70;font-style:normal}
+@media (max-width:760px),(max-aspect-ratio:4/5){.tv-sdg{grid-template-columns:1fr!important}.tv-sd{padding:12px 14px;gap:12px}.tv-sdn{font-size:22px;padding:6px 12px;border-radius:8px}.tv-sdt{font-size:17px}}
 </style>
 
 <div class="wrap">
@@ -2965,7 +2969,7 @@ function presentTv(){
     var qrBox='<section class="tv-c tv-qr"'+(free0>1?' style="grid-column:span '+free0+'"':'')+'>'+(qr||'')+'<div class="tv-qt">Suivez le tournoi sur votre téléphone</div><div class="tv-qu">'+esc((siteUrl()||'').replace(/^https?:\/\//,'').replace(/\/.*$/,''))+'</div></section>';
     if(free0>0)cells+=qrBox;
     var by={};L.forEach(function(m){by[m.id]=m});
-    var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)});if(nx.length){var sl=nx[0].slot;nx=nx.filter(function(m){return m.slot===sl}).slice(0,8)}
+    var koOk=R.direct||(poolsDone()&&drawnOK());var nx=(R.order||[]).map(function(id){return by[id]}).filter(function(m){return m&&!S.starts[m.id]&&!isDone(m)&&(koOk||m.kind!=='ko')});if(nx.length){var sl=nx[0].slot;nx=nx.filter(function(m){return m.slot===sl}).slice(0,8)}
     var nxt=nx.map(function(m){return '<div class="tv-n"><div class="tv-nh"><span class="tv-nt">'+esc(m.time||'')+'</span><span class="tv-nw">'+lab(m)+(S.terrains[m.id]?' · '+esc(S.terrains[m.id].replace(/^T/,'TERRAIN ')):'')+'</span></div><div class="tv-nm">'+nm(m.a,m.la)+' – '+nm(m.b,m.lb)+'</div></div>'}).join('')||'<div class="tv-empty">Plus aucun match à venir</div>';
     var cols=cols0;
     return top('Terrains en direct')+'<div class="tv-main"><div class="tv-grid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+cells+'</div><aside class="tv-side"><h2>À suivre</h2>'+nxt+(free0===0?qrBox.replace('tv-c tv-qr','tv-c tv-qr tv-qrs'):'')+'</aside></div>';
@@ -2989,6 +2993,13 @@ function presentTv(){
     var right=live.map(function(m){return row(m,'live')}).join('')+todo.map(function(m){return row(m,'todo')}).join('');if(!right)right='<div class="tv-empty">Plus aucun match à venir</div>';
     return top('Matchs des poules · '+played.length+'/'+L.length+' joués')+'<div class="tv-mwrap"><section class="tv-mcol"><h2>Matchs joués <i>'+played.length+'</i></h2><div class="tv-mlist">'+left+'</div></section><section class="tv-mcol"><h2>En cours et à suivre <i>'+(live.length+todo.length)+'</i></h2><div class="tv-mlist">'+right+'</div></section></div>';
   }
+  function buildSeeds(){
+    var ts=(R.all||[]).filter(function(a){return a.act&&a.seed&&a.seed<=R.nSeeds}).sort(function(x,y){return x.seed-y.seed}),veilFrom=(!S.tsDrawn&&!hasKoScores())?3:99;
+    var cards=ts.map(function(a,i){var n=i+1,v=n>=veilFrom;
+      return '<section class="tv-c tv-sd"><span class="tv-sdn">TS'+n+'</span><div class="tv-sdt">'+(v?'<i>Tirage au sort à venir</i>':esc(nice(pairLabel(a.id))))+'</div></section>'}).join('');
+    var c=ts.length<=2?ts.length:2;
+    return top('Têtes de série · entrée directe au tableau final')+'<div class="tv-main"><div class="tv-grid tv-sdg" style="grid-template-columns:repeat('+c+',minmax(0,1fr))">'+cards+'</div></div>';
+  }
   function fitMt(){
     var narrow=window.matchMedia&&window.matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').matches,w=bg.querySelector('.tv-mwrap');if(!w)return;
     if(narrow){w.style.removeProperty('--mf');return}
@@ -3002,7 +3013,7 @@ function presentTv(){
     function ok(px){bg.style.setProperty('--tn',px+'px');return ss.every(function(e){return e.scrollWidth<=e.clientWidth+1})}
     var lo=10,hi=narrow?17:Math.round(innerHeight*.034);if(ok(lo)){while(lo<hi){var mid=Math.ceil((lo+hi)/2);if(ok(mid))lo=mid;else hi=mid-1}}ok(lo);
   }
-  function screens(){if(!poolsDone())return ['courts','matches','rank'];if(!R.mainRounds||!R.mainRounds.length)return ['courts'];if(ended())return ['ko'];return ['courts','ko']}
+  function screens(){if(!poolsDone())return R.seedTab&&R.nSeeds>0?['courts','matches','rank','seeds']:['courts','matches','rank'];if(!R.mainRounds||!R.mainRounds.length)return ['courts'];if(ended())return ['ko'];return ['courts','ko']}
   function buildRank(){
     var n=R.pool.length,cols=n<=3?n:n<=4?2:n<=6?3:4,big=n<=4;
     var cards=R.pool.map(function(P,gi){
@@ -3025,13 +3036,14 @@ function presentTv(){
   }
 
   var SEC=15,idx=0;
-  function draw(){var L=screens();if(idx>=L.length)idx=0;var k=L[idx];bg.innerHTML=k==='rank'?buildRank():k==='ko'?buildKo():k==='matches'?buildMatches():build();bg.querySelector('#tv-x').onclick=close;if(k==='ko'){fitKo();setTimeout(fitKo,60)}else if(k==='matches'){fitMt();setTimeout(fitMt,80)}else if(k==='courts'){fitNx();fitCt();setTimeout(function(){fitNx();fitCt()},80)}}
+  function draw(){var L=screens();if(idx>=L.length)idx=0;var k=L[idx];SEC=k==='seeds'?7:15;bg.innerHTML=k==='seeds'?buildSeeds():k==='rank'?buildRank():k==='ko'?buildKo():k==='matches'?buildMatches():build();bg.querySelector('#tv-x').onclick=close;if(k==='ko'){fitKo();setTimeout(fitKo,60)}else if(k==='matches'){fitMt();setTimeout(fitMt,80)}else if(k==='courts'){fitNx();fitCt();setTimeout(function(){fitNx();fitCt()},80)}}
   function next(){var L=screens();idx=(idx+1)%L.length;draw()}
+  function sched(){clearTimeout(timer);timer=setTimeout(function(){if(bg.isConnected){next();sched()}},SEC*1000)}
   function close(){document.removeEventListener('keydown',onk);window.__tvRefresh=null;clearInterval(timer);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function onk(e){if(e.key==='Escape')close()}
   document.body.appendChild(bg);draw();
   document.addEventListener('keydown',onk);
-  timer=setInterval(function(){if(bg.isConnected)next()},SEC*1000);
+  sched();
   window.addEventListener('resize',function(){if(!bg.isConnected)return;if(bg.querySelector('.tvko'))fitKo();else if(bg.querySelector('.tv-mwrap'))fitMt();else{fitNx();fitCt()}});
   window.__tvRefresh=function(){if(bg.isConnected)draw()};
   try{bg.requestFullscreen&&bg.requestFullscreen().catch(function(){})}catch(e){}
