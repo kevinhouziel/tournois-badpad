@@ -2010,8 +2010,11 @@ function compute(){
     var rg=rngMaker((S.bracketSeed||1)*7919+13),ord=[];
     for(i=0;i<n;i++)ord.push(i);
     for(i=n-1;i>0;i--){var j2=Math.floor(rg()*(i+1)),t2=ord[i];ord[i]=ord[j2];ord[j2]=t2}
-    var hasB=L.some(function(q){return /^B/.test(q.ref)}),mate=fr.indexOf((pr[0]-1)^1);
+    var hasB=L.some(function(q){return /^B/.test(q.ref)}),mate=fr.indexOf((pr[0]-1)^1),seedAt={},half=Math.floor(Sn_/2);
+    for(i=1;i<=Sn_;i++)seedAt[pr[i-1]-1]=i;
     function cost(){var c=0,pos={};fr.forEach(function(sx,ix){pos[sx]=L[ord[ix]]});
+      /* les 1ers de poule affrontent les têtes de série les plus basses, les 2es les plus hautes */
+      if(half>=1)fr.forEach(function(sx,ix){var q=L[ord[ix]],sn=seedAt[sx^1];if(sn&&/^T/.test(q.ref)){if(q.t===1?sn<=half:sn>half)c+=10}});
       if(hasB&&mate>=0&&!/^B/.test(L[ord[mate]].ref))c+=100;for(var m=0;m<E_/2;m++){var a1=pos[2*m],b1=pos[2*m+1];if(a1&&b1&&a1.g!=null&&a1.g===b1.g)c++}return c}
     var cc=cost();
     for(var it=0;it<600&&cc>0;it++){var x=Math.floor(rg()*n),y=Math.floor(rg()*n);if(x===y)continue;var tt=ord[x];ord[x]=ord[y];ord[y]=tt;var nc=cost();if(nc<=cc)cc=nc;else{tt=ord[x];ord[x]=ord[y];ord[y]=tt}}
