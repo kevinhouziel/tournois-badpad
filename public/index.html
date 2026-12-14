@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Tournois de padel du club Bad Pad : tournoi en direct."><link rel="icon" type="image/png" sizes="48x48" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="apple-touch-icon" href="/favicon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Bad Pad Padel Club"><meta property="og:title" content="Tournois Bad Pad"><meta property="og:description" content="Tournoi en direct"><meta property="og:image" content="https://tournois-badpad.fr/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tournois-badpad.fr/og.png"><meta name="theme-color" content="#fffaf0"></head><body><title>Tournois Bad Pad – Tournois de padel en direct</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Tournois de padel du club Bad Pad : tournoi en direct."><link rel="icon" type="image/png" sizes="48x48" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Bad Pad Padel Club"><meta property="og:title" content="Tournois Bad Pad"><meta property="og:description" content="Tournoi en direct"><meta property="og:image" content="https://tournois-badpad.fr/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tournois-badpad.fr/og.png"><meta name="theme-color" content="#fffaf0"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bad Pad"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head><body><title>Tournois Bad Pad – Tournois de padel en direct</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -4190,6 +4190,25 @@ function legalOpen(){
   '<h3>Propriété intellectuelle</h3><p>Le logo et le nom Bad Pad Padel Club appartiennent à leurs propriétaires. Les contenus du site (mise en page, textes, résultats) ne peuvent être reproduits sans accord de l\'éditeur.</p></div>';
   o.onclick=function(e){if(e.target===o||e.target.id==='legalx')o.remove()};document.body.appendChild(o)}
 (function(){var d=document.createElement('div');d.id='legalfoot';d.style.cssText='text-align:center;padding:14px 8px 70px;font-size:12px';d.innerHTML='<a href="#" id="legallnk" style="color:var(--ink2);text-decoration:underline">Mentions légales</a>';document.body.appendChild(d);document.getElementById('legallnk').onclick=function(e){e.preventDefault();legalOpen()}})();
+/* ===== Appli installable (PWA) : service worker + aide « Ajouter à l'écran d'accueil » ===== */
+(function(){
+  var real=/(^|\.)tournois-badpad\.fr$/i.test(location.hostname);if(!real)return;
+  try{if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){})}catch(e){}
+  var standalone=false;try{standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+  if(standalone)return;
+  var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+  var f=document.getElementById('legalfoot');if(!f)return;
+  var a=document.createElement('a');a.href='#';a.textContent='📲 Installer l\'appli';a.style.cssText='color:var(--ink2);text-decoration:underline;margin-left:14px';f.appendChild(a);
+  a.onclick=function(e){e.preventDefault();
+    if(dp){dp.prompt();dp=null;return}
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    var old=document.getElementById('instov');if(old){old.remove();return}
+    var o=document.createElement('div');o.id='instov';o.style.cssText='position:fixed;inset:0;z-index:200;background:rgba(10,8,12,.6);display:flex;align-items:center;justify-content:center;padding:12px';
+    o.innerHTML='<div class="card" style="max-width:420px;width:100%;margin:0;background:var(--surface);color:var(--ink)"><div class="row" style="align-items:center"><h2 style="margin:0;flex:1">Installer l\'appli</h2><button type="button" class="btn sm" id="instx" style="flex:none">✕</button></div>'+
+    (ios?'<ol style="line-height:1.7;padding-left:20px"><li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec la flèche vers le haut).</li><li>Choisis <b>« Sur l\'écran d\'accueil »</b>, puis <b>Ajouter</b>.</li></ol>':'<ol style="line-height:1.7;padding-left:20px"><li>Ouvre cette page dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>« Installer l\'application »</b> (ou « Ajouter à l\'écran d\'accueil »).</li></ol>')+
+    '<p class="sub">L\'icône Bad Pad apparaît sur ton écran et le site s\'ouvre en plein écran, comme une appli.</p></div>';
+    o.onclick=function(ev){if(ev.target===o||ev.target.id==='instx')o.remove()};document.body.appendChild(o)};
+})();
 (function(){var v=document.getElementById('view'),f=document.getElementById('legalfoot'),q=0;
 function fit(){q=0;if(!v||!f)return;v.style.minHeight='0';var top=v.getBoundingClientRect().top+window.pageYOffset;v.style.minHeight=Math.max(0,window.innerHeight-top-f.offsetHeight)+'px';var ov=document.documentElement.scrollHeight-window.innerHeight,mh=parseFloat(v.style.minHeight)||0;if(ov>0&&mh>0)v.style.minHeight=Math.max(0,mh-ov)+'px'}
 function sched(){if(!q){q=1;requestAnimationFrame(fit)}}
