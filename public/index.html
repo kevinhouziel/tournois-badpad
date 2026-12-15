@@ -1429,6 +1429,11 @@ select.cvs{width:78px;flex:none}
 .hrow:has(.hr-ins){grid-template-columns:44px 1px minmax(0,1fr) auto auto;grid-template-areas:"d s m v r" "d s x v r"}
 @media(min-width:760px){.hrow:has(.hr-ins){grid-template-columns:80px 1px minmax(0,1fr) 220px 150px 90px auto;grid-template-areas:"d s m i j v r"}}
 @media(max-width:520px){.hr-ins{height:32px;padding:0 11px;font-size:12.5px}.hrow:has(.hr-ins){column-gap:8px}.hrow:has(.hr-ins) .hr-v{padding:0}}
+.hr-n{grid-area:n;font-size:13px;color:var(--ink2);white-space:nowrap}.hr-n b{color:var(--ink);font-size:15px}
+.hra-full{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-right:auto;cursor:pointer}
+.hra-full input{width:18px;height:18px;accent-color:var(--court)}
+@media(min-width:760px){.hrow{grid-template-columns:80px 1px minmax(0,1fr) 110px 220px 150px 90px;grid-template-areas:"d s m n i j v"}.hrow:has(.hr-ins){grid-template-columns:80px 1px minmax(0,1fr) 110px 220px 150px 90px auto;grid-template-areas:"d s m n i j v r"}}
+@media(max-width:520px){.hra-full{flex:0 0 100%;margin-bottom:2px}}
 </style>
 
 <div class="wrap">
@@ -1671,7 +1676,7 @@ function tryRestore(){
 }
 var IDX='tableaux-padel-index',TK='tableaux-padel-t-',index={list:[]},cur=null,home=true,confirmDel=null,homeTab='avenir';
 function saveIndex(){try{localStorage.setItem(IDX,JSON.stringify(index))}catch(e){}}
-function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.title&&String(M.title).trim())||((M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):'')),date:M.date||'',n:(st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,teams:M.teams||0,level:M.level||'',gender:M.gender||'',drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,pn:M.pnId||'',ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
+function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.title&&String(M.title).trim())||((M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):'')),date:M.date||'',n:(st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,teams:M.teams||0,level:M.level||'',gender:M.gender||'',drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,full:!!M.full,pn:M.pnId||'',ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
 function whoAmI(){return window.padelWho||null}
 function isMine(e){var w=whoAmI();if(!w||w.role==='admin')return true;return !e||!e.owner||e.owner===w.login}
 function putT(id,st,up,own){var e=entryOf(id,st),k=-1;if(up)e.up=up;index.list.forEach(function(x,ix){if(x.id===id){k=ix;if(x.owner){e.owner=x.owner;e.ownerName=x.ownerName}if(x.hidden)e.hidden=true}});if(own&&own.owner){e.owner=own.owner;e.ownerName=own.ownerName}if(own&&own.hidden)e.hidden=true;if(k>=0)index.list[k]=e;else index.list.push(e);
@@ -2538,7 +2543,7 @@ function viewAccueil(){
   var seedRs=(!DIRM&&nTs>0&&M.seedMode==='tableau')?seedRounds(nTs,toInt(M.qualified,0)):[];
   out+='<section class="card cf-card">'+stp(3,'Paires et terrains')+'<div class="cf-grid">'+
    num('Nombre de paires','teams',M.teams,4,DIRM?64:40)+
-   (DIRM?'':num('Nombre de poules','poules',M.poules,1,16)+'<label class="f cf-f">Paires qualifiées pour le tableau final<select data-meta="qualified">'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(function(q){return opt(q,M.qualified)}).join('')+'</select></label>')+
+   '<label class="f cf-f cf-full"><span>Tournoi complet</span><input type="checkbox" data-metachk="full"'+(M.full?' checked':'')+'> <span class="cf-hint">Les inscriptions passent en « clôturées »</span></label>'+(DIRM?'':num('Nombre de poules','poules',M.poules,1,16)+'<label class="f cf-f">Paires qualifiées pour le tableau final<select data-meta="qualified">'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(function(q){return opt(q,M.qualified)}).join('')+'</select></label>')+
    '</div>';
   if(DIRM){
     out+='<div class="cf-sub">Formats prédéfinis</div><div class="prs">'+[8,12,16].map(function(n){return '<button type="button" class="btn'+(toInt(M.teams,0)===n?' primary':'')+'" data-act="preset-direct" data-n="'+n+'">'+n+' paires</button>'}).join('')+'</div>';
@@ -3636,7 +3641,7 @@ function renderHome(){
   var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   function longDate(d){if(!/^\d{4}-\d{2}-\d{2}/.test(d||''))return '';var x=new Date(d.slice(0,10)+'T12:00:00');return JOURS[x.getDay()].charAt(0).toUpperCase()+JOURS[x.getDay()].slice(1)+' '+(+d.slice(8,10))+' '+MOISL[+d.slice(5,7)-1]}
   function jaFirst(e){var j=e.ja||'';return j?nice(String(j).trim().split(/\s+/)[0]):''}
-  function regClosed(e){return !!(e.live||e.ended||e.drawn||(e.teams>0&&e.n>=e.teams)||(e.date&&e.date<todayS))}
+  function regClosed(e){return !!(e.full||e.live||e.ended||e.drawn||(e.teams>0&&e.n>=e.teams)||(e.date&&e.date<todayS))}
   var LIVE=ALL.filter(function(e){return e.live&&!e.ended&&!e.hidden});
   var hm=function(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
   LIVE.forEach(function(e){var TI=tInfo(e);out+='<div class="hl2"><div class="hl2-h"><span class="hl2-b"><i></i>EN DIRECT</span><span>depuis '+hm(e.live)+'</span></div><div class="hl2-c"><div class="hl2-t"><div class="hl2-n">'+esc(TI.title+(/^P\d+$/.test(TI.title)&&TI.gender?' '+TI.gender:''))+'</div><div class="hl2-m">'+esc([longDate(e.date),jaFirst(e)?'JAP '+jaFirst(e):''].filter(Boolean).join(' · '))+'</div></div><button type="button" class="hl2-go" data-act="t-open" data-id="'+e.id+'">Suivre le tournoi <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>'});
@@ -3660,9 +3665,9 @@ function renderHome(){
     var isAdm=EDIT&&whoAmI()&&whoAmI().role==='admin',eye=isAdm?'<button type="button" class="eyeb'+(e.hidden?' off':'')+'" data-act="t-hide" data-id="'+e.id+'" title="'+(e.hidden?'Masqué pour les autres utilisateurs : cliquer pour afficher':'Visible par tous : cliquer pour masquer aux autres utilisateurs')+'" aria-label="'+(e.hidden?'Afficher ce tournoi':'Masquer ce tournoi')+'">'+(e.hidden?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>')+'</button>':'';
     {var TJ=tInfo(e),dO=/^\d{4}-\d{2}-\d{2}/.test(e.date||''),wd=dO?['DIM.','LUN.','MAR.','MER.','JEU.','VEN.','SAM.'][new Date(e.date.slice(0,10)+'T12:00:00').getDay()]:'',st=e.live&&!e.ended?'<span class="hrst live"><i></i>En direct</span>':e.ended||(e.date&&e.date<todayS)?'<span class="hrst">Terminé</span>':regClosed(e)?'<span class="hrst">Inscriptions clôturées</span>':'<span class="hrst open">Inscriptions ouvertes</span>';
       var ADM=EDIT&&whoAmI()&&whoAmI().role==='admin';
-      out+='<div class="hrw'+(e.hidden?' hmask':'')+'"><button type="button" class="hrow" data-act="t-open" data-id="'+e.id+'" style="--cat:'+TJ.col+'"><span class="hr-d"><small>'+wd+'</small><b>'+(dO?+e.date.slice(8,10):'?')+'</b></span><span class="hr-s"></span><span class="hr-m"><span class="hr-cat">'+esc(TJ.level||TJ.title)+'</span><span class="hr-g">'+esc(TJ.level?(TJ.gender||(TJ.title!==TJ.level?TJ.title:'')):(TJ.gender||''))+'</span></span><span class="hr-x">'+st+(jaFirst(e)?'<span class="hr-j">JAP '+esc(jaFirst(e))+'</span>':'')+'</span><span class="hr-v"><span class="hr-vt">Voir</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'+insc(e)+'</button>';
+      out+='<div class="hrw'+(e.hidden?' hmask':'')+'"><button type="button" class="hrow" data-act="t-open" data-id="'+e.id+'" style="--cat:'+TJ.col+'"><span class="hr-d"><small>'+wd+'</small><b>'+(dO?+e.date.slice(8,10):'?')+'</b></span><span class="hr-s"></span><span class="hr-m"><span class="hr-cat">'+esc(TJ.level||TJ.title)+'</span><span class="hr-g">'+esc(TJ.level?(TJ.gender||(TJ.title!==TJ.level?TJ.title:'')):(TJ.gender||''))+'</span></span><span class="hr-x">'+(e.teams>0?'<span class="hr-n"><b>'+(e.n||0)+'</b>/'+e.teams+' équipes</span>':'')+st+(jaFirst(e)?'<span class="hr-j">JAP '+esc(jaFirst(e))+'</span>':'')+'</span><span class="hr-v"><span class="hr-vt">Voir</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'+insc(e)+'</button>';
       if(confirmDel===e.id)out+='<div class="hra"><span class="hra-q">Supprimer ce tournoi définitivement ?</span><button class="btn sm danger" data-act="t-del-yes" data-id="'+e.id+'">Oui, supprimer</button><button class="btn sm" data-act="t-del-no">Annuler</button></div>';
-      else if(ADM)out+='<div class="hra">'+(e.hidden?'<span class="hra-q">Masqué aux juges et aux spectateurs</span>':(e.owner&&e.owner!=='admin'?'<span class="hra-i">Accès : '+esc(e.ownerName||e.owner)+'</span>':''))+'<button class="btn sm" data-act="t-hide" data-id="'+e.id+'">'+(e.hidden?'Afficher':'Masquer')+'</button><button class="btn sm" data-act="t-dup" data-id="'+e.id+'">Dupliquer</button><button class="btn sm" data-act="t-assign" data-id="'+e.id+'">Attribuer</button><button class="btn sm danger" data-act="t-del" data-id="'+e.id+'">Supprimer</button></div>';
+      else if(ADM)out+='<div class="hra">'+(e.hidden?'<span class="hra-q">Masqué aux juges et aux spectateurs</span>':(e.owner&&e.owner!=='admin'?'<span class="hra-i">Accès : '+esc(e.ownerName||e.owner)+'</span>':''))+'<label class="hra-full"><input type="checkbox" data-act="t-full" data-id="'+e.id+'"'+(e.full?' checked':'')+'> Complet</label><button class="btn sm" data-act="t-hide" data-id="'+e.id+'">'+(e.hidden?'Afficher':'Masquer')+'</button><button class="btn sm" data-act="t-dup" data-id="'+e.id+'">Dupliquer</button><button class="btn sm" data-act="t-assign" data-id="'+e.id+'">Attribuer</button><button class="btn sm danger" data-act="t-del" data-id="'+e.id+'">Supprimer</button></div>';
       out+='</div>';
       return}
     var TI=tInfo(e),dOk=/^\d{4}-\d{2}-\d{2}/.test(e.date||''),jaN=e.ja||(EDIT&&!mineT?e.ownerName:'')||'';
@@ -3924,6 +3929,7 @@ document.addEventListener('click',function(e){
   else if(a==='t-new')newTournament();
   else if(a==='pn-import')pnImport();
   else if(a==='pn-reg'){window.open('https://badpad.fr/reservation/','_blank','noopener')}
+  else if(a==='t-full'){var fs=null;try{fs=JSON.parse(localStorage.getItem(TK+t.dataset.id)||'null')}catch(_){}if(fs){fs.meta.full=!!t.checked;putT(t.dataset.id,fs,Date.now());schedulePush(t.dataset.id);renderHome()}}
   else if(a==='t-dup')dupTournament(t.dataset.id);
   else if(a==='t-hide'){var he=entryById(t.dataset.id);if(he&&window.padelHide){var nh=!he.hidden;window.padelHide(he.id,nh).then(function(){he.hidden=nh;saveIndex();renderHome()},function(){setStatus('Impossible de modifier la visibilité (connexion ?).')})}}
   else if(a==='pg-hide'){var H=pghGet(),gg=t.dataset.g;if(H.g[gg])delete H.g[gg];else H.g[gg]=1;pghSave();render()}
@@ -4179,6 +4185,7 @@ document.addEventListener('change',function(e){var pt=e.target;if(pt&&pt.dataset
 });
 
 document.addEventListener('change',function(e){var t=e.target;if(role!=='edit')return;
+  if(t&&t.dataset&&t.dataset.metachk){S.meta[t.dataset.metachk]=!!t.checked;save();return}
   if(t&&t.id==='homeimport'&&t.files[0]){var r3=new FileReader();r3.onload=function(){try{var o=JSON.parse(r3.result);if(o&&o.pairs&&o.meta){var id=addT(o);openT(id)}else setStatus('Ce fichier n\'est pas une sauvegarde valide.')}catch(err){setStatus('Sauvegarde illisible.')}};r3.readAsText(t.files[0]);t.value=''}
 });
 /* ===== Mentions légales (obligatoires) ===== */
