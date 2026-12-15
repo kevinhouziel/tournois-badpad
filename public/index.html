@@ -1441,6 +1441,7 @@ select.cvs{width:78px;flex:none}
 @media(max-width:520px){.hra-reg,.hra-full{flex:0 0 calc(50% - 6px)!important;margin:0!important;min-width:0}.hra-reg input{width:56px;min-width:0}}
 @media(max-width:520px){.hra .hra-reg,.hra .hra-full{grid-column:span 2;margin:0!important;flex:none!important}.hra .hra-reg{justify-self:start}}
 @media(min-width:760px){.hrow.adm{grid-template-columns:80px 1px minmax(0,1fr) 220px 150px 90px;grid-template-areas:"d s m i j v"}.hrow.adm:has(.hr-ins){grid-template-columns:80px 1px minmax(0,1fr) 220px 150px 90px auto;grid-template-areas:"d s m i j v r"}}
+.pairline .fstar{flex:none;width:28px;height:28px;margin:0 -2px 0 0;padding:0;border:0;background:none;font-size:21px;line-height:1;color:#b9a577;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.pairline .fstar.on{color:#d99a00}
 </style>
 
 <div class="wrap">
@@ -3185,7 +3186,7 @@ function viewPoules(){
   R.pool.forEach(function(P,gi){
     out+='<section class="card pc'+(gi===PG_SEL?' pcsel':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h3>Poule '+(gi+1)+'</h3>'+(role!=='view'?'<span class="pcn">Arrivées '+P.ids.filter(function(i){return S.present&&S.present[presKey(R.by[i].p)]}).length+'/'+P.ids.length+'</span>':'')+(P.done?'<span class="pill ok">Terminée</span>':'<span class="pill">En cours</span>')+'</div><div style="margin:.25em 0">';
     P.ids.forEach(function(id,kk){var p=R.by[id];
-      out+='<div class="pairline">'+(role!=='view'?'<input type="checkbox" class="pres" data-pres="'+esc(presKey(p.p))+'" data-fk="pres-'+esc(id)+'" title="Équipe arrivée"'+(S.present&&S.present[presKey(p.p)]?' checked':'')+' aria-label="Équipe arrivée">':'')+'<span class="pos">'+(kk+1)+'</span><span class="nm"><b>'+esc(nice(p.p.a.nom||'—'))+' <span class="rk">('+esc(p.p.a.classement||'—')+')</span> / '+esc(nice(p.p.b.nom||'—'))+' <span class="rk">('+esc(p.p.b.classement||'—')+')</span></b></span><span class="pw" title="Poids de paire">'+p.w+'</span><span class="seed">'+seedTag(id)+'</span></div>'});
+      out+='<div class="pairline">'+(role!=='view'?'<input type="checkbox" class="pres" data-pres="'+esc(presKey(p.p))+'" data-fk="pres-'+esc(id)+'" title="Équipe arrivée"'+(S.present&&S.present[presKey(p.p)]?' checked':'')+' aria-label="Équipe arrivée">':'<button type="button" class="chx fstar'+(flHas(presKey(p.p))?' on':'')+'" data-act="fl-toggle" data-pk="'+esc(presKey(p.p))+'" aria-pressed="'+flHas(presKey(p.p))+'" title="Suivre cette équipe" aria-label="Suivre cette équipe">'+(flHas(presKey(p.p))?'★':'☆')+'</button>')+'<span class="pos">'+(kk+1)+'</span><span class="nm"><b>'+esc(nice(p.p.a.nom||'—'))+' <span class="rk">('+esc(p.p.a.classement||'—')+')</span> / '+esc(nice(p.p.b.nom||'—'))+' <span class="rk">('+esc(p.p.b.classement||'—')+')</span></b></span><span class="pw" title="Poids de paire">'+p.w+'</span><span class="seed">'+seedTag(id)+'</span></div>'});
     out+='</div>';
     var x=est[gi],estHtml;
     if(P.done){var ends=P.ms.map(function(m){return S.ends[m.id]}).filter(Boolean);estHtml='<div class="est ok">Poule terminée'+(ends.length?' à '+hm(Math.max.apply(null,ends)):'')+'</div>'}
