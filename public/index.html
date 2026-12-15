@@ -1434,6 +1434,12 @@ select.cvs{width:78px;flex:none}
 .hra-full input{width:18px;height:18px;accent-color:var(--court)}
 @media(min-width:760px){.hrow{grid-template-columns:80px 1px minmax(0,1fr) 110px 220px 150px 90px;grid-template-areas:"d s m n i j v"}.hrow:has(.hr-ins){grid-template-columns:80px 1px minmax(0,1fr) 110px 220px 150px 90px auto;grid-template-areas:"d s m n i j v r"}}
 @media(max-width:520px){.hra-full{flex:0 0 100%;margin-bottom:2px}}
+.hra-reg{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}.hra-reg input{width:56px;height:30px;border:1px solid var(--line);border-radius:8px;text-align:center;font:inherit;background:var(--card,#fff);color:var(--ink)}
+.hra-full{margin-right:auto!important}.hra-reg{margin-right:12px}
+@media(max-width:520px){.hra-reg{flex:0 0 auto}}
+@media(max-width:520px){.hra-reg input{flex:none;width:56px;min-width:56px}.hra-reg{margin-right:0;flex:0 0 auto}.hra-full{flex:0 0 auto;margin-right:auto!important}.hra-q,.hra-i{flex:0 0 100%}}
+@media(max-width:520px){.hra-reg,.hra-full{flex:0 0 calc(50% - 6px)!important;margin:0!important;min-width:0}.hra-reg input{width:56px;min-width:0}}
+@media(max-width:520px){.hra .hra-reg,.hra .hra-full{grid-column:span 2;margin:0!important;flex:none!important}.hra .hra-reg{justify-self:start}}
 </style>
 
 <div class="wrap">
@@ -1676,7 +1682,7 @@ function tryRestore(){
 }
 var IDX='tableaux-padel-index',TK='tableaux-padel-t-',index={list:[]},cur=null,home=true,confirmDel=null,homeTab='avenir';
 function saveIndex(){try{localStorage.setItem(IDX,JSON.stringify(index))}catch(e){}}
-function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.title&&String(M.title).trim())||((M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):'')),date:M.date||'',n:(st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,teams:M.teams||0,level:M.level||'',gender:M.gender||'',drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,full:!!M.full,pn:M.pnId||'',ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
+function entryOf(id,st){var M=st.meta||{};return {id:id,name:(M.title&&String(M.title).trim())||((M.level||'')+' '+(M.gender||'')+(M.date?' du '+fmtDate(M.date):'')),date:M.date||'',n:Math.max((st.pairs||[]).filter(function(p){return p&&((p.a&&p.a.nom)||(p.b&&p.b.nom))}).length,toInt(M.regN,0)),teams:M.teams||0,level:M.level||'',gender:M.gender||'',drawn:!!st.bracketDrawn,live:+M.started||0,ended:+M.ended||0,full:!!M.full,pn:M.pnId||'',ja:M.ja!==undefined?M.ja:'Kevin HOUZIEL',up:Date.now()}}
 function whoAmI(){return window.padelWho||null}
 function isMine(e){var w=whoAmI();if(!w||w.role==='admin')return true;return !e||!e.owner||e.owner===w.login}
 function putT(id,st,up,own){var e=entryOf(id,st),k=-1;if(up)e.up=up;index.list.forEach(function(x,ix){if(x.id===id){k=ix;if(x.owner){e.owner=x.owner;e.ownerName=x.ownerName}if(x.hidden)e.hidden=true}});if(own&&own.owner){e.owner=own.owner;e.ownerName=own.ownerName}if(own&&own.hidden)e.hidden=true;if(k>=0)index.list[k]=e;else index.list.push(e);
@@ -2543,7 +2549,7 @@ function viewAccueil(){
   var seedRs=(!DIRM&&nTs>0&&M.seedMode==='tableau')?seedRounds(nTs,toInt(M.qualified,0)):[];
   out+='<section class="card cf-card">'+stp(3,'Paires et terrains')+'<div class="cf-grid">'+
    num('Nombre de paires','teams',M.teams,4,DIRM?64:40)+
-   '<label class="f cf-f cf-full"><span>Tournoi complet</span><input type="checkbox" data-metachk="full"'+(M.full?' checked':'')+'> <span class="cf-hint">Les inscriptions passent en « clôturées »</span></label>'+(DIRM?'':num('Nombre de poules','poules',M.poules,1,16)+'<label class="f cf-f">Paires qualifiées pour le tableau final<select data-meta="qualified">'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(function(q){return opt(q,M.qualified)}).join('')+'</select></label>')+
+   num('Équipes inscrites (saisie rapide)','regN',M.regN||0,0,99,'Pour l\'affichage sur la home, sans saisir les paires')+'<label class="f cf-f cf-full"><span>Tournoi complet</span><input type="checkbox" data-metachk="full"'+(M.full?' checked':'')+'> <span class="cf-hint">Les inscriptions passent en « clôturées »</span></label>'+(DIRM?'':num('Nombre de poules','poules',M.poules,1,16)+'<label class="f cf-f">Paires qualifiées pour le tableau final<select data-meta="qualified">'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(function(q){return opt(q,M.qualified)}).join('')+'</select></label>')+
    '</div>';
   if(DIRM){
     out+='<div class="cf-sub">Formats prédéfinis</div><div class="prs">'+[8,12,16].map(function(n){return '<button type="button" class="btn'+(toInt(M.teams,0)===n?' primary':'')+'" data-act="preset-direct" data-n="'+n+'">'+n+' paires</button>'}).join('')+'</div>';
@@ -3667,7 +3673,7 @@ function renderHome(){
       var ADM=EDIT&&whoAmI()&&whoAmI().role==='admin';
       out+='<div class="hrw'+(e.hidden?' hmask':'')+'"><button type="button" class="hrow" data-act="t-open" data-id="'+e.id+'" style="--cat:'+TJ.col+'"><span class="hr-d"><small>'+wd+'</small><b>'+(dO?+e.date.slice(8,10):'?')+'</b></span><span class="hr-s"></span><span class="hr-m"><span class="hr-cat">'+esc(TJ.level||TJ.title)+'</span><span class="hr-g">'+esc(TJ.level?(TJ.gender||(TJ.title!==TJ.level?TJ.title:'')):(TJ.gender||''))+'</span></span><span class="hr-x">'+(e.teams>0?'<span class="hr-n"><b>'+(e.n||0)+'</b>/'+e.teams+' équipes</span>':'')+st+(jaFirst(e)?'<span class="hr-j">JAP '+esc(jaFirst(e))+'</span>':'')+'</span><span class="hr-v"><span class="hr-vt">Voir</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'+insc(e)+'</button>';
       if(confirmDel===e.id)out+='<div class="hra"><span class="hra-q">Supprimer ce tournoi définitivement ?</span><button class="btn sm danger" data-act="t-del-yes" data-id="'+e.id+'">Oui, supprimer</button><button class="btn sm" data-act="t-del-no">Annuler</button></div>';
-      else if(ADM)out+='<div class="hra">'+(e.hidden?'<span class="hra-q">Masqué aux juges et aux spectateurs</span>':(e.owner&&e.owner!=='admin'?'<span class="hra-i">Accès : '+esc(e.ownerName||e.owner)+'</span>':''))+'<label class="hra-full"><input type="checkbox" data-act="t-full" data-id="'+e.id+'"'+(e.full?' checked':'')+'> Complet</label><button class="btn sm" data-act="t-hide" data-id="'+e.id+'">'+(e.hidden?'Afficher':'Masquer')+'</button><button class="btn sm" data-act="t-dup" data-id="'+e.id+'">Dupliquer</button><button class="btn sm" data-act="t-assign" data-id="'+e.id+'">Attribuer</button><button class="btn sm danger" data-act="t-del" data-id="'+e.id+'">Supprimer</button></div>';
+      else if(ADM)out+='<div class="hra">'+(e.hidden?'<span class="hra-q">Masqué aux juges et aux spectateurs</span>':(e.owner&&e.owner!=='admin'?'<span class="hra-i">Accès : '+esc(e.ownerName||e.owner)+'</span>':''))+'<label class="hra-reg">Inscrites <input type="number" inputmode="numeric" min="0" max="99" value="'+(e.n||0)+'" data-regn="'+e.id+'"></label><label class="hra-full"><input type="checkbox" data-act="t-full" data-id="'+e.id+'"'+(e.full?' checked':'')+'> Complet</label><button class="btn sm" data-act="t-hide" data-id="'+e.id+'">'+(e.hidden?'Afficher':'Masquer')+'</button><button class="btn sm" data-act="t-dup" data-id="'+e.id+'">Dupliquer</button><button class="btn sm" data-act="t-assign" data-id="'+e.id+'">Attribuer</button><button class="btn sm danger" data-act="t-del" data-id="'+e.id+'">Supprimer</button></div>';
       out+='</div>';
       return}
     var TI=tInfo(e),dOk=/^\d{4}-\d{2}-\d{2}/.test(e.date||''),jaN=e.ja||(EDIT&&!mineT?e.ownerName:'')||'';
@@ -4158,7 +4164,7 @@ document.addEventListener('change',function(e){var pt=e.target;if(pt&&pt.dataset
     /* pas de re-rendu pendant la saisie (il ramenait le curseur sur le mois à chaque chiffre) : on enregistre et on met juste le titre à jour */
     if(k==='title'){S.meta.title=v.trim();save();var tt3=document.getElementById('ttl');if(tt3)tt3.textContent=tName();return}
     if(k==='date'){S.meta.date=v;save();var tt2=document.getElementById('ttl');if(tt2)tt2.textContent=tName();return}
-    if(['dur','courts','courtsKo','pause','teams','poules','seeds','qualified','seedRound'].indexOf(k)>=0){v=toInt(v,0)}
+    if(['dur','courts','courtsKo','pause','teams','poules','seeds','qualified','seedRound','regN'].indexOf(k)>=0){v=toInt(v,0)}
     S.meta[k]=v;
     if(k==='fmtCode'){if(FORMATS[v])S.meta.format=FORMATS[v]}
     if(k==='format'&&FORMATS[S.meta.fmtCode]&&v!==FORMATS[S.meta.fmtCode])S.meta.fmtCode='custom';
@@ -4185,6 +4191,7 @@ document.addEventListener('change',function(e){var pt=e.target;if(pt&&pt.dataset
 });
 
 document.addEventListener('change',function(e){var t=e.target;if(role!=='edit')return;
+  if(t&&t.dataset&&t.dataset.regn){var rs=null;try{rs=JSON.parse(localStorage.getItem(TK+t.dataset.regn)||'null')}catch(_){}if(rs){rs.meta.regN=Math.max(0,toInt(t.value,0));putT(t.dataset.regn,rs,Date.now());schedulePush(t.dataset.regn);renderHome()}return}
   if(t&&t.dataset&&t.dataset.metachk){S.meta[t.dataset.metachk]=!!t.checked;save();return}
   if(t&&t.id==='homeimport'&&t.files[0]){var r3=new FileReader();r3.onload=function(){try{var o=JSON.parse(r3.result);if(o&&o.pairs&&o.meta){var id=addT(o);openT(id)}else setStatus('Ce fichier n\'est pas une sauvegarde valide.')}catch(err){setStatus('Sauvegarde illisible.')}};r3.readAsText(t.files[0]);t.value=''}
 });
