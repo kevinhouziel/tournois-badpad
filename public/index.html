@@ -1444,6 +1444,7 @@ select.cvs{width:78px;flex:none}
 .pairline .fstar{flex:none;width:28px;height:28px;margin:0 -2px 0 0;padding:0;border:0;background:none;font-size:21px;line-height:1;color:#b9a577;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.pairline .fstar.on{color:#d99a00}
 .pc .pairline .nm{font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc .pairline .nm .rk{font-size:.88em}.pc .pairline{gap:.3em}.pc .pairline .pw{font-size:.62em;font-weight:600}.pc .pairline .seed{font-size:.78em}
 .pc{container-type:inline-size}.pc .pairline .nm{font-size:clamp(9.5px,3.25cqw,12.5px)}
+.hr-ins.full{background:#c9c4bb!important;color:#6f6a62!important;cursor:default;font-weight:700}.hr-ins.full:hover{filter:none}
 </style>
 
 <div class="wrap">
@@ -3710,7 +3711,7 @@ function judgeNames(cur){
   return out;
 }
 function defaultJA(){var w=whoAmI();return w&&w.role==='judge'&&w.name?w.name:'Kevin HOUZIEL'}
-function insc(e){var d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);if(!e||e.ended||!e.date||e.date<t)return '';return '<span class="hr-ins chx" role="link" tabindex="0" data-act="pn-reg">S\'inscrire</span>'}
+function insc(e){var d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);if(!e||e.ended||!e.date||e.date<t)return '';if(e.full||(e.teams>0&&e.n>=e.teams))return '<span class="hr-ins full chx" aria-disabled="true">Complet</span>';return '<span class="hr-ins chx" role="link" tabindex="0" data-act="pn-reg">S\'inscrire</span>'}
 function pnImport(){
   if(pnBusy||!window.padelApi)return;pnBusy=true;render();
   window.padelApi('pn-import').then(function(r){
