@@ -2450,7 +2450,7 @@ function terSelect(id){
 }
 var FLC={raw:null,set:{}};
 function flFav(id){var p=id&&R.by&&R.by[id]&&R.by[id].p;if(!p||!cur)return false;var raw='';try{raw=localStorage.getItem(flKey())||''}catch(e){}if(raw!==FLC.raw){FLC.raw=raw;FLC.set={};try{(JSON.parse(raw||'[]')||[]).forEach(function(k){FLC.set[k]=1})}catch(e){}}return !!FLC.set[presKey(p)]}
-function koLocked(){if(!R||!R.order||!R.order.length)return false;return R.order.every(function(id){var m=R.M[id];return m&&m.res})}
+function koLocked(){if(!R||!R.M||!R.order||!R.order.length)return false;return R.order.every(function(id){var m=R.M[id];return m&&m.res})}
 function lockBar(){if(role==='view'||!koLocked())return '';return koUnlocked?'<div class="notice warn" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 240px">🔓 Tableau déverrouillé : tu peux corriger les résultats.</span><button class="btn sm" data-act="ko-lock">🔒 Reverrouiller</button></div>':'<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 240px">🔒 Tournoi terminé, tous les résultats sont saisis : le tableau est verrouillé.</span><button class="btn sm" data-act="ko-unlock">🔓 Déverrouiller</button></div>'}
 function qRaw(r){var l=S.lucky;S.lucky=null;var q=qOf(r)||r;S.lucky=l;return q}
 function llPanel(){
@@ -2764,6 +2764,7 @@ function viewInscriptions(){
   if(S.demo) out+='<div class="notice"><b>Données d\'exemple.</b></div>';
   out+='<section class="card"><h3>Importer des inscriptions</h3>'+
    '<div class="row"><label class="f" style="flex-basis:260px">Fichier Excel ou CSV<input type="file" id="impfile" accept=".xlsx,.xls,.csv"></label></div>'+
+   '<div class="row" style="margin-top:8px"><button class="btn" style="flex:none" data-act="moja-import" title="Nécessite l\'extension Chrome Tableaux Padel – Import MOJA">⬇ Importer depuis MOJA</button></div>'+
    '<div class="sub" style="margin-top:6px">'+esc(importMsg)+'</div></section>';
   out+='<section class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Inscriptions</h2></div>'+
    '<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-act="sort-pairs">Trier par poids</button><button class="btn" data-act="export-pairs">Export Excel des paires</button><button class="btn" data-act="test-pairs" title="Remplit les places vides avec des paires fictives (prénom « Test »)">Paires de test</button><button class="btn primary" data-act="add-pair">Ajouter une paire</button></div></div>';
@@ -3801,6 +3802,31 @@ function parseRows(aoa){
   for(var k=0;k+1<players.length;k+=2){var p=blankPair();p.a=players[k];p.b=players[k+1];pairs.push(p)}
   return {pairs:pairs,odd:players.length%2===1,players:players.length};
 }
+var mojaWait=null;
+function mojaConvert(d){
+  if(!d||!Array.isArray(d.paires)||!d.joueurs)return {err:'Aucune donnée MOJA reçue. Ouvre la page des inscrits du tournoi dans MOJA (l\'extension doit être installée), puis réessaie.'};
+  var rows=d.paires.filter(function(p){return !p.statut||p.statut==='PAR'}).sort(function(a,b){return (a.position||999)-(b.position||999)});
+  if(!rows.length)return {err:'Aucune paire participante trouvée dans MOJA.'};
+  var miss=0,pairs=[];
+  function pl(j){if(!j){miss++;return blankPlayer()}return {nom:String(j.nom||''),prenom:String(j.prenom||''),naissance:'',licence:'',club:String(j.club||''),classement:String(j.classement||''),email:String(j.mail||''),tel:fmtPhone(j.tel)}}
+  rows.forEach(function(r){var p=blankPair();p.a=pl(d.joueurs[r.j1]);p.b=pl(d.joueurs[r.j2]);pairs.push(p)});
+  if(miss)return {err:miss+' joueur'+(miss>1?'s':'')+' sans détails : recharge la page des inscrits dans MOJA, attends le message rouge en bas à gauche, puis réessaie.'};
+  return {pairs:pairs,odd:false,homId:d.homId};
+}
+function mojaImport(){
+  importMsg='Recherche des données MOJA…';render();
+  if(mojaWait)window.removeEventListener('message',mojaWait);
+  var done=false;
+  function end(msg){if(done)return;done=true;window.removeEventListener('message',mojaWait);mojaWait=null;if(msg)importMsg=msg;change()}
+  mojaWait=function(e){var m=e.data;if(e.source!==window||!m||m.type!=='tp-moja-data')return;
+    var res=mojaConvert(m.data);
+    if(res.err){end(res.err);return}
+    if(S.meta.mojaId&&res.homId&&String(S.meta.mojaId)!==String(res.homId)&&!window.confirm('Ces inscrits viennent d\'un autre tournoi MOJA que celui déjà lié. Remplacer quand même ?')){end('Import annulé.');return}
+    applyImport(res);if(res.homId)S.meta.mojaId=String(res.homId);end('')};
+  window.addEventListener('message',mojaWait);
+  window.postMessage({type:'tp-moja-get'},'*');
+  setTimeout(function(){if(!done)end(document.documentElement.getAttribute('data-tp-moja')?'Aucune donnée reçue de MOJA.':'Extension non détectée. Installe « Tableaux Padel – Import MOJA » dans Chrome, puis recharge cette page.')},2500);
+}
 function applyImport(res){
   if(!res.pairs.length){importMsg='Aucune paire trouvée. Vérifie la ligne d\'en-tête (Nom, Prénom…).';return}
   S.pairs=res.pairs;S.groups=null;S.demo=false;S.meta.teams=res.pairs.length;
@@ -3953,6 +3979,7 @@ document.addEventListener('click',function(e){
   else if(a==='t-open')openT(t.dataset.id);
   else if(a==='t-new')newTournament();
   else if(a==='pn-import')pnImport();
+  else if(a==='moja-import')mojaImport();
   else if(a==='pn-reg'){window.open('https://badpad.fr/reservation/','_blank','noopener')}
   else if(a==='t-full'){var fs=null;try{fs=JSON.parse(localStorage.getItem(TK+t.dataset.id)||'null')}catch(_){}if(fs){fs.meta.full=!!t.checked;putT(t.dataset.id,fs,Date.now());schedulePush(t.dataset.id);renderHome()}}
   else if(a==='t-dup')dupTournament(t.dataset.id);

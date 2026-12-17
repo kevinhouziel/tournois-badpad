@@ -1,0 +1,23 @@
+Tableaux Padel – Import MOJA (extension Chrome, usage personnel)
+
+INSTALLATION (une seule fois, gratuit, sans Chrome Web Store)
+1. Décompresse ce dossier quelque part sur ton ordinateur et ne le supprime pas ensuite.
+2. Dans Chrome, ouvre chrome://extensions
+3. Active « Mode développeur » (en haut à droite).
+4. Clique « Charger l'extension non empaquetée » et choisis ce dossier.
+
+UTILISATION
+1. Connecte-toi à MOJA et ouvre la page des inscrits de ton tournoi (la liste des paires).
+2. Un petit encadré rouge apparaît en bas à gauche : « Tableaux Padel : N paires prêtes ».
+   S'il indique que des joueurs sont encore en chargement, attends ou recharge la page.
+3. Va sur pro.tournois-badpad.fr, ouvre le tournoi, onglet Inscriptions,
+   puis clique « Importer depuis MOJA ».
+
+CE QUE FAIT L'EXTENSION
+- Elle lit uniquement les listes de paires et de joueurs que MOJA charge déjà pour toi.
+- Elle ne lit pas et ne copie jamais ton mot de passe ni ton jeton de connexion.
+- Elle ne contacte aucun serveur : les données restent dans ton navigateur
+  (stockage de l'extension) et ne passent que vers tournois-badpad.fr quand tu cliques sur l'import.
+- Seules les paires au statut « participant » sont importées, dans l'ordre de MOJA.
+
+SI MOJA CHANGE : l'extension peut cesser de fonctionner sans prévenir. Dis-le et on l'adapte.

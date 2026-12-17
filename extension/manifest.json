@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Tableaux Padel – Import MOJA",
+  "version": "1.0.0",
+  "description": "Lit les paires inscrites que MOJA affiche déjà et les met à disposition de Tableaux Padel (tournois-badpad.fr). Aucune donnée n'est envoyée ailleurs.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    { "matches": ["https://moja.fft.fr/*"], "js": ["hook.js"], "run_at": "document_start", "world": "MAIN" },
+    { "matches": ["https://moja.fft.fr/*"], "js": ["bridge.js"], "run_at": "document_start" },
+    { "matches": ["https://tournois-badpad.fr/*", "https://pro.tournois-badpad.fr/*"], "js": ["site.js"], "run_at": "document_start" }
+  ]
+}
