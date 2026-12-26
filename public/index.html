@@ -2835,11 +2835,13 @@ function convFillGen(tpl,ps,hh){
   var map={juge:jg,date:dt,'format de jeu':S.meta.format||'',tournoi:tName(),heure:h,'heure match':hm,prenoms:'à tous',tour:tour,poule:'votre poule',terrain:'',salutation:convSalut()};
   return convSalutFix(tpl.replace(/\{([\w ]+)\}/g,function(x,k){return map[k]!=null?map[k]:x}))
 }
+/* compte Gmail utilisé pour les convocations (il doit être connecté dans le navigateur) */
+var CONV_GMAIL='https://mail.google.com/mail/?authuser='+encodeURIComponent('houzielkevin.padel@gmail.com');
 function convLinks(to,su,body,bcc){
   var q='subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
   var m='mailto:'+to.map(encodeURIComponent).join(',')+'?'+(bcc?'bcc='+encodeURIComponent(bcc.join(','))+'&':'')+q;
   /* page Gmail complète (boîte de réception visible, avatar du compte en haut à droite) avec le message déjà ouvert */
-  var g='https://mail.google.com/mail/?extsrc=mailto&url='+encodeURIComponent(m);
+  var g=CONV_GMAIL+'&extsrc=mailto&url='+encodeURIComponent(m);
   return {g:g,m:m};
 }
 
@@ -2892,7 +2894,7 @@ function viewConvoc(){
       '<div class="row cv-g"><div><div class="cv-gt">Toutes les paires</div><div class="cv-gn">Même heure pour tout le monde</div></div><div class="cv-tm">'+convSel('glob','',M.convG||'')+'</div></div></div>'+
     '<div class="cv-auto"><b>Ou automatiquement :</b><select id="convoff" style="width:84px!important;flex:none">'+[10,15,20,30].map(function(n){return '<option value="'+n+'"'+((M.convOff||20)===n?' selected':'')+'>'+n+' min</option>'}).join('')+'</select><span>avant le premier match de chaque paire</span><button class="btn sm primary" style="flex:none" data-act="conv-off">Appliquer</button><button class="btn sm" style="flex:none" data-act="conv-clear" title="Efface les heures choisies : la convocation reprend l\'heure du match">Réinitialiser</button></div>'+
     '<p class="sub" style="margin:10px 0 0">Tu peux ensuite ajuster l\'heure d\'une paire dans le tableau ci-dessous (équipe qui arrive plus tard).</p></section>'+
-    '<section class="card cv-card"><div class="cv-h"><span class="cv-n">3</span><h3 style="margin:0">Convoquer les paires</h3><a class="cv-ml" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/">Ma boîte Gmail</a></div><p class="sub" style="margin:4px 0 10px">Le bouton ouvre un mail déjà rédigé dans ta messagerie (envoyé depuis ton adresse) : tu vérifies puis tu cliques sur Envoyer.</p>'+
+    '<section class="card cv-card"><div class="cv-h"><span class="cv-n">3</span><h3 style="margin:0">Convoquer les paires</h3><a class="cv-ml" target="_blank" rel="noopener" href="'+CONV_GMAIL+'">Ma boîte Gmail</a></div><p class="sub" style="margin:4px 0 10px">Le bouton ouvre un mail déjà rédigé dans ta messagerie (envoyé depuis houzielkevin.padel@gmail.com avec Gmail) : tu vérifies puis tu cliques sur Envoyer.</p>'+
     '<div class="cv-mail">'+mailG+'</div>'+(miss?'<div class="notice warn" style="margin-bottom:10px">'+miss+' paire(s) sans adresse e-mail.</div>':'')+
     '<div class="scroll"><table id="plantbl"><thead><tr><th>Paire</th><th>E-mails</th><th title="Tête de série : sert à régler l\'heure par groupe et à envoyer les mails par groupe">TS</th><th>Entrée</th><th>Convocation</th><th>1er match</th><th>Mail</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
