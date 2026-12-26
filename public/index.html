@@ -1459,6 +1459,8 @@ select.cvs{width:78px;flex:none}
 }
 .podshare{display:flex;flex-direction:column;align-items:center;gap:6px;margin:-6px 0 14px}.podshare .btn{padding:12px 22px;font-size:16px}.podshare .sub{text-align:center}
 .rotsel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.rotsel .seg button{font-size:14px}
+.pno{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--court);color:#fff;font:700 12px var(--f-head);margin-right:6px;vertical-align:1px;flex:none}
+@media(max-width:760px){#plantbl.plx td.pn{display:block}}
 </style>
 
 <div class="wrap">
@@ -3433,11 +3435,12 @@ function viewPlanning(){
       bk++;var inS=R.order.map(function(x){return byId[x]}).filter(function(x){return x.slot===m.slot}),dn=inS.filter(function(x){return stOf(x)==='done'}).length,lv=inS.filter(function(x){return stOf(x)==='live'}).length,nc=Math.max(1,inS.every(function(x){return x.kind==='ko'})?(R.cKo||toInt(S.meta.courts,1)):toInt(S.meta.courts,1));
       out+='<tr class="slotrow bk'+(bk%2)+'"><td colspan="10"><span class="sltime">'+esc(inS[0].time||m.time)+'</span><span class="slinfo"><b>Créneau '+bk+'</b> · '+inS.length+' match'+(inS.length>1?'s':'')+' sur '+nc+' terrain'+(nc>1?'s':'')+'</span><span class="slst">'+(dn===inS.length?'<em class="ok">✔ Terminé</em>':(lv?'<em class="lv">● '+lv+' en cours</em>':''))+(dn&&dn<inS.length?'<em>'+dn+'/'+inS.length+' terminés</em>':'')+'</span></td></tr>';
     }
+    var pm=/^P(\d+)\.\d+$/.exec(m.id),pg=pm&&R.pool[+pm[1]-1];var pno=function(pid){if(!pg||!pid)return '';var k=pg.ids.indexOf(pid);return k<0?'':'<span class="pno" title="Équipe n°'+(k+1)+' de la poule">'+(k+1)+'</span>'};
     out+='<tr data-oid="'+esc(m.id)+'" class="bk'+(bk%2)+' st-'+st+'"><td class="dhc"><span class="dh" draggable="true" data-drag="'+esc(m.id)+'" title="Glisser pour déplacer">⠿</span><button type="button" class="mv" data-act="mv-up" data-id="'+esc(m.id)+'" aria-label="Monter"'+(oi===0?' disabled':'')+'>▲</button><button type="button" class="mv" data-act="mv-dn" data-id="'+esc(m.id)+'" aria-label="Descendre"'+(oi===R.order.length-1?' disabled':'')+'>▼</button></td>'+
       '<td data-l="Prévu"><input class="tin" data-time="'+esc(m.id)+'" data-fk="tm-'+esc(m.id)+'" value="'+esc(m.time)+'"></td>'+
       '<td data-l="Début réel">'+(ok?'<label class="stb'+(started?' on':'')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="pst-'+esc(m.id)+'" '+(started?'checked':'')+'><span class="stt">'+(started?(st==='done'?'✔ Terminé':'● En cours'):'▶ Démarrer')+'</span></label><input class="tin" data-startt="'+esc(m.id)+'" data-fk="pt2-'+esc(m.id)+'" placeholder="hh:mm" value="'+(started?esc(hm(S.starts[m.id])):'')+'">':'<span class="muted">—</span>')+'</td>'+
       '<td class="endest" data-l="Fin estimée"><b>'+esc(endEst(m))+'</b></td><td data-l="Terrain">'+terSelect(m.id)+'</td><td class="mtitle" data-l="Poule · Match">'+chips+'</td>'+
-      '<td data-l="Paire A" class="pn'+(m.a?'':' muted')+(win==='a'?' pw':'')+'">'+esc(A)+'</td><td data-l="Paire B" class="pn'+(m.b?'':' muted')+(win==='b'?' pw':'')+'">'+esc(B)+'</td><td data-l="Score" class="scc">'+
+      '<td data-l="Paire A" class="pn'+(m.a?'':' muted')+(win==='a'?' pw':'')+'">'+pno(m.a)+esc(A)+'</td><td data-l="Paire B" class="pn'+(m.b?'':' muted')+(win==='b'?' pw':'')+'">'+pno(m.b)+esc(B)+'</td><td data-l="Score" class="scc">'+
       (ok?(fmtDef(fmtOfMatch(m)).sets?planSets(m):'<input class="sc" data-sc="'+esc(m.id)+'" data-side="a" data-fk="pa-'+esc(m.id)+'a" value="'+esc(m.ra)+'" inputmode="numeric"><span class="sd">–</span><input class="sc" data-sc="'+esc(m.id)+'" data-side="b" data-fk="pa-'+esc(m.id)+'b" value="'+esc(m.rb)+'" inputmode="numeric">'):'')+'</td><td class="num" data-l="Durée"><span class="dur" data-dur="'+esc(m.id)+'">'+durText(m.id)+'</span></td></tr>';
     prev=m.slot;
   });
