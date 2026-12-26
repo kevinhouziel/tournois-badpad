@@ -1461,6 +1461,20 @@ select.cvs{width:78px;flex:none}
 .rotsel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.rotsel .seg button{font-size:14px}
 .pno{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--court);color:#fff;font:700 12px var(--f-head);margin-right:6px;vertical-align:1px;flex:none}
 @media(max-width:760px){#plantbl.plx td.pn{display:block}}
+
+/* vue sombre : noir neutre et vieux rose */
+html[data-theme=dark]{--bg:#09090b;--surface:#111114;--ink:#ffffff;--ink2:#a1a1aa;--line:#2a2a2f;--court:#c3818d;--cin:#d8969f;--court-soft:#2c2226;--ball:#232327;--ball-ink:#ffffff;--win:#14261f}
+html[data-theme=dark] body{background:#09090b}
+html[data-theme=dark] header.top{background:#09090b}
+html[data-theme=dark] h1,html[data-theme=dark] h2,html[data-theme=dark] .prs-title,html[data-theme=dark] .brand h1{color:#fff}
+html[data-theme=dark] .sub,html[data-theme=dark] .muted,html[data-theme=dark] label.f,html[data-theme=dark] th,html[data-theme=dark] small,html[data-theme=dark] .mcl{color:#a1a1aa}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#7c7c85}
+html[data-theme=dark] .vrow.lose,html[data-theme=dark] .rks-n.l .rks-fit{color:#c4c4cc}
+html[data-theme=dark] .vrow.win .nm,html[data-theme=dark] .vrow.win .nm b,html[data-theme=dark] #thm .tm button.on{color:#e3a3ad}
+html[data-theme=dark] .btn.primary,html[data-theme=dark] #tabs button[aria-selected=true],html[data-theme=dark] .seg button.on,html[data-theme=dark] .prs-n,html[data-theme=dark] .chhow li span,html[data-theme=dark] .vrow.win .vsc,html[data-theme=dark] .match.done .mh,html[data-theme=dark] .bz.mainonly .match.done .mh,html[data-theme=dark] .bz.clsonly .match.done .mh,html[data-theme=dark] .eqrk,html[data-theme=dark] .eqmed.m1,html[data-theme=dark] .eqfol.on,html[data-theme=dark] .chbtn.on,html[data-theme=dark] .plf.on,html[data-theme=dark] .chp,html[data-theme=dark] .rks-t,html[data-theme=dark] .rks-fit .seed,html[data-theme=dark] .drawbar,html[data-theme=dark] .lv-t,html[data-theme=dark] .bz.mainonly .brc>h3.on,html[data-theme=dark] .hlive,html[data-theme=dark] .hl2-h,html[data-theme=dark] .cv-n,html[data-theme=dark] #plantbl tr.st-live .stb.on,html[data-theme=dark] #plantbl.plx tr.slotrow .slst em.lv,html[data-theme=dark] .hr-ins,html[data-theme=dark] .pno{color:#170c0f}
+html[data-theme=dark] .plf.on b,html[data-theme=dark] #tabs button[aria-selected=true] b,html[data-theme=dark] .match.done .mh *,html[data-theme=dark] .hlive b,html[data-theme=dark] .hlive small,html[data-theme=dark] .drawbar b{color:#170c0f}
+html[data-theme=dark] #plantbl.plx tr.slotrow td,html[data-theme=dark] #plantbl.plx tr.slotrow td *:not(em){background:#1a1a1e!important;color:#fff!important}
+@media (max-width:700px){html[data-theme=dark] #plantbl.plx tr.slotrow{background:#1a1a1e!important}html[data-theme=dark] #plantbl.plx tr.slotrow td{background:transparent!important}}
 </style>
 
 <div class="wrap">
