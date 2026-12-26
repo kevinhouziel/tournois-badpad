@@ -1458,6 +1458,7 @@ select.cvs{width:78px;flex:none}
 .hrow:not(.adm):has(.hr-ins){grid-template-columns:80px 1px minmax(0,1fr) 110px 220px 150px 90px auto;grid-template-areas:"d s m n i j v r"}
 }
 .podshare{display:flex;flex-direction:column;align-items:center;gap:6px;margin:-6px 0 14px}.podshare .btn{padding:12px 22px;font-size:16px}.podshare .sub{text-align:center}
+.rotsel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.rotsel .seg button{font-size:14px}
 </style>
 
 <div class="wrap">
@@ -2320,7 +2321,7 @@ function compute(){
   /* planification intelligente : créneau par créneau, jusqu'à « terrains » matchs en parallèle ;
      priorité aux poules qui ont le plus de matchs restants (elles finissent ensemble), on évite qu'une paire enchaîne deux matchs de suite, et on équilibre les matchs joués par paire */
   function smartPoolOrder(){
-    var rem=R.pool.map(function(P){return P.ms.slice()}),lastP={},played={},out=[],left=0,s=0;
+    var rem=R.pool.map(function(P){var q=P.ms.slice();if(M.rot1==='13'&&q.length===6)q=[q[2],q[3],q[0],q[1],q[4],q[5]];return q}),lastP={},played={},out=[],left=0,s=0;
     rem.forEach(function(r){left+=r.length});
     while(left>0){
       var inSlot={},chosen=[];
@@ -2350,7 +2351,7 @@ function compute(){
   for(var rr=0;rr<maxRound;rr++)for(var gp=0;gp<R.pool.length;gp++){var pm=R.pool[gp].ms[rr];if(pm&&defOrder.indexOf(pm.id)<0)defOrder.push(pm.id)}
   ko.map(function(m,ix){return {m:m,ix:ix}}).sort(function(x,y){return depth[x.m.id]-depth[y.m.id]||x.ix-y.ix}).forEach(function(o){defOrder.push(o.m.id)});
   var ord=[],seen={};
-  (S.order||ORDTPL||[]).forEach(function(id){if(MM[id]&&!seen[id]){seen[id]=1;ord.push(id)}});
+  (S.order||(M.rot1?null:ORDTPL)||[]).forEach(function(id){if(MM[id]&&!seen[id]){seen[id]=1;ord.push(id)}});
   defOrder.forEach(function(id){if(!seen[id]){seen[id]=1;ord.push(id)}});
   /* planning dynamique : un match lancé (ou terminé) passe devant ceux qui ne sont pas lancés, dans l'ordre réel de démarrage ;
      les matchs non lancés gardent leur ordre et sont repoussés au créneau suivant. Rien n'est modifié dans l'ordre enregistré. */
@@ -3409,6 +3410,8 @@ function endEst(m){
 function viewPlanning(){
   if(!R.ok) return needOk();
   var out='<div class="row" style="align-items:center"><div style="flex:3 1 300px"><h2>Planning des matchs</h2></div>'+'<div style="flex:none;display:flex;gap:6px;flex-wrap:wrap">'+(S.order?'<button class="btn primary" data-act="order-tpl">Enregistrer comme ordre par défaut</button><button class="btn" data-act="order-auto">Annuler mes changements</button>':'')+(ORDTPL?'<button class="btn" data-act="order-tpl-clear" title="Supprime l\'ordre par défaut personnalisé">Revenir à l\'ordre d\'origine</button>':'')+'</div>'+'</div>';
+  if(role!=='view'&&R.pool.some(function(P){return P.ms.length===6})){var r13=S.meta.rot1==='13';
+    out+='<div class="rotsel"><span class="sub">1<sup>re</sup> rotation des poules de 4 :</span><div class="seg" role="group" aria-label="Première rotation"><button type="button" class="'+(r13?'':'on')+'" data-act="rot1" data-v="14" aria-pressed="'+!r13+'">1 vs 4 · 2 vs 3</button><button type="button" class="'+(r13?'on':'')+'" data-act="rot1" data-v="13" aria-pressed="'+r13+'">1 vs 3 · 2 vs 4</button></div></div>'}
   var byId={};R.list.forEach(function(m){byId[m.id]=m});
   function stOf(m){if(S.ends[m.id]||(m.a&&m.b&&scDone(m.id)))return 'done';if(S.starts[m.id])return 'live';return 'todo'}
   var cnt={todo:0,live:0,done:0};R.order.forEach(function(id){var m=byId[id];if(m.a&&m.b)cnt[stOf(m)]++;else cnt.todo++});
@@ -4015,6 +4018,7 @@ document.addEventListener('click',function(e){
   else if(a==='sort-pairs'){sortByWeight();change()}
   else if(a==='pmv-up'){movePair(+t.dataset.i,+t.dataset.i-1);change()}
   else if(a==='pmv-dn'){movePair(+t.dataset.i,+t.dataset.i+2);change()}
+  else if(a==='rot1'){if(t.dataset.v==='13')S.meta.rot1='13';else delete S.meta.rot1;S.order=null;change()}
   else if(a==='order-auto'){S.order=null;change()}
   else if(a==='order-tpl'){setTpl(R.order.slice());S.order=null;flash='Ordre enregistré : il sera utilisé par défaut pour tous les tournois.';change()}
   else if(a==='order-tpl-clear'){setTpl(null);S.order=null;change()}
