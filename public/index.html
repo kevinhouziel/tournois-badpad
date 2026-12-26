@@ -2041,7 +2041,7 @@ function compute(){
     return {ids:ids,ms:ms};
   });
   function resolveMatch(m){
-    var sc=scoreOf(m.id,m.fmt); m.sa=sc?sc[0]:null; m.sb=sc?sc[1]:null; m.g=sc&&sc.g?sc.g:null;
+    var sc=scoreOf(m.id,m.fmt); m.sa=sc?sc[0]:null; m.sb=sc?sc[1]:null; m.jx=sc&&sc.g?sc.g:null; /* jeux (formats à sets) ; m.g reste le numéro de poule */
     var rw=S.scores[m.id]||{};m.ra=rw.a==null?'':rw.a;m.rb=rw.b==null?'':rw.b;
     m.tie=!!(sc&&!sc.sets&&sc[0]===sc[1]&&sc[0]>=9); m.res=null;
     if(finished(sc)&&m.a&&m.b) m.res=sc[0]>sc[1]?{w:m.a,l:m.b}:{w:m.b,l:m.a};
@@ -2052,7 +2052,7 @@ function compute(){
     P.ms.forEach(function(m){if(!m.res)return;
       var sw=m.res.w===m.a?m.sa:m.sb, sl=m.res.w===m.a?m.sb:m.sa;
       t[m.res.w].w++;t[m.res.l].l++;t[m.res.w].pf+=sw;t[m.res.w].pa+=sl;t[m.res.l].pf+=sl;t[m.res.l].pa+=sw;
-      var gw2=m.g?(m.res.w===m.a?m.g[0]:m.g[1]):sw,gl2=m.g?(m.res.w===m.a?m.g[1]:m.g[0]):sl;t[m.res.w].gf+=gw2;t[m.res.w].ga+=gl2;t[m.res.l].gf+=gl2;t[m.res.l].ga+=gw2});
+      var gw2=m.jx?(m.res.w===m.a?m.jx[0]:m.jx[1]):sw,gl2=m.jx?(m.res.w===m.a?m.jx[1]:m.jx[0]):sl;t[m.res.w].gf+=gw2;t[m.res.w].ga+=gl2;t[m.res.l].gf+=gl2;t[m.res.l].ga+=gw2});
     var h2h={};P.ms.forEach(function(m){if(m.res){h2h[m.res.w+'>'+m.res.l]=1}});
     var rws=P.ids.map(function(id){return t[id]}).sort(function(x,y){return y.w-x.w||(y.pf-y.pa)-(x.pf-x.pa)||(y.gf-y.ga)-(x.gf-x.ga)||by[x.id].seed-by[y.id].seed});
     var out2=[],gi5=0;
@@ -2376,11 +2376,21 @@ function compute(){
       if(/^B\d+$/.test(ref))return poolLeft===0;
       if((x=/^[WL]:(\w+)$/.exec(ref)))return slotOf[x[1]]!=null;
       return true})}
+  function tourKey(m){return (m.sec||'')+'|'+String(m.title||'').replace(/\s*\(\d+\)$|\s+\d+$/,'')}
   var queue=ord.slice(),prevSlot=0;
   while(queue.length){
     var qi=-1;for(var z=0;z<queue.length;z++){if(ready(MM[queue[z]])){qi=z;break}}
     if(qi<0)qi=0;
     var qm=MM[queue.splice(qi,1)[0]],sl;
+    if(qm.kind==='ko'){
+      var tk=tourKey(qm),grp=[qm].concat(queue.map(function(id){return MM[id]}).filter(function(m){return m.kind==='ko'&&tourKey(m)===tk}));
+      if(grp.length>1&&grp.every(function(m){return ready(m)&&!(dynSet&&dynSet[m.id])})){
+        var s0=dynSet?0:prevSlot;grp.forEach(function(m){s0=Math.max(s0,depSlot(m.ia)+1,depSlot(m.ib)+1)});
+        var need=Math.min(grp.length,courtsKo);while((used[s0]||0)+need>courtsKo)s0++;
+        grp.forEach(function(m){var x=put(s0,courtsKo);slotOf[m.id]=x;prevSlot=Math.max(prevSlot,x);var z=queue.indexOf(m.id);if(z>=0)queue.splice(z,1)});
+        continue;
+      }
+    }
     var fl=(dynSet&&!dynSet[qm.id])?0:prevSlot;  /* planning dynamique : un match non lancé comble les places libres des créneaux déjà entamés */
     if(qm.kind==='pool'){
       sl=put(Math.max(fl,last[qm.a]==null?0:last[qm.a]+1,last[qm.b]==null?0:last[qm.b]+1));
