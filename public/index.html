@@ -2037,7 +2037,7 @@ function compute(){
   function add(m){MM[m.id]=m;list.push(m);return m}
   R.pool=g.map(function(ids,gi2){
     var ord=rrOrder(ids.length),ms=[];
-    ord.forEach(function(pr,kk){ms.push(add({id:'P'+(gi2+1)+'.'+(kk+1),kind:'pool',title:'Poule '+(gi2+1)+' · match '+(kk+1),g:gi2,round:kk,a:ids[pr[0]-1],b:ids[pr[1]-1],fmt:M.fmtCode}))});
+    ord.forEach(function(pr,kk){ms.push(add({id:'P'+(gi2+1)+'.'+(kk+1),kind:'pool',title:'Poule '+(gi2+1)+' · match '+((M.rot1==='13'&&ord.length===6)?[3,4,1,2,5,6][kk]:kk+1),g:gi2,round:kk,a:ids[pr[0]-1],b:ids[pr[1]-1],fmt:M.fmtCode}))});
     return {ids:ids,ms:ms};
   });
   function resolveMatch(m){
@@ -2438,6 +2438,8 @@ function statusBits(m){
 }
 function tod(ms){var d=new Date(ms);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
 function anyStartGlobal(){return Object.keys(S.starts).length>0}
+/* matchs d'une poule dans l'ordre du planning */
+function planSort(ms){return ms.slice().sort(function(a,b){return R.order.indexOf(a.id)-R.order.indexOf(b.id)})}
 function poolEst(P){
   var m=P.ms[P.ms.length-1];if(!m)return {e:0,d:0};
   var dur=Math.max(5,toInt(S.meta.dur,45)),sl=dur+Math.max(0,toInt(S.meta.pause,0)),t0=parseTime(S.meta.start);
@@ -2967,7 +2969,7 @@ function presentRank(only){
   function durOf(m){return S.starts[m.id]?durText(m.id):''}
   function screenPoules(){
     return R.pool.map(function(P,gi){
-      var rows=P.ms.map(function(m){
+      var rows=planSort(P.ms).map(function(m){
         var has=m.res&&m.ra!=null&&m.rb!=null&&m.ra!==''&&m.rb!=='';
         var wa=m.res&&m.res.w===m.a,wb=m.res&&m.res.w===m.b,live=S.starts[m.id]&&!m.res;
         var ter=S.terrains[m.id]||'';
@@ -3214,7 +3216,7 @@ function viewPoules(){
     else estHtml='<div class="est">Fin estimée <b>'+fmtTime(Math.round(x.e))+'</b></div>';
     var HG=pghGet(),gh=!!HG.g[gi+1];
     out+=estHtml+'<button type="button" class="pgtg chx" data-act="pg-hide" data-g="'+(gi+1)+'" aria-expanded="'+(!gh)+'">'+(gh?'▸ Afficher les matchs':'▾ Masquer les matchs')+' <span>('+P.ms.length+')</span></button>';
-    if(!gh)out+='<div class="stack">'+P.ms.map(function(m){
+    if(!gh)out+='<div class="stack">'+planSort(P.ms).map(function(m){
       var ttl=(/match\s+(\S+)/i.exec(m.title||'')||[0,''])[1];ttl=ttl?'Match '+ttl:(m.title||'Match');
       var mDone=!!m.res||!!S.ends[m.id];var hidM=HG.m[m.id]===1||(mDone&&HG.m[m.id]!==-1);if(hidM){var sc0=m.a&&m.b?scoreOf(m.id):null,dn=!!(S.ends[m.id]||(sc0&&(!sc0.sets||finished(sc0)))),scW=sc0&&sc0[0]!==sc0[1]?(sc0[0]>sc0[1]?'a':'b'):'',wA=m.res?m.res.w===m.a:scW==='a',wB=m.res?m.res.w===m.b:scW==='b';return '<div class="match mcx'+(dn?' done':'')+'"><div class="mh"><span>'+'<button type="button" class="mcck" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">✓</button>'+esc(ttl)+' · <span class="'+(wA?'mcw':'mcl')+'">'+esc(m.a?nice(pairLabel(m.a)):(m.la||'À déterminer'))+'</span> – <span class="'+(wB?'mcw':'mcl')+'">'+esc(m.b?nice(pairLabel(m.b)):(m.lb||'À déterminer'))+'</span></span><span class="mhr">'+(sc0?'<span class="stl">'+sc0[0]+' – '+sc0[1]+'</span>':'')+'<button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Afficher ce match" aria-label="Afficher ce match">▾</button></span></div></div>'}
       return matchCard(m,true).replace('<span class="mhr">','<span class="mhr"><button type="button" class="mhq" data-act="m-hide" data-id="'+esc(m.id)+'" title="Masquer ce match" aria-label="Masquer ce match">▴</button>')}).join('')+'</div>';
