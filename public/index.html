@@ -2399,8 +2399,9 @@ function compute(){
   }
   var bySlot={};
   list.forEach(function(m){m.slot=slotOf[m.id]});
-  /* dans un créneau : poule 1, puis 2, 3, 4… */
-  var ordered=ord.map(function(id){return MM[id]}).sort(function(x,y){return x.slot-y.slot||(x.kind==='pool'?x.g:99)-(y.kind==='pool'?y.g:99)});
+  /* par défaut, dans un créneau : poule 1, puis 2, 3, 4… ; un ordre modifié par le juge-arbitre est respecté */
+  var manual=S.order||(M.rot1?null:ORDTPL);
+  var ordered=ord.map(function(id){return MM[id]}).sort(function(x,y){return x.slot-y.slot||(manual?0:(x.kind==='pool'?x.g:99)-(y.kind==='pool'?y.g:99))});
   ordered.forEach(function(m){bySlot[m.slot]=(bySlot[m.slot]||0)+1;m.court=bySlot[m.slot];
     m.time=(S.times&&S.times[m.id])||fmtTime(t0+m.slot*dur)});
   R.order=ordered.map(function(m){return m.id});
