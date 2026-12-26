@@ -1540,7 +1540,6 @@ function pointsTable(level,gender,n){
 
 /* ---------- état ---------- */
 var confirmKo=false,llOpen=false,koUnlocked=false,pnBusy=false;
-var DEFTIMES={'P2.6':'20:15'};
 var koPage=null,koFilter=null,homeQr='',homeTabUser=null;
 var QR=(function(){
   var EC=[null,[10,1,16,0,0],[16,1,28,0,0],[26,1,44,0,0],[18,2,32,0,0],[24,2,43,0,0],[16,4,27,0,0],[18,4,31,0,0],[22,2,38,2,39],[22,3,36,2,37],[26,4,43,1,44]];
@@ -2400,9 +2399,10 @@ function compute(){
   }
   var bySlot={};
   list.forEach(function(m){m.slot=slotOf[m.id]});
-  var ordered=ord.map(function(id){return MM[id]}).sort(function(x,y){return x.slot-y.slot});
+  /* dans un créneau : poule 1, puis 2, 3, 4… */
+  var ordered=ord.map(function(id){return MM[id]}).sort(function(x,y){return x.slot-y.slot||(x.kind==='pool'?x.g:99)-(y.kind==='pool'?y.g:99)});
   ordered.forEach(function(m){bySlot[m.slot]=(bySlot[m.slot]||0)+1;m.court=bySlot[m.slot];
-    m.time=(S.times&&S.times[m.id])||DEFTIMES[m.id]||fmtTime(t0+m.slot*dur)});
+    m.time=(S.times&&S.times[m.id])||fmtTime(t0+m.slot*dur)});
   R.order=ordered.map(function(m){return m.id});
   R.names=function(id){var p=by[id];return p?(p.p.a.nom||'—')+' / '+(p.p.b.nom||'—'):''};
   R.gOf=gOf;
