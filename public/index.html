@@ -3367,10 +3367,10 @@ function podCanvas(){
       g.textAlign='center';g.textBaseline='alphabetic';
       function fit(t,mx,size,font,wt){var f=size;g.font=wt+' '+f+'px '+font;while(g.measureText(t).width>mx&&f>22){f-=2;g.font=wt+' '+f+'px '+font}return f}
       /* logo */
-      var y=250;
+      var y=180;
       if(logo){var lh=120,lw=Math.round(logo.naturalWidth*lh/logo.naturalHeight);if(lw>520){lw=520;lh=Math.round(logo.naturalHeight*lw/logo.naturalWidth)}
         var pw=lw+56,ph=lh+30,px=(W-pw)/2;g.fillStyle='#fff';g.beginPath();if(g.roundRect)g.roundRect(px,y,pw,ph,26);else g.rect(px,y,pw,ph);g.fill();g.drawImage(logo,px+28,y+15,lw,lh);y+=ph}
-      y+=70;
+      y+=140;
       g.fillStyle='#fff';var t1=tName().toUpperCase();fit(t1,W-140,92,FH,'700');g.fillText(t1,W/2,y);
       y+=58;g.fillStyle='rgba(255,255,255,.85)';g.font='600 40px '+FB;
       var sub=(S.meta.date&&t1.indexOf(fmtDate(S.meta.date))<0)?fmtDate(S.meta.date):'';if(sub)g.fillText(sub,W/2,y);else y-=40;
