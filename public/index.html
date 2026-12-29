@@ -1475,6 +1475,7 @@ html[data-theme=dark] .btn.primary,html[data-theme=dark] #tabs button[aria-selec
 html[data-theme=dark] .plf.on b,html[data-theme=dark] #tabs button[aria-selected=true] b,html[data-theme=dark] .match.done .mh *,html[data-theme=dark] .hlive b,html[data-theme=dark] .hlive small,html[data-theme=dark] .drawbar b{color:#170c0f}
 html[data-theme=dark] #plantbl.plx tr.slotrow td,html[data-theme=dark] #plantbl.plx tr.slotrow td *:not(em){background:#1a1a1e!important;color:#fff!important}
 @media (max-width:700px){html[data-theme=dark] #plantbl.plx tr.slotrow{background:#1a1a1e!important}html[data-theme=dark] #plantbl.plx tr.slotrow td{background:transparent!important}}
+.pdm .who{padding-left:0;padding-right:0;align-self:stretch}.pdm .who b{display:block;white-space:nowrap}@media(max-width:600px){.pdm{gap:4px}.card:has(>.pdm){padding-left:4px;padding-right:4px}}
 </style>
 
 <div class="wrap">
@@ -3344,6 +3345,16 @@ function photoSet(k,file){
     S.photoData=S.photoData||{};S.photoData[k]=d;
   }).then(function(){PHBUSY=false;change()},function(e){PHBUSY=false;PHERR='La photo n\'a pas pu être enregistrée'+(e&&e.message?' ('+e.message+')':'')+'.';render()});
 }
+/* podium : chaque joueur sur une seule ligne, la police se réduit si le nom est long */
+function fitPodium(){
+  [].forEach.call(document.querySelectorAll('.pdm .who b'),function(b){
+    b.style.fontSize='';var max=b.parentNode.clientWidth,w=b.scrollWidth;if(!max||w<=max)return;
+    var f=parseFloat(getComputedStyle(b).fontSize);f=Math.max(8,Math.floor(f*max/w*10)/10);b.style.fontSize=f+'px';
+    while(b.scrollWidth>max&&f>8){f-=.5;b.style.fontSize=f+'px'}
+  });
+}
+window.addEventListener('resize',function(){fitPodium()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitPodium()});
 function podiumHtml(){
   function col(pl,cls,med){
     var id=R.places&&R.places[pl],p=id&&R.by[id],dp=(R.dispPlace&&R.dispPlace[pl])||pl;
@@ -3693,7 +3704,7 @@ function render(){
   if(role==='view')document.querySelectorAll('#view input:not(.pr):not(.eqq),#view select:not(.pr),#view textarea').forEach(function(x){x.disabled=true});
   updateHash();
   prWatch();chWatch();
-  fitPoules();fitBracket();koSync();
+  fitPoules();fitBracket();fitPodium();koSync();
   if(window.__kosRefresh)try{window.__kosRefresh()}catch(e){}
   if(window.__rksRefresh)try{window.__rksRefresh()}catch(e){}
   if(window.__tvRefresh)try{window.__tvRefresh()}catch(e){}
