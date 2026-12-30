@@ -1476,6 +1476,19 @@ html[data-theme=dark] .plf.on b,html[data-theme=dark] #tabs button[aria-selected
 html[data-theme=dark] #plantbl.plx tr.slotrow td,html[data-theme=dark] #plantbl.plx tr.slotrow td *:not(em){background:#1a1a1e!important;color:#fff!important}
 @media (max-width:700px){html[data-theme=dark] #plantbl.plx tr.slotrow{background:#1a1a1e!important}html[data-theme=dark] #plantbl.plx tr.slotrow td{background:transparent!important}}
 .pdm .who{padding-left:0;padding-right:0;align-self:stretch}.pdm .who b{display:block;white-space:nowrap}@media(max-width:600px){.pdm{gap:4px}.card:has(>.pdm){padding-left:4px;padding-right:4px}}
+
+.tvcall{white-space:nowrap}.tvcall.on{border-color:var(--court);color:var(--court);font-weight:700}
+#plantbl td[data-l="Début réel"] .tvcall{margin:0 4px}
+.tv-al{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:3vh 4vw;text-align:center;color:#fff;background:linear-gradient(160deg,#b41f3b,#93172f 55%,#4d0b18);border:1.2vh solid #f2c23c;box-sizing:border-box;animation:tvalin .45s ease both,tvalbd 1.2s ease-in-out .45s infinite;cursor:pointer}
+.tv-al-k{font:700 4vh var(--f-head);letter-spacing:.12em;text-transform:uppercase;color:#f2c23c}
+.tv-al h2,#tv-bg .tv-al h2{font:800 11vh/1 var(--f-head);margin:0;color:#fff;text-transform:uppercase}
+.tv-al-t{font:800 6vh var(--f-head);background:#fff;color:#93172f;border-radius:99px;padding:.1em 1em;text-transform:uppercase}
+.tv-al-m{display:flex;flex-direction:column;gap:1vh;font:700 min(7vh,6vw)/1.15 var(--f-head);max-width:100%}
+.tv-al-m span{font-size:.55em;color:#f2c23c;text-transform:uppercase}
+.tv-al-l{font:600 3vh var(--f-body);opacity:.9}
+@keyframes tvalin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes tvalbd{0%,100%{border-color:#f2c23c}50%{border-color:#fff}}
+@media (prefers-reduced-motion:reduce){.tv-al{animation:none}}
 </style>
 
 <div class="wrap">
@@ -2475,6 +2488,18 @@ function poolEst(P){
   else{var sh=0;P.ms.forEach(function(x){if(S.starts[x.id])sh=Math.max(sh,tod(S.starts[x.id])-(t0+x.slot*sl))});e=parseTime(m.time)+dur+sh}
   return {e:e,d:Math.round(e-pe)};
 }
+/* bouton « Annoncer » : lance l'alerte sur l'écran TV */
+function tvCallBtn(m){
+  if(role==='view'||!m.a||!m.b||S.starts[m.id]||m.res||S.ends[m.id])return '';
+  var c=S.tvCall,on=c&&c.id===m.id&&Date.now()-c.t<TVCALL_MS;
+  return '<button type="button" class="btn sm tvcall'+(on?' on':'')+'" data-act="tv-call" data-id="'+esc(m.id)+'" title="Afficher une alerte sur l\'écran TV">📢 '+(on?'Annoncé':'Annoncer')+'</button>';
+}
+var TVCALL_MS=30000,tvCallTm=null;
+function tvCall(id){
+  S.tvCall={id:id,t:Date.now()};change();
+  setTimeout(function(){if(cur)pushNow(cur)},50);
+  clearTimeout(tvCallTm);tvCallTm=setTimeout(function(){if(S&&!home)render()},TVCALL_MS+200);
+}
 function terSelect(id){
   var n=Math.max(5,toInt(S.meta.courts,5)),o='<option value="">Terrain</option>',i,cur=S.terrains[id]||'';
   for(i=1;i<=n;i++)o+='<option value="T'+i+'"'+(cur==='T'+i?' selected':'')+'>T'+i+'</option>';
@@ -2564,7 +2589,7 @@ function matchCard(m,short){
     return '<div class="match '+stc+' vw"><div class="mh">'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span><span class="mhr">'+fmtChip(m)+(tv?'<span class="vter">'+esc(tv)+'</span>':'')+(live?'':'<span class="stl">'+(done?'':'À venir')+'</span>')+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
       side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
   }
-  return '<div class="match '+stc+'"><div class="mh">'+(!done?'<label class="stb mst'+(live?' on':'')+((m.a&&m.b)?'':' dis')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+((m.a&&m.b)?'':'disabled ')+'aria-label="Match commencé"><span class="stt">'+(live?'● En cours':'▶ Démarrer')+'</span></label>':'')+'<label>'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span></label><span class="mhr">'+fmtChip(m)+terSelect(m.id)+(live?'':'<span class="stl">'+(done?'':'À venir')+'</span>')+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
+  return '<div class="match '+stc+'"><div class="mh">'+(!done?'<label class="stb mst'+(live?' on':'')+((m.a&&m.b)?'':' dis')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="st-'+esc(m.id)+'" '+(S.starts[m.id]?'checked ':'')+((m.a&&m.b)?'':'disabled ')+'aria-label="Match commencé"><span class="stt">'+(live?'● En cours':'▶ Démarrer')+'</span></label>':'')+(tab==='poules'?tvCallBtn(m):'')+'<label>'+ck+'<span>'+esc(TT(short?m.title.replace(/^Poule \d+ · /,''):m.title))+'</span></label><span class="mhr">'+fmtChip(m)+terSelect(m.id)+(live?'':'<span class="stl">'+(done?'':'À venir')+'</span>')+(S.starts[m.id]?statusBits(m):(short?'':'<span>'+esc(m.time)+'</span>'))+'</span></div>'+
     side(m.a,m.la,m.ra,'a',m.ia)+side(m.b,m.lb,m.rb,'b',m.ib)+'</div>';
 }
 function opt(v,cur,label){return '<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(label==null?v:label)+'</option>'}
@@ -3098,6 +3123,7 @@ function presentTv(){
   if(!R.ok)return;
   var old=document.getElementById('tv-bg');if(old)old.remove();
   var bg=document.createElement('div');bg.id='tv-bg';
+  var wrap=document.createElement('div');wrap.style.display='contents';bg.appendChild(wrap);
   var timer=null;
   function lab(m){if(m.kind==='pool'){var g=(/poule\s*(\d+)/i.exec(m.title||'')||[])[1],k=(/match\s*(\S+)/i.exec(m.title||'')||[])[1];return (g?'POULE '+g:'POULE')+(k?' · MATCH '+k:'')}return String(TT(m.title||'Match')).toUpperCase()}
   function nm(id,l){return id?esc(nice(pairLabel(id))):'<i>'+esc(nice(l||'À déterminer'))+'</i>'}
@@ -3201,12 +3227,32 @@ function presentTv(){
   }
 
   var SEC=15,idx=0;
-  function draw(){var L=screens();if(idx>=L.length)idx=0;var k=L[idx];SEC=k==='seeds'?7:15;bg.innerHTML=k==='seeds'?buildSeeds():k==='rank'?buildRank():k==='ko'?buildKo():k==='matches'?buildMatches():build();bg.querySelector('#tv-x').onclick=close;if(k==='ko'){fitKo();setTimeout(fitKo,60)}else if(k==='matches'){fitMt();setTimeout(fitMt,80)}else if(k==='courts'){fitNx();fitCt();setTimeout(function(){fitNx();fitCt()},80)}}
+  function draw(){var L=screens();if(idx>=L.length)idx=0;var k=L[idx];SEC=k==='seeds'?7:15;wrap.innerHTML=k==='seeds'?buildSeeds():k==='rank'?buildRank():k==='ko'?buildKo():k==='matches'?buildMatches():build();bg.querySelector('#tv-x').onclick=close;if(k==='ko'){fitKo();setTimeout(fitKo,60)}else if(k==='matches'){fitMt();setTimeout(fitMt,80)}else if(k==='courts'){fitNx();fitCt();setTimeout(function(){fitNx();fitCt()},80)}}
   function next(){var L=screens();idx=(idx+1)%L.length;draw()}
   function sched(){clearTimeout(timer);timer=setTimeout(function(){if(bg.isConnected){next();sched()}},SEC*1000)}
-  function close(){document.removeEventListener('keydown',onk);window.__tvRefresh=null;clearInterval(timer);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+  /* alerte « prochain match » par-dessus les écrans */
+  var al=null,alT=0,alEnd=0,poll=null;
+  function hideAl(){if(al){al.remove();al=null}}
+  function checkCall(){
+    if(!bg.isConnected){clearInterval(poll);return}
+    var c=S&&S.tvCall;
+    try{var l=JSON.parse(localStorage.getItem(TK+cur)||'{}').tvCall;if(l&&(!c||l.t>c.t))c=l}catch(e){}
+    var m=c&&(R.list||[]).filter(function(x){return x.id===c.id})[0];
+    if(al&&(Date.now()>alEnd||!m||S.starts[c.id]||isDone(m)))hideAl();
+    if(!c||c.t===alT||!m||S.starts[m.id]||isDone(m)||Date.now()-c.t>120000)return;
+    alT=c.t;alEnd=Date.now()+TVCALL_MS;hideAl();
+    var ter=(S.terrains[m.id]||'').replace(/^T/,'');
+    al=document.createElement('div');al.className='tv-al';al.setAttribute('role','alert');
+    al.innerHTML='<div class="tv-al-k">📢 Prochain match</div><h2>Préparez-vous !</h2>'+
+      (ter?'<div class="tv-al-t">Terrain '+esc(ter)+'</div>':'')+
+      '<div class="tv-al-m"><div>'+nm(m.a,m.la)+'</div><span>contre</span><div>'+nm(m.b,m.lb)+'</div></div>'+
+      '<div class="tv-al-l">'+lab(m)+(m.time?' · prévu à '+esc(m.time):'')+'</div>';
+    al.onclick=hideAl;bg.appendChild(al);
+  }
+  poll=setInterval(checkCall,1000);
+  function close(){document.removeEventListener('keydown',onk);window.__tvRefresh=null;clearInterval(timer);clearInterval(poll);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function onk(e){if(e.key==='Escape')close()}
-  document.body.appendChild(bg);draw();
+  document.body.appendChild(bg);draw();checkCall();
   document.addEventListener('keydown',onk);
   sched();
   window.addEventListener('resize',function(){if(!bg.isConnected)return;if(bg.querySelector('.tvko'))fitKo();else if(bg.querySelector('.tv-mwrap'))fitMt();else{fitNx();fitCt()}});
@@ -3478,7 +3524,7 @@ function viewPlanning(){
     var pm=/^P(\d+)\.\d+$/.exec(m.id),pg=pm&&R.pool[+pm[1]-1];var pno=function(pid){if(!pg||!pid)return '';var k=pg.ids.indexOf(pid);return k<0?'':'<span class="pno" title="Équipe n°'+(k+1)+' de la poule">'+(k+1)+'</span>'};
     out+='<tr data-oid="'+esc(m.id)+'" class="bk'+(bk%2)+' st-'+st+'"><td class="dhc"><span class="dh" draggable="true" data-drag="'+esc(m.id)+'" title="Glisser pour déplacer">⠿</span><button type="button" class="mv" data-act="mv-up" data-id="'+esc(m.id)+'" aria-label="Monter"'+(oi===0?' disabled':'')+'>▲</button><button type="button" class="mv" data-act="mv-dn" data-id="'+esc(m.id)+'" aria-label="Descendre"'+(oi===R.order.length-1?' disabled':'')+'>▼</button></td>'+
       '<td data-l="Prévu"><input class="tin" data-time="'+esc(m.id)+'" data-fk="tm-'+esc(m.id)+'" value="'+esc(m.time)+'"></td>'+
-      '<td data-l="Début réel">'+(ok?'<label class="stb'+(started?' on':'')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="pst-'+esc(m.id)+'" '+(started?'checked':'')+'><span class="stt">'+(started?(st==='done'?'✔ Terminé':'● En cours'):'▶ Démarrer')+'</span></label><input class="tin" data-startt="'+esc(m.id)+'" data-fk="pt2-'+esc(m.id)+'" placeholder="hh:mm" value="'+(started?esc(hm(S.starts[m.id])):'')+'">':'<span class="muted">—</span>')+'</td>'+
+      '<td data-l="Début réel">'+(ok?'<label class="stb'+(started?' on':'')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="pst-'+esc(m.id)+'" '+(started?'checked':'')+'><span class="stt">'+(started?(st==='done'?'✔ Terminé':'● En cours'):'▶ Démarrer')+'</span></label>'+tvCallBtn(m)+'<input class="tin" data-startt="'+esc(m.id)+'" data-fk="pt2-'+esc(m.id)+'" placeholder="hh:mm" value="'+(started?esc(hm(S.starts[m.id])):'')+'">':'<span class="muted">—</span>')+'</td>'+
       '<td class="endest" data-l="Fin estimée"><b>'+esc(endEst(m))+'</b></td><td data-l="Terrain">'+terSelect(m.id)+'</td><td class="mtitle" data-l="Poule · Match">'+chips+'</td>'+
       '<td data-l="Paire A" class="pn'+(m.a?'':' muted')+(win==='a'?' pw':'')+'">'+pno(m.a)+esc(A)+'</td><td data-l="Paire B" class="pn'+(m.b?'':' muted')+(win==='b'?' pw':'')+'">'+pno(m.b)+esc(B)+'</td><td data-l="Score" class="scc">'+
       (ok?(fmtDef(fmtOfMatch(m)).sets?planSets(m):'<input class="sc" data-sc="'+esc(m.id)+'" data-side="a" data-fk="pa-'+esc(m.id)+'a" value="'+esc(m.ra)+'" inputmode="numeric"><span class="sd">–</span><input class="sc" data-sc="'+esc(m.id)+'" data-side="b" data-fk="pa-'+esc(m.id)+'b" value="'+esc(m.rb)+'" inputmode="numeric">'):'')+'</td><td class="num" data-l="Durée"><span class="dur" data-dur="'+esc(m.id)+'">'+durText(m.id)+'</span></td></tr>';
@@ -4086,6 +4132,7 @@ document.addEventListener('click',function(e){
   else if(a==='present-poules')presentPoules();
   else if(a==='present-ko')presentKo();
   else if(a==='present-tv')presentTv();
+  else if(a==='tv-call')tvCall(t.dataset.id);
   else if(a==='present-rank')presentRank();
   else if(a==='present-matches')presentRank(true);
   else if(a==='present-live')presentLive();
