@@ -2533,7 +2533,8 @@ function tvBell(ac,t0){
   }
   coup(t0,1.6);coup(t0+.36,1.6);coup(t0+.72,2.9);
 }
-function tvAudio(){try{if(!TVAC){var C=window.AudioContext||window.webkitAudioContext;if(C)TVAC=new C()}if(TVAC&&TVAC.state==='suspended')TVAC.resume().catch(function(){})}catch(e){}return TVAC}
+var TVSON=false; /* son coupé à la demande de Kevin : repasser à true pour réactiver la cloche */
+function tvAudio(){if(!TVSON)return null;try{if(!TVAC){var C=window.AudioContext||window.webkitAudioContext;if(C)TVAC=new C()}if(TVAC&&TVAC.state==='suspended')TVAC.resume().catch(function(){})}catch(e){}return TVAC}
 function tvChime(){
   var ac=tvAudio();if(!ac)return;
   try{tvBell(ac,ac.currentTime+.05)}catch(e){}
