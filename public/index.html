@@ -1477,7 +1477,7 @@ html[data-theme=dark] #plantbl.plx tr.slotrow td,html[data-theme=dark] #plantbl.
 @media (max-width:700px){html[data-theme=dark] #plantbl.plx tr.slotrow{background:#1a1a1e!important}html[data-theme=dark] #plantbl.plx tr.slotrow td{background:transparent!important}}
 .pdm .who{padding-left:0;padding-right:0;align-self:stretch}.pdm .who b{display:block;white-space:nowrap}@media(max-width:600px){.pdm{gap:4px}.card:has(>.pdm){padding-left:4px;padding-right:4px}}
 
-.tvcall{white-space:nowrap}.tvcall.on{border-color:var(--court);color:var(--court);font-weight:700}
+.tvcall{white-space:nowrap}.tvcall.on,html[data-theme] .tvcall.on{background:#1f8a4c;border-color:#1f8a4c;color:#fff;font-weight:700;box-shadow:none}
 #plantbl td[data-l="Début réel"] .tvcall{margin:0 4px}
 .tv-al{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:3vh 4vw;text-align:center;color:#fff;background:linear-gradient(160deg,#b41f3b,#93172f 55%,#4d0b18);border:1.2vh solid #f2c23c;box-sizing:border-box;animation:tvalin .45s ease both,tvalbd 1.2s ease-in-out .45s infinite;cursor:pointer}
 .tv-al-k{font:700 4vh var(--f-head);letter-spacing:.12em;text-transform:uppercase;color:#f2c23c}
@@ -1486,6 +1486,22 @@ html[data-theme=dark] #plantbl.plx tr.slotrow td,html[data-theme=dark] #plantbl.
 .tv-al-m{display:flex;flex-direction:column;gap:1vh;font:700 min(7vh,6vw)/1.15 var(--f-head);max-width:100%}
 .tv-al-m span{font-size:.55em;color:#f2c23c;text-transform:uppercase}
 .tv-al-l{font:600 3vh var(--f-body);opacity:.9}
+#tv-bg .tv-al-g{display:grid;justify-content:center;align-content:center;gap:2vh 2vw;width:100%;min-height:0}
+.tv-al-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;min-width:0}
+.tv-al.multi h2,#tv-bg .tv-al.multi h2{font-size:7.5vh}
+.tv-al.multi{gap:2vh;padding:2vh 2.5vw}
+.tv-al.multi .tv-al-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv-al.multi .tv-al-c{background:rgba(0,0,0,.24);border-radius:2vh;padding:2vh 1vw}
+.tv-al.multi .tv-al-t{font-size:3.6vh}
+.tv-al.multi .tv-al-m{font-size:min(4.4vh,2.9vw);gap:.3vh}
+.tv-al.multi .tv-al-l{font-size:2.2vh}
+.tv-al.n3 .tv-al-g,.tv-al.many .tv-al-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tv-al.n3 .tv-al-m,.tv-al.many .tv-al-m{font-size:min(3.8vh,2.2vw)}
+.tv-al.many .tv-al-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vh 1vw}
+.tv-al.many .tv-al-m{font-size:min(3.2vh,1.7vw)}
+.tv-al-mu{font:600 2.4vh var(--f-body);background:rgba(0,0,0,.45);border-radius:99px;padding:.4em 1.2em}
+.tv-al-mu[hidden]{display:none}
+@media (max-aspect-ratio:4/5){.tv-al.multi .tv-al-g{grid-template-columns:1fr}.tv-al{overflow:auto;justify-content:flex-start}}
 @keyframes tvalin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 @keyframes tvalbd{0%,100%{border-color:#f2c23c}50%{border-color:#fff}}
 @media (prefers-reduced-motion:reduce){.tv-al{animation:none}}
@@ -2488,17 +2504,30 @@ function poolEst(P){
   else{var sh=0;P.ms.forEach(function(x){if(S.starts[x.id])sh=Math.max(sh,tod(S.starts[x.id])-(t0+x.slot*sl))});e=parseTime(m.time)+dur+sh}
   return {e:e,d:Math.round(e-pe)};
 }
-/* bouton « Annoncer » : lance l'alerte sur l'écran TV */
+/* bouton « Annoncer » : lance l'alerte sur l'écran TV (plusieurs matchs possibles) */
 function tvCallBtn(m){
   if(role==='view'||!m.a||!m.b||S.starts[m.id]||m.res||S.ends[m.id])return '';
-  var c=S.tvCall,on=c&&c.id===m.id&&Date.now()-c.t<TVCALL_MS;
-  return '<button type="button" class="btn sm tvcall'+(on?' on':'')+'" data-act="tv-call" data-id="'+esc(m.id)+'" title="Afficher une alerte sur l\'écran TV">📢 '+(on?'Annoncé':'Annoncer')+'</button>';
+  var on=(S.tvCalls||[]).some(function(c){return c.id===m.id});
+  return '<button type="button" class="btn sm tvcall'+(on?' on':'')+'" data-act="tv-call" data-id="'+esc(m.id)+'" aria-pressed="'+on+'" title="'+(on?'Annoncer à nouveau':'Afficher une alerte sur l\'écran TV')+'">'+(on?'✔ Annoncé':'📢 Annoncer')+'</button>';
 }
-var TVCALL_MS=30000,tvCallTm=null;
+var TVCALL_MS=30000,TVAC=null;
 function tvCall(id){
-  S.tvCall={id:id,t:Date.now()};change();
+  S.tvCalls=(S.tvCalls||[]).filter(function(c){return c.id!==id&&!S.starts[c.id]&&!S.ends[c.id]}).concat({id:id,t:Date.now()}).slice(-24);
+  change();
   setTimeout(function(){if(cur)pushNow(cur)},50);
-  clearTimeout(tvCallTm);tvCallTm=setTimeout(function(){if(S&&!home)render()},TVCALL_MS+200);
+}
+/* carillon d'annonce (trois notes, deux fois), sans fichier audio */
+function tvAudio(){try{if(!TVAC){var C=window.AudioContext||window.webkitAudioContext;if(C)TVAC=new C()}if(TVAC&&TVAC.state==='suspended')TVAC.resume().catch(function(){})}catch(e){}return TVAC}
+function tvChime(){
+  var ac=tvAudio();if(!ac)return;
+  try{var t0=ac.currentTime+.05;
+    [0,1.25].forEach(function(r){[659.25,830.61,987.77].forEach(function(f,i){
+      var t=t0+r+i*.22,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();
+      o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.18;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.9);
+      o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.95);o2.stop(t+.95);
+    })});
+  }catch(e){}
 }
 function terSelect(id){
   var n=Math.max(5,toInt(S.meta.courts,5)),o='<option value="">Terrain</option>',i,cur=S.terrains[id]||'';
@@ -3231,28 +3260,40 @@ function presentTv(){
   function next(){var L=screens();idx=(idx+1)%L.length;draw()}
   function sched(){clearTimeout(timer);timer=setTimeout(function(){if(bg.isConnected){next();sched()}},SEC*1000)}
   /* alerte « prochain match » par-dessus les écrans */
-  var al=null,alT=0,alEnd=0,poll=null;
-  function hideAl(){if(al){al.remove();al=null}}
+  var al=null,alEnd=0,poll=null,seen={},shown=[],alSig='',chimeAt=0;
+  function hideAl(){if(al){al.remove();al=null}shown=[];alSig=''}
   function checkCall(){
     if(!bg.isConnected){clearInterval(poll);return}
-    var c=S&&S.tvCall;
-    try{var l=JSON.parse(localStorage.getItem(TK+cur)||'{}').tvCall;if(l&&(!c||l.t>c.t))c=l}catch(e){}
-    var m=c&&(R.list||[]).filter(function(x){return x.id===c.id})[0];
-    if(al&&(Date.now()>alEnd||!m||S.starts[c.id]||isDone(m)))hideAl();
-    if(!c||c.t===alT||!m||S.starts[m.id]||isDone(m)||Date.now()-c.t>120000)return;
-    alT=c.t;alEnd=Date.now()+TVCALL_MS;hideAl();
-    var ter=(S.terrains[m.id]||'').replace(/^T/,'');
-    al=document.createElement('div');al.className='tv-al';al.setAttribute('role','alert');
-    al.innerHTML='<div class="tv-al-k">📢 Prochain match</div><h2>Préparez-vous !</h2>'+
-      (ter?'<div class="tv-al-t">Terrain '+esc(ter)+'</div>':'')+
-      '<div class="tv-al-m"><div>'+nm(m.a,m.la)+'</div><span>contre</span><div>'+nm(m.b,m.lb)+'</div></div>'+
-      '<div class="tv-al-l">'+lab(m)+(m.time?' · prévu à '+esc(m.time):'')+'</div>';
-    al.onclick=hideAl;bg.appendChild(al);
+    var calls={},add=function(L){(L||[]).forEach(function(c){if(!calls[c.id]||c.t>calls[c.id])calls[c.id]=c.t})};
+    add(S&&S.tvCalls);
+    try{add(JSON.parse(localStorage.getItem(TK+cur)||'{}').tvCalls)}catch(e){}
+    var by={};(R.list||[]).forEach(function(x){by[x.id]=x});
+    var open=function(id){var m=by[id];return !!m&&!S.starts[id]&&!isDone(m)};
+    if(al&&Date.now()>alEnd)hideAl();
+    var fresh=Object.keys(calls).filter(function(id){return seen[id]!==calls[id]}).sort(function(a,b){return calls[a]-calls[b]});
+    var isNew=false;
+    fresh.forEach(function(id){seen[id]=calls[id];if(open(id)&&Date.now()-calls[id]<120000){if(shown.indexOf(id)<0)shown.push(id);isNew=true}});
+    shown=shown.filter(open).slice(-8);
+    if(isNew&&shown.length){alEnd=Date.now()+TVCALL_MS;alSig='';if(Date.now()-chimeAt>4000){chimeAt=Date.now();tvChime()}}
+    if(!shown.length){hideAl();return}
+    var sig=shown.map(function(id){return id+(S.terrains[id]||'')}).join();
+    if(sig!==alSig){alSig=sig;drawAl(by)}
+    var mu=al.querySelector('.tv-al-mu');if(mu)mu.hidden=!TVAC||TVAC.state==='running';
+  }
+  function drawAl(by){
+    var n=shown.length;
+    if(!al){al=document.createElement('div');al.setAttribute('role','alert');al.onclick=function(){if(TVAC&&TVAC.state!=='running'){tvAudio();chimeAt=Date.now();tvChime();return}hideAl()};bg.appendChild(al)}
+    al.className='tv-al n'+n+(n>1?' multi':'')+(n>4?' many':'');
+    var cards=shown.map(function(id){var m=by[id],ter=(S.terrains[id]||'').replace(/^T/,'');
+      return '<div class="tv-al-c">'+(ter?'<div class="tv-al-t">Terrain '+esc(ter)+'</div>':'')+
+        '<div class="tv-al-m"><div>'+nm(m.a,m.la)+'</div><span>contre</span><div>'+nm(m.b,m.lb)+'</div></div>'+
+        '<div class="tv-al-l">'+lab(m)+(m.time?' · prévu à '+esc(m.time):'')+'</div></div>'}).join('');
+    al.innerHTML='<div class="tv-al-k">📢 '+(n>1?'Prochains matchs':'Prochain match')+'</div><h2>Préparez-vous !</h2><div class="tv-al-g">'+cards+'</div><div class="tv-al-mu" hidden>🔇 Clique sur l\'écran pour activer le son</div>';
   }
   poll=setInterval(checkCall,1000);
   function close(){document.removeEventListener('keydown',onk);window.__tvRefresh=null;clearInterval(timer);clearInterval(poll);bg.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function onk(e){if(e.key==='Escape')close()}
-  document.body.appendChild(bg);draw();checkCall();
+  document.body.appendChild(bg);tvAudio();draw();checkCall();
   document.addEventListener('keydown',onk);
   sched();
   window.addEventListener('resize',function(){if(!bg.isConnected)return;if(bg.querySelector('.tvko'))fitKo();else if(bg.querySelector('.tv-mwrap'))fitMt();else{fitNx();fitCt()}});
