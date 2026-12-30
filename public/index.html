@@ -1505,6 +1505,8 @@ html[data-theme=dark] #plantbl.plx tr.slotrow td,html[data-theme=dark] #plantbl.
 @keyframes tvalin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 @keyframes tvalbd{0%,100%{border-color:#f2c23c}50%{border-color:#fff}}
 @media (prefers-reduced-motion:reduce){.tv-al{animation:none}}
+/* planning : un seul horaire par match (prévu, puis heure réelle de début) */
+#plantbl.plx td[data-l="Prévu"] .tin.real{border-color:#1f8a4c;color:#1f8a4c;font-weight:800}
 </style>
 
 <div class="wrap">
@@ -3561,7 +3563,7 @@ function viewPlanning(){
   var F=window.PLF||'all';
   var fb=function(k,l,n){return '<button type="button" class="plf'+(F===k?' on':'')+'" data-act="pl-filter" data-v="'+k+'">'+l+' <b>'+n+'</b></button>'};
   out+='<div class="plbar"><div class="plprog" title="'+pct+'% terminés"><i style="width:'+pct+'%"></i></div><div class="plflt">'+fb('all','Tous',tot)+fb('todo','À venir',cnt.todo)+fb('live','En cours',cnt.live)+fb('done','Terminés',cnt.done)+'</div></div>';
-  out+='<section class="card plcard"><div class="scroll"><table id="plantbl" class="plx"><thead><tr><th></th><th>Prévu</th><th>Début réel</th><th>Fin estimée</th><th>Terrain</th><th>Poule · Match</th><th>Paire A</th><th>Paire B</th><th>Score</th><th>Durée</th></tr></thead><tbody>';
+  out+='<section class="card plcard"><div class="scroll"><table id="plantbl" class="plx"><thead><tr><th></th><th>Horaire</th><th></th><th>Fin estimée</th><th>Terrain</th><th>Poule · Match</th><th>Paire A</th><th>Paire B</th><th>Score</th><th>Durée</th></tr></thead><tbody>';
   var prev=-1,bk=0;
   R.order.forEach(function(id,oi){
     var m=byId[id],st=stOf(m);
@@ -3577,8 +3579,8 @@ function viewPlanning(){
     }
     var pm=/^P(\d+)\.\d+$/.exec(m.id),pg=pm&&R.pool[+pm[1]-1];var pno=function(pid){if(!pg||!pid)return '';var k=pg.ids.indexOf(pid);return k<0?'':'<span class="pno" title="Équipe n°'+(k+1)+' de la poule">'+(k+1)+'</span>'};
     out+='<tr data-oid="'+esc(m.id)+'" class="bk'+(bk%2)+' st-'+st+'"><td class="dhc"><span class="dh" draggable="true" data-drag="'+esc(m.id)+'" title="Glisser pour déplacer">⠿</span><button type="button" class="mv" data-act="mv-up" data-id="'+esc(m.id)+'" aria-label="Monter"'+(oi===0?' disabled':'')+'>▲</button><button type="button" class="mv" data-act="mv-dn" data-id="'+esc(m.id)+'" aria-label="Descendre"'+(oi===R.order.length-1?' disabled':'')+'>▼</button></td>'+
-      '<td data-l="Prévu"><input class="tin" data-time="'+esc(m.id)+'" data-fk="tm-'+esc(m.id)+'" value="'+esc(m.time)+'"></td>'+
-      '<td data-l="Début réel">'+(ok?'<label class="stb'+(started?' on':'')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="pst-'+esc(m.id)+'" '+(started?'checked':'')+'><span class="stt">'+(started?(st==='done'?'✔ Terminé':'● En cours'):'▶ Démarrer')+'</span></label>'+tvCallBtn(m)+'<input class="tin" data-startt="'+esc(m.id)+'" data-fk="pt2-'+esc(m.id)+'" placeholder="hh:mm" value="'+(started?esc(hm(S.starts[m.id])):'')+'">':'<span class="muted">—</span>')+'</td>'+
+      '<td data-l="Prévu">'+(started?'<input class="tin real" data-startt="'+esc(m.id)+'" data-fk="tm-'+esc(m.id)+'" value="'+esc(hm(S.starts[m.id]))+'" title="Heure de début du match" aria-label="Heure de début">':'<input class="tin" data-time="'+esc(m.id)+'" data-fk="tm-'+esc(m.id)+'" value="'+esc(m.time)+'" title="Heure prévue" aria-label="Heure prévue">')+'</td>'+
+      '<td data-l="Début réel">'+(ok?'<label class="stb'+(started?' on':'')+'"><input type="checkbox" data-start="'+esc(m.id)+'" data-fk="pst-'+esc(m.id)+'" '+(started?'checked':'')+'><span class="stt">'+(started?(st==='done'?'✔ Terminé':'● En cours'):'▶ Démarrer')+'</span></label>'+tvCallBtn(m):'<span class="muted">—</span>')+'</td>'+
       '<td class="endest" data-l="Fin estimée"><b>'+esc(endEst(m))+'</b></td><td data-l="Terrain">'+terSelect(m.id)+'</td><td class="mtitle" data-l="Poule · Match">'+chips+'</td>'+
       '<td data-l="Paire A" class="pn'+(m.a?'':' muted')+(win==='a'?' pw':'')+'">'+pno(m.a)+esc(A)+'</td><td data-l="Paire B" class="pn'+(m.b?'':' muted')+(win==='b'?' pw':'')+'">'+pno(m.b)+esc(B)+'</td><td data-l="Score" class="scc">'+
       (ok?(fmtDef(fmtOfMatch(m)).sets?planSets(m):'<input class="sc" data-sc="'+esc(m.id)+'" data-side="a" data-fk="pa-'+esc(m.id)+'a" value="'+esc(m.ra)+'" inputmode="numeric"><span class="sd">–</span><input class="sc" data-sc="'+esc(m.id)+'" data-side="b" data-fk="pa-'+esc(m.id)+'b" value="'+esc(m.rb)+'" inputmode="numeric">'):'')+'</td><td class="num" data-l="Durée"><span class="dur" data-dur="'+esc(m.id)+'">'+durText(m.id)+'</span></td></tr>';
