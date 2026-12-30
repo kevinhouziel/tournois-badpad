@@ -2508,11 +2508,14 @@ function poolEst(P){
 function tvCallBtn(m){
   if(role==='view'||!m.a||!m.b||S.starts[m.id]||m.res||S.ends[m.id])return '';
   var on=(S.tvCalls||[]).some(function(c){return c.id===m.id});
-  return '<button type="button" class="btn sm tvcall'+(on?' on':'')+'" data-act="tv-call" data-id="'+esc(m.id)+'" aria-pressed="'+on+'" title="'+(on?'Annoncer à nouveau':'Afficher une alerte sur l\'écran TV')+'">'+(on?'✔ Annoncé':'📢 Annoncer')+'</button>';
+  return '<button type="button" class="btn sm tvcall'+(on?' on':'')+'" data-act="tv-call" data-id="'+esc(m.id)+'" aria-pressed="'+on+'" title="'+(on?'Annuler l\'annonce':'Afficher une alerte sur l\'écran TV')+'">'+(on?'✔ Annoncé ✕':'📢 Annoncer')+'</button>';
 }
 var TVCALL_MS=30000,TVAC=null;
 function tvCall(id){
-  S.tvCalls=(S.tvCalls||[]).filter(function(c){return c.id!==id&&!S.starts[c.id]&&!S.ends[c.id]}).concat({id:id,t:Date.now()}).slice(-24);
+  if((S.tvCalls||[]).some(function(c){return c.id===id})){ /* déjà annoncé : on annule */
+    S.tvCalls=S.tvCalls.filter(function(c){return c.id!==id});
+    S.tvOff=S.tvOff||{};S.tvOff[id]=Date.now();
+  }else S.tvCalls=(S.tvCalls||[]).filter(function(c){return c.id!==id&&!S.starts[c.id]&&!S.ends[c.id]}).concat({id:id,t:Date.now()}).slice(-24);
   change();
   setTimeout(function(){if(cur)pushNow(cur)},50);
 }
@@ -3275,16 +3278,19 @@ function presentTv(){
   function hideAl(){if(al){al.remove();al=null}shown=[];alSig=''}
   function checkCall(){
     if(!bg.isConnected){clearInterval(poll);return}
-    var calls={},add=function(L){(L||[]).forEach(function(c){if(!calls[c.id]||c.t>calls[c.id])calls[c.id]=c.t})};
-    add(S&&S.tvCalls);
-    try{add(JSON.parse(localStorage.getItem(TK+cur)||'{}').tvCalls)}catch(e){}
+    var calls={},off={},add=function(st){if(!st)return;
+      (st.tvCalls||[]).forEach(function(c){if(!calls[c.id]||c.t>calls[c.id])calls[c.id]=c.t});
+      Object.keys(st.tvOff||{}).forEach(function(id){off[id]=Math.max(off[id]||0,st.tvOff[id])})};
+    add(S);
+    try{add(JSON.parse(localStorage.getItem(TK+cur)||'{}'))}catch(e){}
+    Object.keys(off).forEach(function(id){if(calls[id]<=off[id])delete calls[id]});
     var by={};(R.list||[]).forEach(function(x){by[x.id]=x});
     var open=function(id){var m=by[id];return !!m&&!S.starts[id]&&!isDone(m)};
     if(al&&Date.now()>alEnd)hideAl();
     var fresh=Object.keys(calls).filter(function(id){return seen[id]!==calls[id]}).sort(function(a,b){return calls[a]-calls[b]});
     var isNew=false;
     fresh.forEach(function(id){seen[id]=calls[id];if(open(id)&&Date.now()-calls[id]<120000){if(shown.indexOf(id)<0)shown.push(id);isNew=true}});
-    shown=shown.filter(open).slice(-8);
+    shown=shown.filter(function(id){return !!calls[id]&&open(id)}).slice(-8);
     if(isNew&&shown.length){alEnd=Date.now()+TVCALL_MS;alSig='';if(Date.now()-chimeAt>6000){chimeAt=Date.now();tvChime()}}
     if(!shown.length){hideAl();return}
     var sig=shown.map(function(id){return id+(S.terrains[id]||'')}).join();
