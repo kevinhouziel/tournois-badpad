@@ -2516,18 +2516,28 @@ function tvCall(id){
   change();
   setTimeout(function(){if(cur)pushNow(cur)},50);
 }
-/* carillon d'annonce (trois notes, deux fois), sans fichier audio */
+/* tambour de stade (deux coups puis trois), synthétisé sans fichier audio */
+function tvDrum(ac,t0){
+  var comp=ac.createDynamicsCompressor(),out=ac.createGain();
+  comp.threshold.value=-14;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.2;
+  out.gain.value=.62;comp.connect(out);out.connect(ac.destination);
+  var len=Math.floor(ac.sampleRate*.4),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0),seed=7;
+  for(var i=0;i<len;i++){seed=(seed*16807)%2147483647;d[i]=seed/1073741823.5-1}
+  function env(t,v,dur){var g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(comp);return g}
+  function tone(t,type,f1,f2,v,dur){var o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur*.6);o.connect(env(t,v,dur));o.start(t);o.stop(t+dur+.05)}
+  function noise(t,f,v,dur){var n=ac.createBufferSource(),fl=ac.createBiquadFilter();n.buffer=buf;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.7;n.connect(fl);fl.connect(env(t,v,dur));n.start(t);n.stop(t+dur+.05)}
+  function hit(t,v){
+    tone(t,'sine',150,52,1.0*v,.5);      /* grosse caisse */
+    tone(t,'triangle',260,95,.7*v,.28);  /* corps, audible sur les petites enceintes */
+    noise(t,1400,.9*v,.09);              /* claquement de la mailloche */
+    noise(t,320,.6*v,.3);                /* résonance */
+  }
+  [0,2.4].forEach(function(r){[[0,.9],[.6,.9],[1.2,1],[1.5,1],[1.8,1.15]].forEach(function(h){hit(t0+r+h[0],h[1])})});
+}
 function tvAudio(){try{if(!TVAC){var C=window.AudioContext||window.webkitAudioContext;if(C)TVAC=new C()}if(TVAC&&TVAC.state==='suspended')TVAC.resume().catch(function(){})}catch(e){}return TVAC}
 function tvChime(){
   var ac=tvAudio();if(!ac)return;
-  try{var t0=ac.currentTime+.05;
-    [0,1.25].forEach(function(r){[659.25,830.61,987.77].forEach(function(f,i){
-      var t=t0+r+i*.22,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();
-      o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.18;
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.9);
-      o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.95);o2.stop(t+.95);
-    })});
-  }catch(e){}
+  try{tvDrum(ac,ac.currentTime+.05)}catch(e){}
 }
 function terSelect(id){
   var n=Math.max(5,toInt(S.meta.courts,5)),o='<option value="">Terrain</option>',i,cur=S.terrains[id]||'';
@@ -3274,7 +3284,7 @@ function presentTv(){
     var isNew=false;
     fresh.forEach(function(id){seen[id]=calls[id];if(open(id)&&Date.now()-calls[id]<120000){if(shown.indexOf(id)<0)shown.push(id);isNew=true}});
     shown=shown.filter(open).slice(-8);
-    if(isNew&&shown.length){alEnd=Date.now()+TVCALL_MS;alSig='';if(Date.now()-chimeAt>4000){chimeAt=Date.now();tvChime()}}
+    if(isNew&&shown.length){alEnd=Date.now()+TVCALL_MS;alSig='';if(Date.now()-chimeAt>6000){chimeAt=Date.now();tvChime()}}
     if(!shown.length){hideAl();return}
     var sig=shown.map(function(id){return id+(S.terrains[id]||'')}).join();
     if(sig!==alSig){alSig=sig;drawAl(by)}
